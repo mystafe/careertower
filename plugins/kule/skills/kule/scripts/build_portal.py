@@ -119,16 +119,21 @@ def load_workspace(ws: pathlib.Path, problems: Problems) -> dict:
         row["due"] = iso_date(row.get("due", ""))
         applications.append(row)
 
-    letters = {}
+    # letters/<job_id>.md is the cover letter; letters/<job_id>-followup.md a follow-up message.
+    letters, followups = {}, {}
     letters_dir = ws / "letters"
     if letters_dir.is_dir():
         for f in sorted(letters_dir.glob("*.md")):
-            if f.stem not in seen:
-                problems.warn(f"letters/{f.name}: no job with id '{f.stem}' in jobs.csv (not shown)")
+            job_id, target_dict = f.stem, letters
+            if job_id.endswith("-followup"):
+                job_id, target_dict = job_id[: -len("-followup")], followups
+            if job_id not in seen:
+                problems.warn(f"letters/{f.name}: no job with id '{job_id}' in jobs.csv (not shown)")
                 continue
-            letters[f.stem] = f.read_text(encoding="utf-8").strip()
+            target_dict[job_id] = f.read_text(encoding="utf-8").strip()
 
-    public_profile = {k: profile.get(k) for k in ("name", "headline", "location", "links")}
+    # The whole profile goes in: the portal shows it as a printable CV. It never leaves this computer.
+    public_profile = {k: v for k, v in profile.items() if k != "schema_version"}
     public_prefs = {k: prefs.get(k) for k in ("roles", "work_mode", "weekly_goal", "salary_floor", "start", "platforms")}
     return {
         "schema_version": SCHEMA_VERSION,
@@ -139,6 +144,7 @@ def load_workspace(ws: pathlib.Path, problems: Problems) -> dict:
         "applications": applications,
         "scans": sorted(scans, key=lambda s: s.get("date", "")),
         "letters": letters,
+        "followups": followups,
     }
 
 
@@ -172,6 +178,10 @@ def build(ws: pathlib.Path, out: pathlib.Path, lang: str | None, today: str | No
     # Only a pinned build freezes "today"; normal portals follow the viewer's clock.
     data["pinned_today"] = today
     data["lang"] = lang
+    # The CV is read by employers, so its headings use the application language.
+    cv_lang = data["settings"].get("application_language") or lang
+    data["cv_lang"] = cv_lang
+    data["cv_strings"] = {k: v for k, v in load_strings(cv_lang, Problems()).items() if k.startswith("cv.")}
     seed = f"{data['profile'].get('name')}|{data['settings']['target'].get('city')}"
     data["workspace_id"] = hashlib.sha1(seed.encode("utf-8")).hexdigest()[:10]
 

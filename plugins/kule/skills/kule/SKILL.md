@@ -29,6 +29,7 @@ and turns it into a portal they open in any browser. There is no server and no a
 | "I applied to …", "I heard back", "I have an interview", "they said no" | Update `applications.csv` (below) |
 | "Add my portal changes" | Merge the export (below) |
 | "Show my portal", "open Kule" | Rebuild and give the path |
+| "Where is my CV / my letters?" | The portal's Documents section: the CV built from the profile and every letter, to copy or print as PDF |
 | "Change my city / language / roles" | Update `settings.json` or `preferences.json`, rebuild |
 
 If there is no workspace yet, start with onboarding whatever they asked.

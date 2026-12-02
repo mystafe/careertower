@@ -27,9 +27,12 @@ Ask for the CV as a file (PDF, Word, text) or pasted text.
 - No CV: build the profile with five short questions (current role, years of experience, two or three
   roles before, top skills, languages).
 
-Fill `profile.json`: `name`, `headline` (role · years · domain, under 80 characters), `summary` (two sentences,
-in the portal language), `location`, `links`, `experience` (with highlights copied from the CV, numbers exactly
+Fill `profile.json`: `name`, `headline` (role · years · domain, under 80 characters), `summary` (two sentences),
+`contact` (email, phone if they want it on the CV), `location`, `links`, `experience` (with highlights copied from the CV, numbers exactly
 as written), `skills`, `languages`, `education`.
+
+The portal turns the profile into a printable CV, which employers read: once the application language is known
+(step 3), write `headline` and `summary` in that language. Keep highlights as the CV states them.
 
 Show a short summary (name, headline, last three roles, top five skills, languages) and ask:
 "Is this right? Anything to fix or add?" Correct and save. **Never invent** a title, date, number or skill.

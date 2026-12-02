@@ -16,6 +16,7 @@ Default location `~/Kule/`. Every JSON file carries `"schema_version": 1`.
 ├─ applications.csv    every application the person sent
 ├─ scans.json          log of job scans
 ├─ letters/<job_id>.md cover letter drafts
+├─ letters/<job_id>-followup.md follow-up drafts
 └─ portal.html         the built portal (output)
 ```
 
@@ -78,7 +79,7 @@ In `experience`, `start` and `end` are `"YYYY-MM"` or `"YYYY"` (as precise as th
 
 `work_mode` is one of `onsite`, `hybrid`, `remote`, `any`. A platform's `url` may be empty (for example
 "Company career pages"). `contact` in `profile.json` is optional; it is used only for letter sign-offs and is
-never shown in the portal.
+shown only in the portal's CV view (the portal stays on this computer).
 
 `access` is one of `public`, `user-login` (the person signs in, Claude only reads),
 `email-alerts` (Claude reads job alert emails) or `skip`. Claude never holds a password.

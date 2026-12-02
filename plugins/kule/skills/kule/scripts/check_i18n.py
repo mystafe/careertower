@@ -12,7 +12,7 @@ ASSETS = pathlib.Path(__file__).resolve().parent.parent / "assets"
 code = "".join((ASSETS / "portal" / f).read_text(encoding="utf-8") for f in ("template.html", "app.js", "sky.js"))
 
 used = set(re.findall(r'data-i18n="([\w.-]+)"', code))
-used |= set(re.findall(r'\b(?:t|label)\("([\w.-]+)"', code))
+used |= set(re.findall(r'\b(?:t|label|cvT)\("([\w.-]+)"', code))
 used = {k for k in used if not k.endswith(".")}
 # keys built at runtime from a prefix, e.g. t("stage." + s): list every value they can take
 dynamic = {
@@ -27,6 +27,8 @@ dynamic = {
     "salary.period.": ["year", "month", "hour"],
     "sky.phase.": ["day", "sunrise", "sunset", "dawn", "dusk", "night"],
     "notes.pending.": ["one", "other"],
+    "docs.kind.": ["cv", "letter", "followup"],
+    "cv.": ["summary", "experience", "skills", "languages", "education", "present"],
 }
 for prefix, values in dynamic.items():
     used |= {prefix + v for v in values}

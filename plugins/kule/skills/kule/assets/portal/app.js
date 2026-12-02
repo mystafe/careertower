@@ -21,11 +21,13 @@
   const settings = D.settings || {}, target = settings.target || {}, home = settings.home || {};
   const profile = D.profile || {}, prefs = D.preferences || {};
   const jobs = D.jobs || [], apps = D.applications || [], scans = D.scans || [], letters = D.letters || {};
+  const followups = D.followups || {}, CVS = D.cv_strings || {};
+  const cvT = (key) => CVS[key] ?? S[key] ?? key;
 
   /* ---------- state kept in this browser ---------- */
   const KEY = "kule:" + D.workspace_id;
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } })();
-  const state = Object.assign({ marks: {}, notes: "", exportedSnap: "", theme: "auto", paused: false, filter: "open", sort: "fit", selected: null }, saved);
+  const state = Object.assign({ marks: {}, notes: "", exportedSnap: "", theme: "auto", paused: false, filter: "open", sort: "fit", selected: null, doc: "cv" }, saved);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) { /* private mode: page still works */ } };
 
   /* ---------- formatting ---------- */
@@ -380,13 +382,87 @@
     toast(t("notes.exported"));
   }
 
+  /* ---------- documents: the CV (built from the profile) and every letter, to read, copy or print ---------- */
+  const cvDate = (v) => {
+    if (!v) return cvT("cv.present");
+    if (/^\d{4}-\d{2}/.test(v)) { try { return new Intl.DateTimeFormat(D.cv_lang || lang, { month: "short", year: "numeric" }).format(asDate(v.slice(0, 7) + "-01")); } catch (_) { return v; } }
+    return String(v);
+  };
+  function cvHtml() {
+    const p = profile, c = p.contact || {};
+    const contact = [c.email, c.phone, p.location, ...(p.links || []).map((l) => l.url)].filter(Boolean);
+    const sec = (key, body) => (body ? `<section><h4>${esc(cvT(key))}</h4>${body}</section>` : "");
+    const exp = (p.experience || []).map((x) => `
+      <div class="cv-job"><p class="cv-row"><span><b>${esc(x.title)}</b> · ${esc(x.company)}</span><span class="cv-dates">${esc(cvDate(x.start))} – ${esc(cvDate(x.end))}</span></p>
+      ${(x.highlights || []).length ? `<ul>${x.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}</div>`).join("");
+    const langs = (p.languages || []).map((l) => (typeof l === "string" ? l : `${l.name}${l.level ? " (" + l.level + ")" : ""}`)).join(" · ");
+    const edu = (p.education || []).map((e) => `<p>${esc([e.degree, e.school, e.year].filter(Boolean).join(", "))}</p>`).join("");
+    return `<article class="cv" lang="${esc(D.cv_lang || lang)}">
+      <header><h3 class="cv-name">${esc(p.name)}</h3>${p.headline ? `<p class="cv-headline">${esc(p.headline)}</p>` : ""}${contact.length ? `<p class="cv-contact">${esc(contact.join(" · "))}</p>` : ""}</header>
+      ${sec("cv.summary", p.summary ? `<p>${esc(p.summary)}</p>` : "")}
+      ${sec("cv.experience", exp)}
+      ${sec("cv.skills", (p.skills || []).length ? `<p>${esc(p.skills.join(" · "))}</p>` : "")}
+      ${sec("cv.languages", langs ? `<p>${esc(langs)}</p>` : "")}
+      ${sec("cv.education", edu)}
+    </article>`;
+  }
+  function cvText() {
+    const p = profile, c = p.contact || {}, out = [p.name, p.headline, [c.email, c.phone, p.location].filter(Boolean).join(" · "), ""];
+    if (p.summary) out.push(cvT("cv.summary").toUpperCase(), p.summary, "");
+    if ((p.experience || []).length) {
+      out.push(cvT("cv.experience").toUpperCase());
+      for (const x of p.experience) { out.push(`${x.title} · ${x.company} · ${cvDate(x.start)} – ${cvDate(x.end)}`); for (const h of x.highlights || []) out.push("- " + h); out.push(""); }
+    }
+    if ((p.skills || []).length) out.push(cvT("cv.skills").toUpperCase(), p.skills.join(" · "), "");
+    return out.filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n").trim();
+  }
+  function docItems() {
+    const items = [{ id: "cv", kind: "cv", title: profile.name || t("docs.kind.cv"), sub: t("docs.kind.cv") }];
+    for (const j of jobs) {
+      if (letters[j.id]) items.push({ id: "letter:" + j.id, kind: "letter", title: j.company, sub: t("docs.letter_for", { role: j.title }), text: letters[j.id] });
+      if (followups[j.id]) items.push({ id: "followup:" + j.id, kind: "followup", title: j.company, sub: t("docs.kind.followup"), text: followups[j.id] });
+    }
+    return items;
+  }
+  function renderDocuments() {
+    const items = docItems();
+    if (!items.some((d) => d.id === state.doc)) state.doc = "cv";
+    const cur = items.find((d) => d.id === state.doc);
+    $("documents").innerHTML = `
+      <div class="block-head"><p class="eyebrow">${esc(t("docs.eyebrow"))}</p><h2 class="flip" id="documents-title">${esc(t("docs.title"))}</h2></div>
+      <div class="docs">
+        <ul class="doc-list">${items.map((d) => `<li><button type="button" data-doc="${esc(d.id)}" aria-pressed="${d.id === state.doc}"><span class="doc-kind">${esc(t("docs.kind." + d.kind))}</span><b>${esc(d.title)}</b>${d.kind === "cv" ? "" : `<span class="muted">${esc(d.sub)}</span>`}</button></li>`).join("")}
+          ${items.length === 1 ? `<li class="muted small">${esc(t("docs.no_letters"))}</li>` : ""}</ul>
+        <div class="doc-preview">
+          <div class="doc-head"><p class="muted small">${esc(cur.kind === "cv" ? t("docs.cv_hint") : cur.sub)}</p>
+            <div class="actions"><button type="button" class="btn" id="doc-copy">${esc(t("detail.copy"))}</button><button type="button" class="btn primary" id="doc-print">${esc(t("docs.print"))}</button></div></div>
+          <div class="paper" id="doc-paper" tabindex="0">${cur.kind === "cv" ? cvHtml() : `<pre class="letter-text">${esc(cur.text)}</pre>`}</div>
+        </div>
+      </div>`;
+    $("documents").querySelector(".doc-list").addEventListener("click", (e) => { const b = e.target.closest("[data-doc]"); if (!b) return; state.doc = b.dataset.doc; save(); renderDocuments(); });
+    const copyBtn = $("doc-copy");
+    copyBtn.addEventListener("click", () => {
+      const text = cur.kind === "cv" ? cvText() : cur.text;
+      const done = () => { copyBtn.textContent = t("detail.copied"); setTimeout(() => { copyBtn.textContent = t("detail.copy"); }, 1600); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents($("doc-paper")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast(t("detail.copy_failed")); };
+      try { navigator.clipboard.writeText(text).then(done, fallback); } catch (_) { fallback(); }
+    });
+    $("doc-print").addEventListener("click", () => {
+      root.classList.add("print-doc");
+      const off = () => { root.classList.remove("print-doc"); removeEventListener("afterprint", off); };
+      addEventListener("afterprint", off);
+      try { window.print(); } catch (_) { off(); }
+      setTimeout(off, 60000);
+    });
+  }
+
   /* ---------- footer ---------- */
   $("foot").innerHTML = `<span>${esc(t("footer.built", { date: fmtDay(D.built) }))}</span><span>${esc(t("footer.private"))}</span><span>${esc(t("footer.refresh"))}</span>`;
 
   /* ---------- go ---------- */
   function renderAll(first) {
     renderTicket(); renderGauges(); renderBoard(); renderDetail(); renderPassport(); renderScan();
-    if (first) renderNotes(); else updatePending();
+    if (first) { renderNotes(); renderDocuments(); } else updatePending();
   }
   if (!state.selected || !jobById[state.selected]) {
     const top = jobs.filter((j) => jobState(j) === "open").sort((a, b) => (b.fit ?? 0) - (a.fit ?? 0))[0];

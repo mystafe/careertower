@@ -40,6 +40,7 @@ which ships inside the skill so Claude always has it.
 | Job detail | Fit score and reason, salary, links, status, the cover letter draft with a copy button |
 | Passport | Each application as a stamp, coloured by stage; follow-ups that are due |
 | Last scan | When, which sources, what was new |
+| Documents | The CV built from the profile (headings in the application language) and every cover letter and follow-up, to copy or print as PDF |
 | Notes | Free notes the person keeps in the portal |
 
 ## Writing back

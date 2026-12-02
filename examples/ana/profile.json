@@ -4,6 +4,7 @@
   "headline": "Product designer · 6 years · fintech and health apps",
   "summary": "Product designer who turns messy money and health flows into calm, clear apps. Built and ran a design system used by four product teams.",
   "location": "Lisbon, Portugal",
+  "contact": { "email": "ana.ferreira@example.com", "phone": "" },
   "links": [{ "label": "Portfolio", "url": "https://example.com/ana" }],
   "experience": [
     { "company": "Coralbank", "title": "Senior Product Designer", "start": "2022-02", "end": null,

@@ -42,6 +42,6 @@ already supports. Never add experience the person does not have. Do not rewrite 
 ## Follow-up
 
 After 7–10 days without a reply, offer a three- or four-line follow-up: the role, the date they applied, one
-line of interest, a polite question about the timeline. No pressure, no guilt. Show it in the chat; the person
-sends it. After an interview, a short thank-you within a day is customary in some countries (for example the
+line of interest, a polite question about the timeline. No pressure, no guilt. Save it as
+`letters/<job_id>-followup.md`, rebuild, and show it in the chat; the person sends it. After an interview, a short thank-you within a day is customary in some countries (for example the
 US) and optional elsewhere; say so once.
