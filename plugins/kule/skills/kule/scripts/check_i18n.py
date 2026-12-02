@@ -26,6 +26,7 @@ dynamic = {
     "detail.salary.": ["posted", "estimate"],
     "salary.period.": ["year", "month", "hour"],
     "sky.phase.": ["day", "sunrise", "sunset", "dawn", "dusk", "night"],
+    "notes.pending.": ["one", "other"],
 }
 for prefix, values in dynamic.items():
     used |= {prefix + v for v in values}

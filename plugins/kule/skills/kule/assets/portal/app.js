@@ -357,7 +357,8 @@
   function updatePending() {
     const n = pendingCount(), el = $("pending");
     if (!el) return;
-    el.textContent = n ? t("notes.pending", { n }) : t("notes.clean");
+    const form = (() => { try { return new Intl.PluralRules(lang).select(n); } catch (_) { return "other"; } })();
+    el.textContent = n ? t(S["notes.pending." + form] ? "notes.pending." + form : "notes.pending.other", { n }) : t("notes.clean");
     el.classList.toggle("on", !!n);
   }
   const changesJson = () => JSON.stringify({ kule_changes: 1, workspace_id: D.workspace_id, exported: new Date().toISOString(), marks: state.marks, notes: state.notes }, null, 2);

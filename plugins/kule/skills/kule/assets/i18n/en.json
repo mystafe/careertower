@@ -7,7 +7,6 @@
   "theme.auto": "Auto",
   "theme.dark": "Dark",
   "theme.light": "Light",
-
   "sky.label": "Live sky over {city}",
   "sky.play": "Play the day",
   "sky.stop": "Back to now",
@@ -17,7 +16,6 @@
   "sky.phase.dawn": "Dawn",
   "sky.phase.dusk": "Dusk",
   "sky.phase.night": "Night",
-
   "ticket.eyebrow": "Boarding pass",
   "ticket.from": "From",
   "ticket.to": "To",
@@ -29,7 +27,6 @@
   "ticket.none": "No next step yet",
   "ticket.progress": "Journey {p}%",
   "ticket.flexible": "Flexible",
-
   "stage.none": "Preparing",
   "stage.applied": "Applied",
   "stage.screening": "Screening",
@@ -39,7 +36,6 @@
   "stage.rejected": "Not this time",
   "stage.withdrawn": "Withdrawn",
   "stage.no-reply": "No reply",
-
   "gauge.open": "Open matches",
   "gauge.open_hint": "fit 60 or more",
   "gauge.week": "This week",
@@ -48,7 +44,6 @@
   "gauge.interviews_hint": "in progress",
   "gauge.offers": "Offers",
   "gauge.offers_hint": "so far",
-
   "board.eyebrow": "Jobs Kule found",
   "board.title": "Departures",
   "board.filter": "Show",
@@ -68,11 +63,9 @@
   "job.status.closed": "Closed",
   "job.status.skipped": "Skipped",
   "job.new": "New",
-
   "mode.onsite": "On-site",
   "mode.hybrid": "Hybrid",
   "mode.remote": "Remote",
-
   "detail.eyebrow": "Selected job",
   "detail.pick": "Pick a job on the board to see the details.",
   "detail.fit": "Fit",
@@ -95,11 +88,9 @@
   "detail.no_letter": "No draft yet. Ask Claude: “write a cover letter for {company}”.",
   "detail.notes": "Notes",
   "detail.seen": "Found {date}",
-
   "salary.period.year": "per year",
   "salary.period.month": "per month",
   "salary.period.hour": "per hour",
-
   "passport.eyebrow": "Applications",
   "passport.title": "Passport",
   "passport.empty": "No stamps yet. Your first application will appear here.",
@@ -107,7 +98,6 @@
   "passport.overdue": "Overdue",
   "passport.due": "Due {date}",
   "passport.none_due": "Nothing due in the next few days.",
-
   "scan.eyebrow": "Latest scan",
   "scan.title": "Radar",
   "scan.never": "No scans yet. Ask Claude: “scan for new jobs”.",
@@ -118,7 +108,6 @@
   "scan.today": "today",
   "scan.yesterday": "yesterday",
   "scan.days_ago": "{n} days ago",
-
   "notes.eyebrow": "Your notes",
   "notes.title": "Logbook",
   "notes.placeholder": "Anything you want to remember…",
@@ -128,9 +117,9 @@
   "notes.hint": "Status changes and notes stay in this browser. Export them and tell Claude, so it can add them to your workspace.",
   "notes.saved": "Saved in this browser",
   "notes.exported": "Changes exported",
-  "notes.pending": "{n} changes not yet sent to Claude",
+  "notes.pending.one": "1 change not yet sent to Claude",
+  "notes.pending.other": "{n} changes not yet sent to Claude",
   "notes.clean": "Everything is in your workspace",
-
   "footer.built": "Built {date}",
   "footer.private": "Your data stays on this computer.",
   "footer.refresh": "To refresh, ask Claude: “scan for new jobs”."
