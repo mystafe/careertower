@@ -1,4 +1,4 @@
-# Kule
+# CareerTower
 
 A control tower for your job search.
 
@@ -7,9 +7,9 @@ A control tower for your job search.
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Agent Skill](https://img.shields.io/badge/Agent_Skill-open_format-555555.svg)
 
-![Kule portal](docs/screenshots/hero.png)
+![CareerTower portal](docs/screenshots/hero.png)
 
-*Kule* is Turkish for "tower". It is an open-source Agent Skill that turns Claude into a control tower for your job search, kept in one folder on your computer.
+CareerTower is an open-source Agent Skill that turns Claude into a control tower for your job search, kept in one folder on your computer. It started as *Kule* (Turkish for "tower"), the portal its author built for his own job search.
 
 ## What it does
 
@@ -26,7 +26,7 @@ flowchart LR
   Write["“Write a cover letter”"] --> Letter["Letter in your voice"] --> WS
 ```
 
-Start with a five-to-ten-minute setup interview using your CV, or answer five short questions if you do not have one yet. Claude saves your profile, preferences, jobs, and drafts as plain files in one folder on your computer (`~/Kule/` by default) and builds a self-contained `portal.html`. Each time you scan for jobs, draft a letter, or share application news, Claude updates those files and rebuilds the page. Status marks and notes you make in the browser can be exported as a small JSON file and merged back into the folder.
+Start with a five-to-ten-minute setup interview using your CV, or answer five short questions if you do not have one yet. Claude saves your profile, preferences, jobs, and drafts as plain files in one folder on your computer (`~/CareerTower/` by default) and builds a self-contained `portal.html`. Each time you scan for jobs, draft a letter, or share application news, Claude updates those files and rebuilds the page. Status marks and notes you make in the browser can be exported as a small JSON file and merged back into the folder.
 
 ## Quick start
 
@@ -35,19 +35,19 @@ Start with a five-to-ten-minute setup interview using your CV, or answer five sh
 Add the marketplace and install the plugin:
 
 ```text
-/plugin marketplace add mystafe/kule
-/plugin install kule@kule
+/plugin marketplace add mystafe/careertower
+/plugin install careertower@careertower
 ```
 
 Or install in one step from your terminal:
 
 ```bash
-claude plugin install kule --marketplace mystafe/kule
+claude plugin install careertower --marketplace mystafe/careertower
 ```
 
 ### claude.ai
 
-1. Download the `plugins/kule/skills/kule` folder as a ZIP file (the `kule` folder must be the top-level entry inside the ZIP).
+1. Download the `plugins/careertower/skills/careertower` folder as a ZIP file (the `careertower` folder must be the top-level entry inside the ZIP).
 2. In claude.ai, go to **Customize › Skills › + › Upload a skill** and upload the ZIP.
 3. Make sure **Code execution** is turned on so Claude can build `portal.html`.
 
@@ -56,6 +56,22 @@ claude plugin install kule --marketplace mystafe/kule
 Open a new chat, give Claude your CV (PDF, Word, or pasted text), and say:
 
 > Help me start my job search.
+
+Or type `/careertower:start` in Claude Code.
+
+## Commands
+
+In Claude Code, every command starts with `/careertower:`. Type `/careertower` and pick from the list.
+
+| Command | What it does |
+|---|---|
+| `/careertower:start [CV]` | Set up or resume: reads your CV, runs the short interview, builds your portal |
+| `/careertower:scan [focus]` | Looks for new jobs that fit you |
+| `/careertower:letter <company>` | Drafts a cover letter or follow-up in your voice |
+| `/careertower:update <news>` | Records news: "applied", "interview on Friday", "they said no" |
+| `/careertower:portal` | Rebuilds your portal and tells you where it is |
+
+You don't have to use commands. Plain requests like "help me start my job search" work too, in Claude Code and on claude.ai.
 
 ## Things you can say
 
@@ -89,32 +105,32 @@ Want to look before you install? Clone the repository and open `examples/ana/por
 
 ## Privacy and safety
 
-These rules are built into Kule and cannot be turned off:
+These rules are built into CareerTower and cannot be turned off:
 
-- **Claude prepares, you send.** Kule never submits an application, fills in an application form, sends a message to an employer, creates an account, or asks for or types a password.
+- **Claude prepares, you send.** CareerTower never submits an application, fills in an application form, sends a message to an employer, creates an account, or asks for or types a password.
 - **Your data stays on your computer.** Your CV, salary floor, contact details, and workspace files remain in your local folder and are never sent in web searches, URLs, or third-party forms.
-- **No scraping of restricted sites.** Kule only reads public job pages and never scrapes sites whose terms forbid automated access (including LinkedIn). For login-gated sites, you can use email job alerts, sign in yourself while Claude only reads listings, or skip the site and use employers' own career pages.
+- **No scraping of restricted sites.** CareerTower only reads public job pages and never scrapes sites whose terms forbid automated access (including LinkedIn). For login-gated sites, you can use email job alerts, sign in yourself while Claude only reads listings, or skip the site and use employers' own career pages.
 - **Fonts.** When you open `portal.html`, your browser loads its fonts from Google Fonts. None of your workspace data is sent with that request.
 
 ## Languages and cities
 
-- **Any city:** Kule works for any city or remote search. During setup, Claude researches active job sites for your target city live and lets you choose which ones to use; `references/countries.json` only holds starting hints.
+- **Any city:** CareerTower works for any city or remote search. During setup, Claude researches active job sites for your target city live and lets you choose which ones to use; `references/countries.json` only holds starting hints.
 - **Portal and content languages:** The portal interface is available in English and Turkish today. Everything Claude writes (fit reasons, summaries, notes, cover letters) is written directly in the language you choose, never machine-translated afterwards. You can keep the portal in one language and write applications in another.
-- **Add a UI language:** Copy `assets/i18n/en.json` to `<lang>.json` (inside `plugins/kule/skills/kule/`), translate the strings, and run `scripts/check_i18n.py` to check that every key matches.
+- **Add a UI language:** Copy `assets/i18n/en.json` to `<lang>.json` (inside `plugins/careertower/skills/careertower/`), translate the strings, and run `scripts/check_i18n.py` to check that every key matches.
 
 ## FAQ
 
 **Is it free?**
-Yes. Kule is free and licensed under the MIT license. You need a Claude plan to run it (Claude Code or claude.ai with code execution enabled).
+Yes. CareerTower is free and licensed under the MIT license. You need a Claude plan to run it (Claude Code or claude.ai with code execution enabled).
 
 **Does it apply for me?**
 No, by design. Claude finds roles, tracks stages, and drafts applications in your voice, while you always review and send every application yourself.
 
 **Where is my data?**
-In one folder on your computer (`~/Kule/` by default) as plain JSON, CSV, and Markdown files, plus the generated `portal.html`. There is no Kule server or account. Notes and status marks made inside the browser stay in `localStorage` until you export them.
+In one folder on your computer (`~/CareerTower/` by default) as plain JSON, CSV, and Markdown files, plus the generated `portal.html`. There is no CareerTower server or account. Notes and status marks made inside the browser stay in `localStorage` until you export them.
 
 **Does it work with other agents?**
-Agent Skills is an open format, and tools such as Codex and GitHub Copilot read skill folders. Kule's setup and workflow are tested with Claude.
+Agent Skills is an open format, and tools such as Codex and GitHub Copilot read skill folders. CareerTower's setup and workflow are tested with Claude.
 
 **Can I change the look?**
 Yes. The portal is plain HTML, CSS, and JavaScript in `assets/portal/` with no framework and no build step. Edit the template or styles and rebuild `portal.html`, or switch between light and dark themes right in the page.

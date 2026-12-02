@@ -1,13 +1,13 @@
 {
-  "name": "kule",
+  "name": "careertower",
   "owner": {
     "name": "Mustafa Evleksiz"
   },
-  "description": "Kule: a control tower for your job search. One plugin that turns your CV into a personal job-search portal.",
+  "description": "CareerTower: a control tower for your job search. One plugin that turns your CV into a personal job-search portal.",
   "plugins": [
     {
-      "name": "kule",
-      "source": "./plugins/kule",
+      "name": "careertower",
+      "source": "./plugins/careertower",
       "description": "A control tower for your job search: turns your CV into a personal job-search portal, finds matching jobs and drafts applications in your own voice."
     }
   ]

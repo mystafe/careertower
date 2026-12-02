@@ -1,6 +1,6 @@
-# Kule architecture
+# CareerTower architecture
 
-Kule is an Agent Skill. It has no server, no account and no database. Everything a person
+CareerTower is an Agent Skill. It has no server, no account and no database. Everything a person
 tells it stays in a folder on their own computer (the **workspace**). The skill reads that
 folder and builds one self-contained HTML file: the person's job-search portal.
 
@@ -16,7 +16,7 @@ workspace (person's data)  ──►  scripts/build_portal.py  ──►  portal
 
 | Part | Where | What it does |
 |---|---|---|
-| Instructions | `skills/kule/SKILL.md`, `references/*.md` | How Claude runs setup, scans jobs, writes letters, and the safety rules it never breaks. |
+| Instructions | `skills/careertower/SKILL.md`, `references/*.md` | How Claude runs setup, scans jobs, writes letters, and the safety rules it never breaks. |
 | Template | `assets/portal/` | `template.html`, `styles.css`, `app.js`, `sky.js`, `ambience.js`. Plain HTML, CSS and JavaScript, no framework, no build step. |
 | UI strings | `assets/i18n/<lang>.json` | Every fixed label in the portal, by key. One language per portal; switching language is a rebuild. |
 | Build | `scripts/build_portal.py` | Python standard library only. Validates the workspace, inlines the template, data and strings into one HTML file. |
@@ -27,7 +27,7 @@ directly in the person's chosen language. It is never machine-translated after t
 ## Workspace
 
 The folder layout and every file format are specified in
-[`plugins/kule/skills/kule/references/data-schema.md`](../plugins/kule/skills/kule/references/data-schema.md),
+[`plugins/careertower/skills/careertower/references/data-schema.md`](../plugins/careertower/skills/careertower/references/data-schema.md),
 which ships inside the skill so Claude always has it.
 
 ## Portal sections (v1)
@@ -53,6 +53,6 @@ The portal is a local file, so it cannot write to the workspace. Two ways back:
 
 ## Safety rules (fixed)
 
-Claude prepares, the person sends. Kule never submits an application, messages an employer,
+Claude prepares, the person sends. CareerTower never submits an application, messages an employer,
 creates an account or types a password. CV, salary and contact details never leave the workspace.
 No scraping of sites that forbid automated access. See `references/safety.md`.

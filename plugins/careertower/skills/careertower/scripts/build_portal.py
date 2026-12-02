@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a Kule portal: one self-contained HTML file from a workspace folder.
+"""Build a CareerTower portal: one self-contained HTML file from a workspace folder.
 
 Usage:
     python3 build_portal.py <workspace> [--out FILE] [--lang CODE] [--today YYYY-MM-DD]
@@ -189,14 +189,14 @@ def build(ws: pathlib.Path, out: pathlib.Path, lang: str | None, today: str | No
     html = (portal / "template.html").read_text(encoding="utf-8")
     styles = (portal / "styles.css").read_text(encoding="utf-8")
     scripts = "\n".join((portal / name).read_text(encoding="utf-8") for name in ("sky.js", "ambience.js", "app.js"))
-    title = f"{data['profile'].get('name', 'Kule')} · Kule"
+    title = f"{data['profile'].get('name', 'CareerTower')} · CareerTower"
     # Fixed parts first, the person's own data last, so nothing in their data can match a placeholder.
     replacements = {
         "{{LANG}}": lang,
-        "/*KULE_STYLES*/": styles,
-        "/*KULE_STRINGS*/{}": embed_json(strings),
-        "/*KULE_SCRIPTS*/": scripts,
-        "/*KULE_DATA*/null": embed_json(data),
+        "/*PORTAL_STYLES*/": styles,
+        "/*PORTAL_STRINGS*/{}": embed_json(strings),
+        "/*PORTAL_SCRIPTS*/": scripts,
+        "/*PORTAL_DATA*/null": embed_json(data),
         "{{TITLE}}": title.replace("&", "&amp;").replace("<", "&lt;"),
     }
     for key, value in replacements.items():
@@ -209,7 +209,7 @@ def build(ws: pathlib.Path, out: pathlib.Path, lang: str | None, today: str | No
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Build a Kule portal from a workspace folder.")
+    ap = argparse.ArgumentParser(description="Build a CareerTower portal from a workspace folder.")
     ap.add_argument("workspace", type=pathlib.Path)
     ap.add_argument("--out", type=pathlib.Path, help="output file (default: <workspace>/portal.html)")
     ap.add_argument("--lang", help="UI language code, overrides settings.json")

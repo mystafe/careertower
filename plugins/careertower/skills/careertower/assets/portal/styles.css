@@ -1,4 +1,4 @@
-/* Kule · styles.css
+/* CareerTower · styles.css
    An airport for one passenger: the target city's sky on top, a boarding pass, a departures board,
    a passport of stamps. Light theme is day, dark theme is always night. Cards are frosted glass over
    the living background. Colours are tokens; components never use a literal that works in one theme only. */
@@ -107,7 +107,7 @@ select {
 /* ---------- top bar ---------- */
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .brand { display: flex; align-items: baseline; gap: 10px; }
-.brand b { font: 700 1.5rem/1 var(--f-display); letter-spacing: .28em; }
+.brand b { font: 700 1.6rem/1 var(--f-display); letter-spacing: .03em; }
 .brand span { font: 400 .74rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .tools { display: flex; gap: 6px; }
 .tool {

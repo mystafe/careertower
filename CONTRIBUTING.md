@@ -1,29 +1,29 @@
-# Contributing to Kule
+# Contributing to CareerTower
 
-Thank you for helping. Kule is small on purpose: plain HTML, CSS and JavaScript, Python standard library,
+Thank you for helping. CareerTower is small on purpose: plain HTML, CSS and JavaScript, Python standard library,
 no framework, no build step. Please keep it that way.
 
 ## Good first contributions
 
 ### Add a UI language
 
-1. Copy `plugins/kule/skills/kule/assets/i18n/en.json` to `<code>.json` (for example `de.json`).
+1. Copy `plugins/careertower/skills/careertower/assets/i18n/en.json` to `<code>.json` (for example `de.json`).
 2. Translate the values. Keep every `{placeholder}` exactly as it is. Keep the airport metaphor
    (Departures, Boarding pass, Passport) in whatever form sounds natural in your language.
-3. Run `python3 plugins/kule/skills/kule/scripts/check_i18n.py`. It must print `all strings present`.
+3. Run `python3 plugins/careertower/skills/careertower/scripts/check_i18n.py`. It must print `all strings present`.
 4. Build the example in your language and look at it:
-   `python3 plugins/kule/skills/kule/scripts/build_portal.py examples/ana --lang <code> --out /tmp/kule.html`
+   `python3 plugins/careertower/skills/careertower/scripts/build_portal.py examples/ana --lang <code> --out /tmp/careertower.html`
 
 ### Add job-site hints for your country
 
-`plugins/kule/skills/kule/references/countries.json` holds starting hints: currency, the usual salary period,
+`plugins/careertower/skills/careertower/references/countries.json` holds starting hints: currency, the usual salary period,
 which language applications are usually written in, a few job sites people really use, and major cities with
-their airport code, coordinates and time zone. Kule always researches job sites live and lets the person choose;
+their airport code, coordinates and time zone. CareerTower always researches job sites live and lets the person choose;
 these hints only give it a good start. Add your country or city, keep the list short and current.
 
 ### Improve the portal
 
-The template lives in `plugins/kule/skills/kule/assets/portal/`:
+The template lives in `plugins/careertower/skills/careertower/assets/portal/`:
 
 | File | What |
 |---|---|

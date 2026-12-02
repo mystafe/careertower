@@ -1,4 +1,4 @@
-/* Kule · sky.js
+/* CareerTower · sky.js
    The target city's live sky: the sun's real position from latitude, longitude and the current time,
    sky colours that follow the sun, the moon's phase, and a procedural skyline seeded by the city name. */
 const Sky = (() => {

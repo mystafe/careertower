@@ -1,10 +1,10 @@
 {
-  "name": "kule",
+  "name": "careertower",
   "version": "0.26.1202",
   "description": "A control tower for your job search: turns your CV into a personal job-search portal, finds matching jobs and drafts applications in your own voice.",
   "author": { "name": "Mustafa Evleksiz" },
-  "homepage": "https://github.com/mystafe/kule",
-  "repository": "https://github.com/mystafe/kule",
+  "homepage": "https://github.com/mystafe/careertower",
+  "repository": "https://github.com/mystafe/careertower",
   "license": "MIT",
   "keywords": ["job-search", "career", "cv", "resume", "cover-letter", "portal"]
 }

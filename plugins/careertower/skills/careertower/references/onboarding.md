@@ -14,7 +14,7 @@ Goal: in 5–10 minutes, turn a CV and a few answers into a workspace and a firs
 
 ## 0 · Workspace
 
-Use `~/Kule/` unless the person names another folder. If it already exists, read it, tell the person in one line
+Use `~/CareerTower/` unless the person names another folder. If it already exists, read it, tell the person in one line
 what is there, and continue from the first missing piece instead of starting over.
 
 ## 1 · CV → profile
@@ -57,7 +57,7 @@ Two separate questions.
    e.g. "In Dubai, applications are usually in English. Shall I write yours in English or Turkish?"
 
 The portal UI is available in the languages under `assets/i18n/`. If the chosen language has no file, say the
-fixed labels will be in English while everything Kule writes will be in their language.
+fixed labels will be in English while everything CareerTower writes will be in their language.
 
 ## 4 · Roles
 

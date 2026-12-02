@@ -1,4 +1,4 @@
-/* Kule · ambience.js
+/* CareerTower · ambience.js
    The page background. Dark theme: always night (two layers of stars that move at different depths,
    twinkles, four-point glints, shooting stars, a wish star where you click the empty sky).
    Light theme: day (clouds, a flock of birds). Both: slow light blooms tinted by the target city's sky,

@@ -1,12 +1,12 @@
 ---
-name: kule
-description: Kule is a control tower for a job search. It turns a person's CV into a personal job-search portal (one HTML file with a live sky over their target city, a departures board of matching jobs, a passport of applications), scans for jobs that fit, and drafts cover letters in the person's own voice. Use it when someone wants to start or organise a job search, upload or update their CV, find jobs in a city, track applications, update an application's status, or write a cover letter or follow-up for a specific job. Claude prepares; the person always sends applications themselves.
+name: careertower
+description: CareerTower is a control tower for a job search. It turns a person's CV into a personal job-search portal (one HTML file with a live sky over their target city, a departures board of matching jobs, a passport of applications), scans for jobs that fit, and drafts cover letters in the person's own voice. Use it when someone wants to start or organise a job search, upload or update their CV, find jobs in a city, track applications, update an application's status, or write a cover letter or follow-up for a specific job. Claude prepares; the person always sends applications themselves.
 license: MIT
 ---
 
-# Kule
+# CareerTower
 
-Kule keeps a person's whole job search in one folder on their computer (the **workspace**, default `~/Kule/`)
+CareerTower keeps a person's whole job search in one folder on their computer (the **workspace**, default `~/CareerTower/`)
 and turns it into a portal they open in any browser. There is no server and no account.
 
 ## Always
@@ -28,7 +28,7 @@ and turns it into a portal they open in any browser. There is no server and no a
 | "Write a cover letter for …", "help me follow up", "tailor my CV for …" | [`references/writing.md`](references/writing.md) |
 | "I applied to …", "I heard back", "I have an interview", "they said no" | Update `applications.csv` (below) |
 | "Add my portal changes" | Merge the export (below) |
-| "Show my portal", "open Kule" | Rebuild and give the path |
+| "Show my portal", "open CareerTower" | Rebuild and give the path |
 | "Where is my CV / my letters?" | The portal's Documents section: the CV built from the profile and every letter, to copy or print as PDF |
 | "Change my city / language / roles" | Update `settings.json` or `preferences.json`, rebuild |
 
@@ -37,7 +37,7 @@ If there is no workspace yet, start with onboarding whatever they asked.
 ## Build the portal
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/build_portal.py" ~/Kule
+python3 "${CLAUDE_SKILL_DIR}/scripts/build_portal.py" ~/CareerTower
 ```
 
 - Warnings point at odd fields; an error means required data is missing. Fix and run again.
@@ -60,10 +60,10 @@ Rebuild, then list what is due in the next two weeks.
 ## Merging portal changes
 
 Status changes and notes made in the page stay in the browser until the person exports them. The export is a file
-named `kule-changes-YYYY-MM-DD.json` (usually in their downloads folder; ask if you cannot find it):
+named `careertower-changes-YYYY-MM-DD.json` (usually in their downloads folder; ask if you cannot find it):
 
 ```json
-{ "kule_changes": 1, "workspace_id": "…", "exported": "…", "marks": { "<job_id>": "applied" | "skip" }, "notes": "…" }
+{ "careertower_changes": 1, "workspace_id": "…", "exported": "…", "marks": { "<job_id>": "applied" | "skip" }, "notes": "…" }
 ```
 
 - `applied` → add a row to `applications.csv` (ask for the date if unknown).
@@ -71,6 +71,11 @@ named `kule-changes-YYYY-MM-DD.json` (usually in their downloads folder; ask if 
 - `notes` → save as `notes.md` in the workspace.
 
 Rebuild. Marks that the workspace now reflects disappear from the page on its own.
+
+## Short commands (Claude Code)
+
+The plugin also ships `/careertower:start`, `/careertower:scan`, `/careertower:letter <company>`,
+`/careertower:update <news>` and `/careertower:portal`. They load this skill and the matching guide.
 
 ## Files in this skill
 

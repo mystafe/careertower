@@ -1,8 +1,8 @@
-/* Kule · app.js
-   Renders the portal from KULE_DATA (built by scripts/build_portal.py) and KULE_STRINGS (UI labels).
+/* CareerTower · app.js
+   Renders the portal from PORTAL_DATA (built by scripts/build_portal.py) and PORTAL_STRINGS (UI labels).
    Every piece of workspace content goes through esc() or textContent; links must start with https://. */
 (() => {
-  const D = KULE_DATA, S = KULE_STRINGS, root = document.documentElement;
+  const D = PORTAL_DATA, S = PORTAL_STRINGS, root = document.documentElement;
   if (!D) return;
   const $ = (id) => document.getElementById(id);
   const t = (key, vars) => {
@@ -25,7 +25,7 @@
   const cvT = (key) => CVS[key] ?? S[key] ?? key;
 
   /* ---------- state kept in this browser ---------- */
-  const KEY = "kule:" + D.workspace_id;
+  const KEY = "careertower:" + D.workspace_id;
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } })();
   const state = Object.assign({ marks: {}, notes: "", exportedSnap: "", theme: "auto", paused: false, filter: "open", sort: "fit", selected: null, doc: "cv" }, saved);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) { /* private mode: page still works */ } };
@@ -162,7 +162,7 @@
         ${next ? `<p class="next"><b>${esc(next.next_step)}</b><span>${esc(next.company)} · <span class="${due < 0 ? "late" : ""}">${esc(due < 0 ? t("passport.overdue") : fmtDay(next.due))}</span></span></p>`
                : `<p class="next"><b>${esc(t("ticket.none"))}</b></p>`}
         <div class="barcode" aria-hidden="true"></div>
-        <p class="code-line">KULE · ${esc(home.iata || "···")}–${esc(target.iata || "···")}</p>
+        <p class="code-line">CAREERTOWER · ${esc(home.iata || "···")}–${esc(target.iata || "···")}</p>
       </div>`;
     if (!still) requestAnimationFrame(() => { const path = $("ticket").querySelector(".path"); if (path) path.classList.add("go"); });
   }
@@ -367,13 +367,13 @@
     el.textContent = n ? t(S["notes.pending." + form] ? "notes.pending." + form : "notes.pending.other", { n }) : t("notes.clean");
     el.classList.toggle("on", !!n);
   }
-  const changesJson = () => JSON.stringify({ kule_changes: 1, workspace_id: D.workspace_id, exported: new Date().toISOString(), marks: state.marks, notes: state.notes }, null, 2);
+  const changesJson = () => JSON.stringify({ careertower_changes: 1, workspace_id: D.workspace_id, exported: new Date().toISOString(), marks: state.marks, notes: state.notes }, null, 2);
   function markExported() { state.exportedSnap = snapshot(); save(); updatePending(); }
   function exportChanges() {
     const blob = new Blob([changesJson()], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `kule-changes-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `careertower-changes-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.append(a);
     a.click();
     a.remove();

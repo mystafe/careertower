@@ -8,7 +8,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CHROME=${CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
 OUT="$ROOT/docs/screenshots"
 TMP=$(mktemp -d)
-python3 "$ROOT/plugins/kule/skills/kule/scripts/build_portal.py" "$ROOT/examples/ana" --today 2026-12-02 >/dev/null
+python3 "$ROOT/plugins/careertower/skills/careertower/scripts/build_portal.py" "$ROOT/examples/ana" --today 2026-12-02 >/dev/null
 PAGE="$ROOT/examples/ana/portal.html"
 
 # Departures view: hide everything above the board and select a job with a cover letter.

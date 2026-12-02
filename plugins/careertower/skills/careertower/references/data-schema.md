@@ -1,18 +1,18 @@
-# Kule workspace format
+# CareerTower workspace format
 
 This is the contract between Claude and `scripts/build_portal.py`. Write files exactly in this shape.
 
 ## Folder
 
-Default location `~/Kule/`. Every JSON file carries `"schema_version": 1`.
+Default location `~/CareerTower/`. Every JSON file carries `"schema_version": 1`.
 
 ```
-~/Kule/
+~/CareerTower/
 ├─ settings.json       languages, home city, target city
 ├─ profile.json        what the CV says, confirmed by the person
 ├─ preferences.json    what the person wants (roles, cities, salary floor, platforms)
 ├─ voice.md            how the person writes (used by Claude, not shown in the portal)
-├─ jobs.csv            every job Kule found
+├─ jobs.csv            every job CareerTower found
 ├─ applications.csv    every application the person sent
 ├─ scans.json          log of job scans
 ├─ letters/<job_id>.md cover letter drafts
@@ -93,7 +93,7 @@ Salary is stored as `min`, `max`, `currency`, `period` everywhere. It never leav
 | `id` | Stable slug, e.g. `tidewater-pay-senior-product-designer` |
 | `company`, `title`, `location`, `work_mode` | As posted. `work_mode`: `onsite`, `hybrid`, `remote` |
 | `url` | The employer's own posting (ATS or careers page), not a job-board copy |
-| `source` | Where Kule found it |
+| `source` | Where CareerTower found it |
 | `first_seen`, `last_checked` | ISO dates |
 | `status` | `open`, `closed`, `skipped` |
 | `fit` | 0–100 |
