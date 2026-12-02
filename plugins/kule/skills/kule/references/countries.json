@@ -1,0 +1,564 @@
+{
+ "schema_version": 1,
+ "note": "Starting hints only. Job sites change: always research live which sites people in the city use today, present them, and let the person choose. Missing city or country? Use what you know, verify with a web search, and consider adding it here.",
+ "countries": {
+  "AE": {
+   "currency": "AED",
+   "salary_period": "month",
+   "application_language": "en",
+   "job_sites": [
+    "LinkedIn",
+    "Bayt",
+    "GulfTalent",
+    "Naukrigulf"
+   ]
+  },
+  "SA": {
+   "currency": "SAR",
+   "salary_period": "month",
+   "application_language": "en",
+   "job_sites": [
+    "LinkedIn",
+    "Bayt",
+    "GulfTalent"
+   ]
+  },
+  "QA": {
+   "currency": "QAR",
+   "salary_period": "month",
+   "application_language": "en",
+   "job_sites": [
+    "LinkedIn",
+    "Bayt",
+    "GulfTalent"
+   ]
+  },
+  "TR": {
+   "currency": "TRY",
+   "salary_period": "month",
+   "application_language": "tr (en for international companies)",
+   "job_sites": [
+    "LinkedIn",
+    "Kariyer.net",
+    "Yenibiris",
+    "Secretcv"
+   ]
+  },
+  "DE": {
+   "currency": "EUR",
+   "salary_period": "year",
+   "application_language": "de (en common in tech)",
+   "job_sites": [
+    "LinkedIn",
+    "StepStone",
+    "XING",
+    "Indeed"
+   ]
+  },
+  "NL": {
+   "currency": "EUR",
+   "salary_period": "year",
+   "application_language": "en or nl",
+   "job_sites": [
+    "LinkedIn",
+    "Indeed",
+    "Nationale Vacaturebank"
+   ]
+  },
+  "GB": {
+   "currency": "GBP",
+   "salary_period": "year",
+   "application_language": "en",
+   "job_sites": [
+    "LinkedIn",
+    "Indeed",
+    "Reed",
+    "Totaljobs"
+   ]
+  },
+  "IE": {
+   "currency": "EUR",
+   "salary_period": "year",
+   "application_language": "en",
+   "job_sites": [
+    "LinkedIn",
+    "IrishJobs",
+    "Indeed"
+   ]
+  },
+  "FR": {
+   "currency": "EUR",
+   "salary_period": "year",
+   "application_language": "fr",
+   "job_sites": [
+    "LinkedIn",
+    "Welcome to the Jungle",
+    "Indeed",
+    "APEC"
+   ]
+  },
+  "ES": {
+   "currency": "EUR",
+   "salary_period": "year",
+   "application_language": "es",
+   "job_sites": [
+    "LinkedIn",
+    "InfoJobs",
+    "Indeed"
+   ]
+  },
+  "PT": {
+   "currency": "EUR",
+   "salary_period": "year",
+   "application_language": "pt or en",
+   "job_sites": [
+    "LinkedIn",
+    "Net-Empregos",
+    "Indeed"
+   ]
+  },
+  "IT": {
+   "currency": "EUR",
+   "salary_period": "year",
+   "application_language": "it",
+   "job_sites": [
+    "LinkedIn",
+    "InfoJobs",
+    "Indeed"
+   ]
+  },
+  "CH": {
+   "currency": "CHF",
+   "salary_period": "year",
+   "application_language": "de, fr or en",
+   "job_sites": [
+    "LinkedIn",
+    "jobs.ch",
+    "JobScout24"
+   ]
+  },
+  "SE": {
+   "currency": "SEK",
+   "salary_period": "month",
+   "application_language": "en or sv",
+   "job_sites": [
+    "LinkedIn",
+    "Platsbanken"
+   ]
+  },
+  "DK": {
+   "currency": "DKK",
+   "salary_period": "month",
+   "application_language": "en or da",
+   "job_sites": [
+    "LinkedIn",
+    "Jobindex"
+   ]
+  },
+  "NO": {
+   "currency": "NOK",
+   "salary_period": "year",
+   "application_language": "en or no",
+   "job_sites": [
+    "LinkedIn",
+    "FINN"
+   ]
+  },
+  "FI": {
+   "currency": "EUR",
+   "salary_period": "month",
+   "application_language": "en or fi",
+   "job_sites": [
+    "LinkedIn",
+    "Duunitori"
+   ]
+  },
+  "PL": {
+   "currency": "PLN",
+   "salary_period": "month",
+   "application_language": "pl or en",
+   "job_sites": [
+    "LinkedIn",
+    "Pracuj.pl",
+    "Just Join IT"
+   ]
+  },
+  "US": {
+   "currency": "USD",
+   "salary_period": "year",
+   "application_language": "en",
+   "job_sites": [
+    "LinkedIn",
+    "Indeed",
+    "Wellfound",
+    "Glassdoor"
+   ]
+  },
+  "CA": {
+   "currency": "CAD",
+   "salary_period": "year",
+   "application_language": "en (fr in Quebec)",
+   "job_sites": [
+    "LinkedIn",
+    "Indeed",
+    "Job Bank"
+   ]
+  },
+  "SG": {
+   "currency": "SGD",
+   "salary_period": "month",
+   "application_language": "en",
+   "job_sites": [
+    "LinkedIn",
+    "MyCareersFuture",
+    "JobStreet"
+   ]
+  },
+  "IN": {
+   "currency": "INR",
+   "salary_period": "year",
+   "application_language": "en",
+   "job_sites": [
+    "LinkedIn",
+    "Naukri",
+    "Instahyre"
+   ]
+  },
+  "JP": {
+   "currency": "JPY",
+   "salary_period": "year",
+   "application_language": "ja (en at international companies)",
+   "job_sites": [
+    "LinkedIn",
+    "Daijob",
+    "doda"
+   ]
+  },
+  "AU": {
+   "currency": "AUD",
+   "salary_period": "year",
+   "application_language": "en",
+   "job_sites": [
+    "LinkedIn",
+    "Seek",
+    "Indeed"
+   ]
+  },
+  "BR": {
+   "currency": "BRL",
+   "salary_period": "month",
+   "application_language": "pt",
+   "job_sites": [
+    "LinkedIn",
+    "Gupy",
+    "Catho"
+   ]
+  }
+ },
+ "cities": [
+  {
+   "city": "Dubai",
+   "country": "AE",
+   "iata": "DXB",
+   "lat": 25.2,
+   "lon": 55.27,
+   "timezone": "Asia/Dubai"
+  },
+  {
+   "city": "Abu Dhabi",
+   "country": "AE",
+   "iata": "AUH",
+   "lat": 24.45,
+   "lon": 54.38,
+   "timezone": "Asia/Dubai"
+  },
+  {
+   "city": "Riyadh",
+   "country": "SA",
+   "iata": "RUH",
+   "lat": 24.71,
+   "lon": 46.68,
+   "timezone": "Asia/Riyadh"
+  },
+  {
+   "city": "Doha",
+   "country": "QA",
+   "iata": "DOH",
+   "lat": 25.29,
+   "lon": 51.53,
+   "timezone": "Asia/Qatar"
+  },
+  {
+   "city": "Istanbul",
+   "country": "TR",
+   "iata": "IST",
+   "lat": 41.01,
+   "lon": 28.98,
+   "timezone": "Europe/Istanbul"
+  },
+  {
+   "city": "Ankara",
+   "country": "TR",
+   "iata": "ESB",
+   "lat": 39.93,
+   "lon": 32.86,
+   "timezone": "Europe/Istanbul"
+  },
+  {
+   "city": "Izmir",
+   "country": "TR",
+   "iata": "ADB",
+   "lat": 38.42,
+   "lon": 27.14,
+   "timezone": "Europe/Istanbul"
+  },
+  {
+   "city": "Berlin",
+   "country": "DE",
+   "iata": "BER",
+   "lat": 52.52,
+   "lon": 13.41,
+   "timezone": "Europe/Berlin"
+  },
+  {
+   "city": "Munich",
+   "country": "DE",
+   "iata": "MUC",
+   "lat": 48.14,
+   "lon": 11.58,
+   "timezone": "Europe/Berlin"
+  },
+  {
+   "city": "Frankfurt",
+   "country": "DE",
+   "iata": "FRA",
+   "lat": 50.11,
+   "lon": 8.68,
+   "timezone": "Europe/Berlin"
+  },
+  {
+   "city": "Hamburg",
+   "country": "DE",
+   "iata": "HAM",
+   "lat": 53.55,
+   "lon": 9.99,
+   "timezone": "Europe/Berlin"
+  },
+  {
+   "city": "Amsterdam",
+   "country": "NL",
+   "iata": "AMS",
+   "lat": 52.37,
+   "lon": 4.9,
+   "timezone": "Europe/Amsterdam"
+  },
+  {
+   "city": "London",
+   "country": "GB",
+   "iata": "LHR",
+   "lat": 51.51,
+   "lon": -0.13,
+   "timezone": "Europe/London"
+  },
+  {
+   "city": "Manchester",
+   "country": "GB",
+   "iata": "MAN",
+   "lat": 53.48,
+   "lon": -2.24,
+   "timezone": "Europe/London"
+  },
+  {
+   "city": "Dublin",
+   "country": "IE",
+   "iata": "DUB",
+   "lat": 53.35,
+   "lon": -6.26,
+   "timezone": "Europe/Dublin"
+  },
+  {
+   "city": "Paris",
+   "country": "FR",
+   "iata": "CDG",
+   "lat": 48.86,
+   "lon": 2.35,
+   "timezone": "Europe/Paris"
+  },
+  {
+   "city": "Madrid",
+   "country": "ES",
+   "iata": "MAD",
+   "lat": 40.42,
+   "lon": -3.7,
+   "timezone": "Europe/Madrid"
+  },
+  {
+   "city": "Barcelona",
+   "country": "ES",
+   "iata": "BCN",
+   "lat": 41.39,
+   "lon": 2.17,
+   "timezone": "Europe/Madrid"
+  },
+  {
+   "city": "Lisbon",
+   "country": "PT",
+   "iata": "LIS",
+   "lat": 38.72,
+   "lon": -9.14,
+   "timezone": "Europe/Lisbon"
+  },
+  {
+   "city": "Milan",
+   "country": "IT",
+   "iata": "MXP",
+   "lat": 45.46,
+   "lon": 9.19,
+   "timezone": "Europe/Rome"
+  },
+  {
+   "city": "Zurich",
+   "country": "CH",
+   "iata": "ZRH",
+   "lat": 47.38,
+   "lon": 8.54,
+   "timezone": "Europe/Zurich"
+  },
+  {
+   "city": "Stockholm",
+   "country": "SE",
+   "iata": "ARN",
+   "lat": 59.33,
+   "lon": 18.07,
+   "timezone": "Europe/Stockholm"
+  },
+  {
+   "city": "Copenhagen",
+   "country": "DK",
+   "iata": "CPH",
+   "lat": 55.68,
+   "lon": 12.57,
+   "timezone": "Europe/Copenhagen"
+  },
+  {
+   "city": "Oslo",
+   "country": "NO",
+   "iata": "OSL",
+   "lat": 59.91,
+   "lon": 10.75,
+   "timezone": "Europe/Oslo"
+  },
+  {
+   "city": "Helsinki",
+   "country": "FI",
+   "iata": "HEL",
+   "lat": 60.17,
+   "lon": 24.94,
+   "timezone": "Europe/Helsinki"
+  },
+  {
+   "city": "Warsaw",
+   "country": "PL",
+   "iata": "WAW",
+   "lat": 52.23,
+   "lon": 21.01,
+   "timezone": "Europe/Warsaw"
+  },
+  {
+   "city": "New York",
+   "country": "US",
+   "iata": "JFK",
+   "lat": 40.71,
+   "lon": -74.01,
+   "timezone": "America/New_York"
+  },
+  {
+   "city": "San Francisco",
+   "country": "US",
+   "iata": "SFO",
+   "lat": 37.77,
+   "lon": -122.42,
+   "timezone": "America/Los_Angeles"
+  },
+  {
+   "city": "Seattle",
+   "country": "US",
+   "iata": "SEA",
+   "lat": 47.61,
+   "lon": -122.33,
+   "timezone": "America/Los_Angeles"
+  },
+  {
+   "city": "Austin",
+   "country": "US",
+   "iata": "AUS",
+   "lat": 30.27,
+   "lon": -97.74,
+   "timezone": "America/Chicago"
+  },
+  {
+   "city": "Toronto",
+   "country": "CA",
+   "iata": "YYZ",
+   "lat": 43.65,
+   "lon": -79.38,
+   "timezone": "America/Toronto"
+  },
+  {
+   "city": "Vancouver",
+   "country": "CA",
+   "iata": "YVR",
+   "lat": 49.28,
+   "lon": -123.12,
+   "timezone": "America/Vancouver"
+  },
+  {
+   "city": "Singapore",
+   "country": "SG",
+   "iata": "SIN",
+   "lat": 1.35,
+   "lon": 103.82,
+   "timezone": "Asia/Singapore"
+  },
+  {
+   "city": "Bengaluru",
+   "country": "IN",
+   "iata": "BLR",
+   "lat": 12.97,
+   "lon": 77.59,
+   "timezone": "Asia/Kolkata"
+  },
+  {
+   "city": "Tokyo",
+   "country": "JP",
+   "iata": "HND",
+   "lat": 35.68,
+   "lon": 139.69,
+   "timezone": "Asia/Tokyo"
+  },
+  {
+   "city": "Sydney",
+   "country": "AU",
+   "iata": "SYD",
+   "lat": -33.87,
+   "lon": 151.21,
+   "timezone": "Australia/Sydney"
+  },
+  {
+   "city": "Melbourne",
+   "country": "AU",
+   "iata": "MEL",
+   "lat": -37.81,
+   "lon": 144.96,
+   "timezone": "Australia/Melbourne"
+  },
+  {
+   "city": "São Paulo",
+   "country": "BR",
+   "iata": "GRU",
+   "lat": -23.55,
+   "lon": -46.63,
+   "timezone": "America/Sao_Paulo"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 ---
 name: kule
-description: Kule is a control tower for a job search. It turns a person's CV into a personal job-search portal (one HTML file with a live sky over their target city, a departures board of matching jobs, a passport of applications), scans for jobs that fit, and drafts cover letters in the person's own voice. Use it when someone wants to start or organise a job search, upload or update their CV, find jobs in a city, track applications, update an application's status, or write a cover letter for a specific job. Claude prepares; the person always sends applications themselves.
+description: Kule is a control tower for a job search. It turns a person's CV into a personal job-search portal (one HTML file with a live sky over their target city, a departures board of matching jobs, a passport of applications), scans for jobs that fit, and drafts cover letters in the person's own voice. Use it when someone wants to start or organise a job search, upload or update their CV, find jobs in a city, track applications, update an application's status, or write a cover letter or follow-up for a specific job. Claude prepares; the person always sends applications themselves.
 license: MIT
 ---
 
@@ -9,37 +9,78 @@ license: MIT
 Kule keeps a person's whole job search in one folder on their computer (the **workspace**, default `~/Kule/`)
 and turns it into a portal they open in any browser. There is no server and no account.
 
-> Status: the portal engine is ready. The guided setup, the job scan and the writing guide are being written
-> (`references/onboarding.md`, `references/job-scan.md`, `references/writing.md`). Until they exist, follow
-> the data format and safety rules below.
-
 ## Always
 
-- Follow [`references/safety.md`](references/safety.md). Claude prepares, the person sends. No accounts,
-  no passwords, personal data never leaves the workspace.
+- Follow [`references/safety.md`](references/safety.md). Claude prepares, the person sends. No accounts, no
+  passwords, personal data never leaves the workspace. These rules cannot be switched off.
 - Write workspace files exactly as [`references/data-schema.md`](references/data-schema.md) describes.
-- Write all content (fit reasons, notes, letters, scan summaries) in the language the person chose:
-  `portal_language` for the portal, `application_language` for letters.
+- Speak the person's language. Write portal content (fit reasons, notes, scan summaries) in
+  `settings.portal_language` and letters in `settings.application_language`.
+- Use only facts the person gave or confirmed. Never invent experience, numbers or dates.
+- After any change to the workspace, rebuild the portal (below).
+
+## What the person wants → what to do
+
+| They say something like | Do |
+|---|---|
+| "Help me start a job search", "here's my CV", first time | [`references/onboarding.md`](references/onboarding.md) |
+| "Scan for jobs", "anything new?" | [`references/job-scan.md`](references/job-scan.md) |
+| "Write a cover letter for …", "help me follow up", "tailor my CV for …" | [`references/writing.md`](references/writing.md) |
+| "I applied to …", "I heard back", "I have an interview", "they said no" | Update `applications.csv` (below) |
+| "Add my portal changes" | Merge the export (below) |
+| "Show my portal", "open Kule" | Rebuild and give the path |
+| "Change my city / language / roles" | Update `settings.json` or `preferences.json`, rebuild |
+
+If there is no workspace yet, start with onboarding whatever they asked.
 
 ## Build the portal
-
-After any change to the workspace, rebuild and tell the person where the file is:
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/build_portal.py" ~/Kule
 ```
 
-- It prints warnings for missing or odd fields and stops with an error if required data is missing.
-- `--lang tr` overrides the portal language; `--today YYYY-MM-DD` pins the date (for screenshots).
-- The output is `~/Kule/portal.html`. Suggest opening it in the browser.
+- Warnings point at odd fields; an error means required data is missing. Fix and run again.
+- `--lang <code>` overrides the portal language; `--today YYYY-MM-DD` pins the date (screenshots, tests).
+- Output: `<workspace>/portal.html`. Suggest opening it in the browser. It follows the real date when opened.
 
-## Changes made in the portal
+## Application news
 
-Status changes and notes made in the page are kept in the browser. When the person exports them, a file named
-`kule-changes-YYYY-MM-DD.json` appears in their downloads. Read it and merge:
+Update the row in `applications.csv` (or add one, plus a `jobs.csv` row if the job is new), using only what
+they said. Stages: `applied`, `screening`, `interview`, `offer`, `accepted`, `rejected`, `withdrawn`,
+`no-reply`. Set `next_step` and `due` when there is one:
 
-- `marks[job_id] == "applied"` → add a row to `applications.csv` (ask for the date if unknown).
-- `marks[job_id] == "skip"` → set that job's `status` to `skipped` in `jobs.csv`.
-- `notes` → keep in the workspace as `notes.md`.
+- Applied, no reply after 7–10 days: a short follow-up is reasonable (offer to draft it).
+- After an interview: follow up the day after the date they were given, or after 5–7 working days.
+- About four weeks of silence: set `no-reply`, keep the row.
+- Rejected: nothing is due. Record it without comment.
 
-Then rebuild.
+Rebuild, then list what is due in the next two weeks.
+
+## Merging portal changes
+
+Status changes and notes made in the page stay in the browser until the person exports them. The export is a file
+named `kule-changes-YYYY-MM-DD.json` (usually in their downloads folder; ask if you cannot find it):
+
+```json
+{ "kule_changes": 1, "workspace_id": "…", "exported": "…", "marks": { "<job_id>": "applied" | "skip" }, "notes": "…" }
+```
+
+- `applied` → add a row to `applications.csv` (ask for the date if unknown).
+- `skip` → set that job's `status` to `skipped` in `jobs.csv`.
+- `notes` → save as `notes.md` in the workspace.
+
+Rebuild. Marks that the workspace now reflects disappear from the page on its own.
+
+## Files in this skill
+
+| Path | What |
+|---|---|
+| `references/onboarding.md` | Setup interview, step by step |
+| `references/job-scan.md` | Where and how to look for jobs, scoring |
+| `references/writing.md` | Cover letters, CV tailoring, follow-ups |
+| `references/safety.md` | Fixed rules |
+| `references/data-schema.md` | Workspace file formats |
+| `references/countries.json` | Starting hints per country and city (currency, airport, job sites) |
+| `scripts/build_portal.py` | Builds the portal (Python standard library only) |
+| `scripts/check_i18n.py` | For contributors: checks UI strings in every language |
+| `assets/portal/`, `assets/i18n/` | The portal template and its UI strings |
