@@ -120,6 +120,7 @@
   "notes.pending.one": "Claude'a henüz gönderilmemiş 1 değişiklik",
   "notes.pending.other": "Claude'a henüz gönderilmemiş {n} değişiklik",
   "notes.clean": "Her şey çalışma alanında",
+  "notes.waiting": "Dışa aktarıldı. Şimdi Claude'a “portal değişikliklerimi ekle” de.",
   "footer.built": "Oluşturulma: {date}",
   "footer.private": "Verilerin bu bilgisayarda kalır.",
   "footer.refresh": "Yenilemek için Claude'a “yeni ilanları tara” de."

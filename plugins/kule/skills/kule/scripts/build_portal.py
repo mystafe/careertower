@@ -166,6 +166,8 @@ def build(ws: pathlib.Path, out: pathlib.Path, lang: str | None, today: str | No
     lang = lang or data["settings"].get("portal_language") or "en"
     strings = load_strings(lang, problems)
     data["built"] = today or dt.date.today().isoformat()
+    # Only a pinned build freezes "today"; normal portals follow the viewer's clock.
+    data["pinned_today"] = today
     data["lang"] = lang
     seed = f"{data['profile'].get('name')}|{data['settings']['target'].get('city')}"
     data["workspace_id"] = hashlib.sha1(seed.encode("utf-8")).hexdigest()[:10]
@@ -175,13 +177,14 @@ def build(ws: pathlib.Path, out: pathlib.Path, lang: str | None, today: str | No
     styles = (portal / "styles.css").read_text(encoding="utf-8")
     scripts = "\n".join((portal / name).read_text(encoding="utf-8") for name in ("sky.js", "ambience.js", "app.js"))
     title = f"{data['profile'].get('name', 'Kule')} · Kule"
+    # Fixed parts first, the person's own data last, so nothing in their data can match a placeholder.
     replacements = {
         "{{LANG}}": lang,
-        "{{TITLE}}": title.replace("<", "&lt;"),
         "/*KULE_STYLES*/": styles,
-        "/*KULE_DATA*/null": embed_json(data),
         "/*KULE_STRINGS*/{}": embed_json(strings),
         "/*KULE_SCRIPTS*/": scripts,
+        "/*KULE_DATA*/null": embed_json(data),
+        "{{TITLE}}": title.replace("&", "&amp;").replace("<", "&lt;"),
     }
     for key, value in replacements.items():
         if key not in html:

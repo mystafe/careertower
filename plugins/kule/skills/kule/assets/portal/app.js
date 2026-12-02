@@ -17,7 +17,7 @@
   const upper = (name) => String(name ?? "").toLocaleUpperCase(/[çğıöşüİ]/i.test(name) ? "tr" : "en");
   const lang = D.lang || "en";
   const still = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } })();
-  const today = new Date((D.built || new Date().toISOString().slice(0, 10)) + "T12:00:00");
+  const today = (() => { if (D.pinned_today) return new Date(D.pinned_today + "T12:00:00"); const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12); })();
   const settings = D.settings || {}, target = settings.target || {}, home = settings.home || {};
   const profile = D.profile || {}, prefs = D.preferences || {};
   const jobs = D.jobs || [], apps = D.applications || [], scans = D.scans || [], letters = D.letters || {};
@@ -47,6 +47,9 @@
   const lastScan = scans[scans.length - 1];
   const newIds = new Set(lastScan ? lastScan.new || [] : []);
   const stageRank = (s) => STAGES.indexOf(s);
+  /* A mark is "merged" once the workspace itself says the same thing; then the browser copy is dropped. */
+  const merged = (id, m) => (m === "applied" && appByJob[id]) || (m === "skip" && jobById[id] && jobById[id].status === "skipped");
+  for (const [id, m] of Object.entries(state.marks)) if (merged(id, m) || !jobById[id]) delete state.marks[id];
 
   function jobState(j) {
     const a = appByJob[j.id], mark = state.marks[j.id];
@@ -332,7 +335,7 @@
 
   /* ---------- notes and export ---------- */
   const snapshot = () => JSON.stringify({ marks: state.marks, notes: state.notes });
-  const pendingCount = () => (snapshot() === (state.exportedSnap || JSON.stringify({ marks: {}, notes: "" })) ? 0 : Object.keys(state.marks).length + (state.notes.trim() ? 1 : 0));
+  const pendingCount = () => Object.keys(state.marks).length + (state.notes.trim() ? 1 : 0);
   function renderNotes() {
     $("notes").innerHTML = `
       <div class="block-head"><p class="eyebrow">${esc(t("notes.eyebrow"))}</p><h2 class="flip" id="notes-title">${esc(t("notes.title"))}</h2></div>
@@ -357,6 +360,7 @@
   function updatePending() {
     const n = pendingCount(), el = $("pending");
     if (!el) return;
+    if (n && snapshot() === state.exportedSnap) { el.textContent = t("notes.waiting"); el.classList.add("on"); return; }
     const form = (() => { try { return new Intl.PluralRules(lang).select(n); } catch (_) { return "other"; } })();
     el.textContent = n ? t(S["notes.pending." + form] ? "notes.pending." + form : "notes.pending.other", { n }) : t("notes.clean");
     el.classList.toggle("on", !!n);

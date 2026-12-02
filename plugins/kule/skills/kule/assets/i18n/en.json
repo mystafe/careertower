@@ -120,6 +120,7 @@
   "notes.pending.one": "1 change not yet sent to Claude",
   "notes.pending.other": "{n} changes not yet sent to Claude",
   "notes.clean": "Everything is in your workspace",
+  "notes.waiting": "Exported. Now tell Claude: “add my portal changes”.",
   "footer.built": "Built {date}",
   "footer.private": "Your data stays on this computer.",
   "footer.refresh": "To refresh, ask Claude: “scan for new jobs”."
