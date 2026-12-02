@@ -45,6 +45,8 @@ Or install in one step from your terminal:
 claude plugin install careertower --marketplace mystafe/careertower
 ```
 
+This installs CareerTower for your user, so it works in every folder and every session. To keep it to one project folder, add `--scope project` to the install command.
+
 ### claude.ai
 
 1. Download the `plugins/careertower/skills/careertower` folder as a ZIP file (the `careertower` folder must be the top-level entry inside the ZIP).

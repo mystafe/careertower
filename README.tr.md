@@ -45,6 +45,8 @@ Ya da terminalden tek adımda kur:
 claude plugin install careertower --marketplace mystafe/careertower
 ```
 
+Bu kurulum CareerTower'ı kullanıcın için kurar; her klasörde ve her oturumda çalışır. Yalnız bir proje klasöründe kalsın istersen kurulum komutuna `--scope project` ekle.
+
 ### claude.ai
 
 1. `plugins/careertower/skills/careertower` klasörünü ZIP olarak indir (ZIP dosyasının en üst düzeyinde `careertower` klasörü olmalı).
