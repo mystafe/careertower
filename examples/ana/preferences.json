@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "roles": ["Senior Product Designer", "Design Systems Designer", "Lead Product Designer"],
+  "cities": ["Berlin", "Remote (EU)"],
+  "work_mode": "hybrid",
+  "salary_floor": { "min": 70000, "currency": "EUR", "period": "year" },
+  "visa": "EU citizen, no visa needed",
+  "start": "2027-03",
+  "avoid": { "companies": [], "industries": ["gambling"] },
+  "weekly_goal": 4,
+  "platforms": [
+    { "name": "Company career pages", "url": "", "access": "public" },
+    { "name": "StepStone", "url": "https://www.stepstone.de", "access": "public" },
+    { "name": "LinkedIn", "url": "https://www.linkedin.com/jobs", "access": "email-alerts" }
+  ]
+}

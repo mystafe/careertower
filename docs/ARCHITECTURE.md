@@ -1,0 +1,57 @@
+# Kule architecture
+
+Kule is an Agent Skill. It has no server, no account and no database. Everything a person
+tells it stays in a folder on their own computer (the **workspace**). The skill reads that
+folder and builds one self-contained HTML file: the person's job-search portal.
+
+```
+workspace (person's data)  ──►  scripts/build_portal.py  ──►  portal.html
+        ▲                         uses assets/portal/*          (opens in any browser)
+        │                         and assets/i18n/<lang>.json
+   Claude writes here                                            
+   (interview, scans, letters)
+```
+
+## Parts
+
+| Part | Where | What it does |
+|---|---|---|
+| Instructions | `skills/kule/SKILL.md`, `references/*.md` | How Claude runs setup, scans jobs, writes letters, and the safety rules it never breaks. |
+| Template | `assets/portal/` | `template.html`, `styles.css`, `app.js`, `sky.js`, `ambience.js`. Plain HTML, CSS and JavaScript, no framework, no build step. |
+| UI strings | `assets/i18n/<lang>.json` | Every fixed label in the portal, by key. One language per portal; switching language is a rebuild. |
+| Build | `scripts/build_portal.py` | Python standard library only. Validates the workspace, inlines the template, data and strings into one HTML file. |
+
+Content that Claude writes (fit reasons, company notes, cover letters, scan summaries) is written
+directly in the person's chosen language. It is never machine-translated after the fact.
+
+## Workspace
+
+The folder layout and every file format are specified in
+[`plugins/kule/skills/kule/references/data-schema.md`](../plugins/kule/skills/kule/references/data-schema.md),
+which ships inside the skill so Claude always has it.
+
+## Portal sections (v1)
+
+| Section | Shows |
+|---|---|
+| Sky | Target city's live sky and local time, a procedural skyline, the boarding pass (home → target, name, target role, next action) |
+| Gauges | Open jobs, applications this week against the weekly goal, interviews, offers |
+| Departures | Jobs as a split-flap board, sortable and filterable; selecting one opens its detail |
+| Job detail | Fit score and reason, salary, links, status, the cover letter draft with a copy button |
+| Passport | Each application as a stamp, coloured by stage; follow-ups that are due |
+| Last scan | When, which sources, what was new |
+| Notes | Free notes the person keeps in the portal |
+
+## Writing back
+
+The portal is a local file, so it cannot write to the workspace. Two ways back:
+
+1. **Chat (main path).** "I applied to Tidewater" → Claude updates `applications.csv` and rebuilds.
+2. **In the page.** Status changes and notes are kept in the browser (`localStorage`). *Export changes*
+   saves them as a small JSON file; Claude merges it into the workspace on the next run.
+
+## Safety rules (fixed)
+
+Claude prepares, the person sends. Kule never submits an application, messages an employer,
+creates an account or types a password. CV, salary and contact details never leave the workspace.
+No scraping of sites that forbid automated access. See `references/safety.md`.

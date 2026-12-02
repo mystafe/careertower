@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "scans": [
+    { "date": "2026-11-25", "sources": ["Company career pages", "StepStone"], "new": ["lumenfield-energy-ux-lead", "northfold-bank-ux-designer"], "summary": "Two new roles. Lumenfield is a stretch on leadership; Northfold needs German C1." },
+    { "date": "2026-12-02", "sources": ["Company career pages", "StepStone", "LinkedIn alerts"], "new": ["fernwind-travel-lead-product-designer", "haldenway-mobility-senior-ux-designer"], "summary": "Two new Berlin roles. Fernwind is the stronger match: a lead role on a booking flow." }
+  ]
+}

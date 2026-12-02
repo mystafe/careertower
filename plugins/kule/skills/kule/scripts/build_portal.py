@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Build a Kule portal: one self-contained HTML file from a workspace folder.
+
+Usage:
+    python3 build_portal.py <workspace> [--out FILE] [--lang CODE] [--today YYYY-MM-DD]
+
+The workspace layout and file formats are described in docs/ARCHITECTURE.md
+(and references/data-schema.md inside the skill). Standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import hashlib
+import json
+import pathlib
+import sys
+
+SKILL = pathlib.Path(__file__).resolve().parent.parent
+ASSETS = SKILL / "assets"
+SCHEMA_VERSION = 1
+
+JOB_INT = ("fit", "priority", "salary_min", "salary_max")
+STAGES = {"applied", "screening", "interview", "offer", "accepted", "rejected", "withdrawn", "no-reply"}
+JOB_STATUS = {"open", "closed", "skipped"}
+
+
+class Problems:
+    """Collects warnings (portal still builds) and errors (build stops)."""
+
+    def __init__(self) -> None:
+        self.errors: list[str] = []
+        self.warnings: list[str] = []
+
+    def error(self, msg: str) -> None:
+        self.errors.append(msg)
+
+    def warn(self, msg: str) -> None:
+        self.warnings.append(msg)
+
+
+def read_json(path: pathlib.Path, problems: Problems, required: bool = True) -> dict:
+    if not path.exists():
+        (problems.error if required else problems.warn)(f"{path.name} is missing")
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        problems.error(f"{path.name} is not valid JSON: {exc}")
+        return {}
+    if data.get("schema_version") != SCHEMA_VERSION:
+        problems.warn(f"{path.name}: schema_version should be {SCHEMA_VERSION}")
+    return data
+
+
+def read_csv(path: pathlib.Path, problems: Problems) -> list[dict]:
+    if not path.exists():
+        problems.warn(f"{path.name} is missing (treated as empty)")
+        return []
+    with path.open(newline="", encoding="utf-8") as fh:
+        return [{k.strip(): (v or "").strip() for k, v in row.items() if k} for row in csv.DictReader(fh)]
+
+
+def to_int(value: str) -> int | None:
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return None
+
+
+def iso_date(value: str) -> str | None:
+    try:
+        return dt.date.fromisoformat(value[:10]).isoformat()
+    except (TypeError, ValueError):
+        return None
+
+
+def load_workspace(ws: pathlib.Path, problems: Problems) -> dict:
+    settings = read_json(ws / "settings.json", problems)
+    profile = read_json(ws / "profile.json", problems)
+    prefs = read_json(ws / "preferences.json", problems, required=False)
+    scans = read_json(ws / "scans.json", problems, required=False).get("scans", [])
+
+    target = settings.get("target") or {}
+    for key in ("city", "lat", "lon", "timezone"):
+        if target.get(key) in (None, ""):
+            problems.error(f"settings.json: target.{key} is required")
+    if not profile.get("name"):
+        problems.error("profile.json: name is required")
+
+    jobs = []
+    seen: set[str] = set()
+    for i, row in enumerate(read_csv(ws / "jobs.csv", problems), start=2):
+        if not row.get("id"):
+            problems.warn(f"jobs.csv line {i}: no id, skipped")
+            continue
+        if row["id"] in seen:
+            problems.warn(f"jobs.csv line {i}: duplicate id {row['id']}")
+        seen.add(row["id"])
+        for key in JOB_INT:
+            row[key] = to_int(row.get(key, ""))
+        row["status"] = row.get("status") or "open"
+        if row["status"] not in JOB_STATUS:
+            problems.warn(f"jobs.csv line {i}: unknown status '{row['status']}'")
+        for key in ("first_seen", "last_checked"):
+            row[key] = iso_date(row.get(key, ""))
+        if row.get("url") and not row["url"].startswith("https://"):
+            problems.warn(f"jobs.csv line {i}: url should start with https://")
+        jobs.append(row)
+
+    applications = []
+    for i, row in enumerate(read_csv(ws / "applications.csv", problems), start=2):
+        if row.get("job_id") and row["job_id"] not in seen:
+            problems.warn(f"applications.csv line {i}: job_id {row['job_id']} is not in jobs.csv")
+        if row.get("stage") and row["stage"] not in STAGES:
+            problems.warn(f"applications.csv line {i}: unknown stage '{row['stage']}'")
+        row["applied"] = iso_date(row.get("applied", ""))
+        row["due"] = iso_date(row.get("due", ""))
+        applications.append(row)
+
+    letters = {}
+    letters_dir = ws / "letters"
+    if letters_dir.is_dir():
+        for f in sorted(letters_dir.glob("*.md")):
+            letters[f.stem] = f.read_text(encoding="utf-8").strip()
+
+    public_profile = {k: profile.get(k) for k in ("name", "headline", "location", "links")}
+    public_prefs = {k: prefs.get(k) for k in ("roles", "work_mode", "weekly_goal", "salary_floor", "start", "platforms")}
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "settings": settings,
+        "profile": public_profile,
+        "preferences": public_prefs,
+        "jobs": jobs,
+        "applications": applications,
+        "scans": sorted(scans, key=lambda s: s.get("date", "")),
+        "letters": letters,
+    }
+
+
+def load_strings(lang: str, problems: Problems) -> dict:
+    base = json.loads((ASSETS / "i18n" / "en.json").read_text(encoding="utf-8"))
+    path = ASSETS / "i18n" / f"{lang}.json"
+    if lang == "en":
+        return base
+    if not path.exists():
+        problems.warn(f"no UI strings for '{lang}', using English")
+        return base
+    chosen = json.loads(path.read_text(encoding="utf-8"))
+    missing = [k for k in base if k not in chosen]
+    if missing:
+        problems.warn(f"{lang}.json is missing {len(missing)} keys (English used): {', '.join(missing[:5])}")
+    return {**base, **chosen}
+
+
+def embed_json(value) -> str:
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def build(ws: pathlib.Path, out: pathlib.Path, lang: str | None, today: str | None) -> Problems:
+    problems = Problems()
+    data = load_workspace(ws, problems)
+    if problems.errors:
+        return problems
+    lang = lang or data["settings"].get("portal_language") or "en"
+    strings = load_strings(lang, problems)
+    data["built"] = today or dt.date.today().isoformat()
+    data["lang"] = lang
+    seed = f"{data['profile'].get('name')}|{data['settings']['target'].get('city')}"
+    data["workspace_id"] = hashlib.sha1(seed.encode("utf-8")).hexdigest()[:10]
+
+    portal = ASSETS / "portal"
+    html = (portal / "template.html").read_text(encoding="utf-8")
+    styles = (portal / "styles.css").read_text(encoding="utf-8")
+    scripts = "\n".join((portal / name).read_text(encoding="utf-8") for name in ("sky.js", "ambience.js", "app.js"))
+    title = f"{data['profile'].get('name', 'Kule')} · Kule"
+    replacements = {
+        "{{LANG}}": lang,
+        "{{TITLE}}": title.replace("<", "&lt;"),
+        "/*KULE_STYLES*/": styles,
+        "/*KULE_DATA*/null": embed_json(data),
+        "/*KULE_STRINGS*/{}": embed_json(strings),
+        "/*KULE_SCRIPTS*/": scripts,
+    }
+    for key, value in replacements.items():
+        if key not in html:
+            problems.error(f"template.html has no {key} placeholder")
+            return problems
+        html = html.replace(key, value, 1)
+    out.write_text(html, encoding="utf-8")
+    return problems
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Build a Kule portal from a workspace folder.")
+    ap.add_argument("workspace", type=pathlib.Path)
+    ap.add_argument("--out", type=pathlib.Path, help="output file (default: <workspace>/portal.html)")
+    ap.add_argument("--lang", help="UI language code, overrides settings.json")
+    ap.add_argument("--today", help="pretend today is this date (YYYY-MM-DD), for screenshots and tests")
+    args = ap.parse_args()
+
+    ws = args.workspace.expanduser().resolve()
+    out = (args.out or ws / "portal.html").expanduser().resolve()
+    problems = build(ws, out, args.lang, args.today)
+    for w in problems.warnings:
+        print(f"warning: {w}", file=sys.stderr)
+    if problems.errors:
+        for e in problems.errors:
+            print(f"error: {e}", file=sys.stderr)
+        return 1
+    print(f"built {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

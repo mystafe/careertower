@@ -1,0 +1,9 @@
+# Your own Kule workspace never belongs in this repository.
+/workspace/
+*.local.*
+portal.html
+!examples/**/portal.html
+__pycache__/
+*.pyc
+.DS_Store
+/dist/

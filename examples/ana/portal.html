@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ana Ferreira · Kule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>/* Kule · styles.css
+   An airport for one passenger: the target city's sky on top, a boarding pass, a departures board,
+   a passport of stamps. Light theme is day, dark theme is always night. Cards are frosted glass over
+   the living background. Colours are tokens; components never use a literal that works in one theme only. */
+
+:root {
+  --bg: #edf0f7; --surface: #ffffff; --surface-2: #f3f5fb; --fg: #141a2e; --muted: #56617c; --line: #d6dcea;
+  --accent: #1d4fd7; --accent-ink: #ffffff; --accent-soft: #dfe7ff;
+  --ok: #1a7f4e; --warn: #9a5800; --bad: #b8382a; --info: #0b7285;
+  /* the departures board is a dark display in both themes */
+  --i-bg: #0c1226; --i-bg2: #182143; --i-line: #2b3663; --i-fg: #eaf0ff; --i-muted: #96a3c8;
+  --i-amber: #ffc24d; --i-green: #5dd39a; --i-red: #ff8577; --i-cyan: #56d3e2;
+  --f-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "B612 Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 16px;
+  /* background (ambience) */
+  --blend: normal; --sat: 1.3; --night-op: 0; --day-op: 1; --bloom-op: .5;
+  --b1: #7d8cff; --b2: #3451ff; --b3: #ffab6b; --glyph: #24357a; --glyph-op: .55; --wish: rgba(255,255,255,.95);
+  --glass: 80%; --glass-board: 94%;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #080d1c; --surface: #10172e; --surface-2: #1a2342; --fg: #e8ecf8; --muted: #9aa5c2; --line: #263154;
+    --accent: #8fb0ff; --accent-ink: #0a1230; --accent-soft: #1b2a57;
+    --ok: #5dd39a; --warn: #ffb057; --bad: #ff8577; --info: #56d3e2;
+    --blend: screen; --sat: 1.7; --night-op: 1; --day-op: 0; --bloom-op: 1;
+    --b1: #8795ff; --b2: #3451ff; --b3: #ff9d5c; --glyph: #c9d4ff; --glyph-op: .7; --wish: rgba(240,245,255,.95);
+    --glass: 70%; --glass-board: 90%;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #080d1c; --surface: #10172e; --surface-2: #1a2342; --fg: #e8ecf8; --muted: #9aa5c2; --line: #263154;
+  --accent: #8fb0ff; --accent-ink: #0a1230; --accent-soft: #1b2a57;
+  --ok: #5dd39a; --warn: #ffb057; --bad: #ff8577; --info: #56d3e2;
+  --blend: screen; --sat: 1.7; --night-op: 1; --day-op: 0; --bloom-op: 1;
+  --b1: #8795ff; --b2: #3451ff; --b3: #ff9d5c; --glyph: #c9d4ff; --glyph-op: .7; --wish: rgba(240,245,255,.95);
+  --glass: 70%; --glass-board: 90%;
+  color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 400 16px/1.55 var(--f-body);
+  padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(40px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+h1, h2, h3 { margin: 0; line-height: 1.1; text-wrap: balance; }
+h2 { font: 700 clamp(1.7rem, 3.4vw, 2.3rem)/1.05 var(--f-display); letter-spacing: .02em; text-transform: uppercase; }
+h3 { font: 600 1.05rem/1.2 var(--f-display); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+p { margin: 0; }
+a { color: var(--accent); }
+button, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eyebrow, .lbl { font: 400 .72rem/1.4 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: .88rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -60px; background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 8px; z-index: 100; }
+.skip:focus { top: 12px; }
+
+.block, .ticket, .gauge, .detail {
+  background: color-mix(in srgb, var(--surface) var(--glass), transparent);
+  border: 1px solid var(--line); border-radius: var(--radius);
+}
+.block { padding: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.block-head { display: flex; flex-direction: column; gap: 4px; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .block, .ticket, .gauge, .detail { -webkit-backdrop-filter: blur(18px) saturate(var(--sat)); backdrop-filter: blur(18px) saturate(var(--sat)); }
+}
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg); text-decoration: none; cursor: pointer; font-weight: 600;
+  transition: border-color .15s, transform .15s;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chips, .chips-s { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; cursor: pointer;
+  font: 400 .78rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; min-height: 32px;
+}
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip-s {
+  display: inline-block; border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 3px 10px;
+  font: 400 .76rem/1.4 var(--f-mono); color: var(--fg);
+}
+.chip-s.warn { border-color: var(--warn); color: var(--warn); }
+.chip-s[class*=" s-"] { border-color: var(--sc); color: var(--sc); }
+select {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 10px; min-height: 36px;
+}
+
+/* stage and status colours (pages) */
+.s-open { --sc: var(--ok); } .s-applied, .s-none { --sc: var(--accent); } .s-screening { --sc: var(--info); }
+.s-interview { --sc: var(--warn); } .s-offer, .s-accepted { --sc: var(--ok); }
+.s-rejected, .s-withdrawn, .s-closed, .s-skipped, .s-no-reply { --sc: var(--muted); }
+.stage { display: inline-block; color: var(--sc); font-weight: 600; }
+
+/* ---------- top bar ---------- */
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand b { font: 700 1.5rem/1 var(--f-display); letter-spacing: .28em; }
+.brand span { font: 400 .74rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.tools { display: flex; gap: 6px; }
+.tool {
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) var(--glass), transparent); border-radius: 999px;
+  padding: 5px 12px; min-height: 34px; cursor: pointer; font: 400 .74rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase;
+}
+.tool:hover { border-color: var(--accent); }
+
+/* ---------- sky ---------- */
+.sky {
+  position: relative; height: clamp(150px, 19vw, 210px); container-type: size; border-radius: var(--radius);
+  --g1: #2f80e4; --g2: #77b8f6; --g3: #dcecf6; --skyline: #6f8bb5; --ground: #8fa6c7; --cloud: #fff; --cloud-op: .92;
+  --sun: #fff6d8; --glow: rgba(255,244,200,.6); --sun-op: 1; --moon-op: 0; --night: 0; --windows: 0;
+  --sun-x: 50; --sun-y: 30; --moon-x: 50; --moon-y: 30;
+}
+.sky-scene { position: absolute; inset: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: linear-gradient(var(--g1), var(--g2) 58%, var(--g3) 92%); }
+.sky-stars { position: absolute; left: 0; top: 0; width: 1.5px; height: 1.5px; border-radius: 50%; opacity: calc(var(--night) * .95); }
+.sky-sun {
+  position: absolute; left: 0; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%;
+  background: var(--sun); box-shadow: 0 0 22px 10px var(--glow); opacity: var(--sun-op);
+  translate: calc(var(--sun-x) * 1cqw) calc(var(--sun-y) * 1cqh);
+}
+.sky-moon { position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; opacity: var(--moon-op); translate: calc(var(--moon-x) * 1cqw) calc(var(--moon-y) * 1cqh); filter: drop-shadow(0 0 5px rgba(244,241,228,.55)); }
+.sky-cloud { position: absolute; left: 0; top: 18%; width: 80px; height: 17px; border-radius: 99px; background: var(--cloud); opacity: var(--cloud-op); translate: 20cqw 0; }
+.sky-cloud::before, .sky-cloud::after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
+.sky-cloud::before { width: 32px; height: 26px; left: 13px; top: -12px; }
+.sky-cloud::after { width: 26px; height: 20px; left: 39px; top: -8px; }
+.sky-cloud.c2 { top: 36%; scale: .7; translate: 62cqw 0; }
+.sky-cloud.c3 { top: 10%; scale: .5; translate: 84cqw 0; }
+.sky-skyline { position: absolute; left: 0; bottom: 7%; width: 100%; height: 56%; fill: var(--skyline); }
+.sky-windows { fill: #ffd98a; opacity: var(--windows); }
+.sky-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 7%; background: var(--ground); }
+.sky-plane { position: absolute; left: 0; top: 24%; width: 22px; height: 22px; color: #ffc24d; translate: -10cqw 0; }
+.sky-plane svg { width: 100%; height: 100%; fill: currentColor; rotate: 78deg; }
+.sky-info, .sky-play { position: absolute; top: 10px; margin: 0; background: rgba(8,13,28,.62); color: #fff; border-radius: 99px; font: 400 .72rem/1.6 var(--f-mono); letter-spacing: .06em; }
+.sky-info { left: 10px; padding: 3px 11px; max-width: calc(100% - 140px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sky-info b { letter-spacing: .14em; }
+.sky-play { right: 10px; border: 0; padding: 4px 12px; cursor: pointer; min-height: 30px; }
+.sky-play:hover { background: rgba(8,13,28,.82); }
+.sky-play:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ---------- boarding pass ---------- */
+.ticket { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 280px); overflow: hidden; position: relative; }
+.ticket-main { padding: 20px 24px; display: grid; gap: 16px; min-width: 0; position: relative; overflow: hidden; }
+.ticket-main::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, color-mix(in srgb, var(--accent) 14%, transparent) 50%, transparent 58%);
+  background-size: 260% 100%;
+}
+.route { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto; align-items: center; gap: 16px; }
+.port { display: grid; gap: 0; }
+.port.to { text-align: right; }
+.port .lbl { font: 400 .68rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.port .code { font: 700 clamp(2.2rem, 6vw, 3.4rem)/1 var(--f-display); letter-spacing: .04em; }
+.port .city { color: var(--muted); font-size: .9rem; }
+.path { position: relative; height: 28px; }
+.path::before { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 7px, transparent 7px 14px); }
+.path i { position: absolute; left: 0; top: calc(50% - 1px); height: 2px; background: var(--accent); width: var(--p); }
+.path svg { position: absolute; top: 50%; left: var(--p); width: 26px; height: 26px; transform: translate(-50%, -50%) rotate(90deg); fill: var(--accent); }
+.fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; margin: 0; }
+.fields div { min-width: 0; }
+.fields dt { font: 400 .66rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.fields dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.journey { font: 400 .74rem var(--f-mono); letter-spacing: .08em; color: var(--muted); }
+.ticket-stub { padding: 20px 22px; border-left: 2px dashed var(--line); display: grid; gap: 8px; align-content: center; position: relative; }
+.ticket-stub::before, .ticket-stub::after { content: ""; position: absolute; left: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); }
+.ticket-stub::before { top: -12px; box-shadow: inset 0 -1px 0 var(--line); }
+.ticket-stub::after { bottom: -12px; box-shadow: inset 0 1px 0 var(--line); }
+.next { display: grid; gap: 2px; }
+.next b { font: 600 1.15rem/1.25 var(--f-display); letter-spacing: .02em; }
+.next span { color: var(--muted); font-size: .9rem; }
+.late { color: var(--bad); font-weight: 600; }
+.barcode {
+  height: 32px; margin-top: 6px; opacity: .85; position: relative; overflow: hidden;
+  background: repeating-linear-gradient(90deg, var(--fg) 0 2px, transparent 2px 5px, var(--fg) 5px 6px, transparent 6px 9px, var(--fg) 9px 12px, transparent 12px 14px, var(--fg) 14px 15px, transparent 15px 19px);
+}
+.barcode::after { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; left: 0; background: var(--bad); box-shadow: 0 0 12px 2px var(--bad); opacity: 0; }
+.code-line { font: 400 .7rem var(--f-mono); letter-spacing: .12em; color: var(--muted); }
+
+/* ---------- gauges ---------- */
+.gauges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.gauge { padding: 16px 18px; display: grid; gap: 2px; position: relative; min-width: 0; }
+.gauge .num { font: 700 2.6rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.g-label { font-weight: 600; }
+.g-hint { font: 400 .74rem var(--f-mono); color: var(--muted); }
+.ring { position: absolute; right: 14px; top: 14px; width: 40px; height: 40px; rotate: -90deg; }
+.ring circle { fill: none; stroke: var(--line); stroke-width: 3.5; }
+.ring .ring-on { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 97.4; stroke-dashoffset: calc(97.4 * (1 - var(--k))); }
+
+/* ---------- departures board ---------- */
+.board-tools { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sort { display: flex; align-items: center; gap: 8px; font: 400 .74rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.board {
+  background: color-mix(in srgb, var(--i-bg) var(--glass-board), transparent); color: var(--i-fg);
+  border: 1px solid var(--i-line); border-radius: 14px; padding: 8px; display: grid; gap: 4px; overflow: hidden;
+}
+.board .s-open { --sc: var(--i-green); } .board .s-applied, .board .s-screening, .board .s-no-reply { --sc: var(--i-cyan); }
+.board .s-interview { --sc: var(--i-amber); } .board .s-offer, .board .s-accepted { --sc: var(--i-green); }
+.board .s-rejected, .board .s-withdrawn, .board .s-closed, .board .s-skipped { --sc: var(--i-muted); }
+.row {
+  display: grid; grid-template-columns: 12px minmax(0, 1.25fr) minmax(0, 1.6fr) 64px 118px; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: inherit; text-align: left; width: 100%;
+  cursor: pointer; transition: background-color .15s, border-color .15s;
+}
+.row:not(.head):hover { background: var(--i-bg2); }
+.row.on { background: var(--i-bg2); border-color: var(--i-line); }
+.row:focus-visible { outline: 2px solid var(--i-amber); outline-offset: 1px; }
+.row.head { cursor: default; padding-block: 4px; font: 400 .66rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--i-muted); }
+.lamp { width: 9px; height: 9px; border-radius: 50%; background: var(--sc); box-shadow: 0 0 8px var(--sc); }
+.c-company { font: 600 1.05rem/1.2 var(--f-display); letter-spacing: .08em; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.c-company .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.new { font: 700 .6rem/1 var(--f-mono); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: var(--i-bg); background: var(--i-amber); padding: 3px 6px; border-radius: 4px; flex: none; }
+.c-role { color: var(--i-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-fit { display: flex; gap: 3px; }
+.c-fit i {
+  font: 700 1rem/1 var(--f-mono); font-style: normal; width: 22px; height: 28px; display: grid; place-items: center; position: relative;
+  background: var(--i-bg2); border-radius: 3px; box-shadow: inset 0 0 0 1px var(--i-line); color: var(--i-amber);
+}
+.c-fit i::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--i-bg); opacity: .5; }
+.c-status { font: 700 .74rem/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--sc); }
+.board .empty { padding: 18px 12px; color: var(--i-muted); }
+
+/* ---------- job detail ---------- */
+.detail { padding: 22px; display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 16px; }
+.detail-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.detail-head h2 { text-transform: none; letter-spacing: .01em; }
+.company { color: var(--muted); margin-top: 4px; }
+.fit-dial {
+  --fit: 0; flex: none; width: 84px; height: 84px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: radial-gradient(closest-side, var(--surface) 76%, transparent 77% 100%), conic-gradient(var(--accent) calc(var(--fit) * 1%), var(--line) 0);
+}
+.fit-dial b { font: 700 1.7rem/1 var(--f-display); }
+.fit-dial span { font: 400 .62rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 22px; }
+.detail-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.detail-text h3 { margin-top: 6px; }
+.detail-text p { max-width: 62ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+.mark { display: inline-flex; align-items: center; gap: 8px; font: 400 .74rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.letter { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.letter-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.letter pre {
+  margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 .95rem/1.6 var(--f-body); max-height: 380px; overflow: auto;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+}
+
+/* ---------- passport and scan ---------- */
+.duo { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.stamps { display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 2px 4px; }
+.stamp {
+  color: var(--sc, var(--accent)); border: 2px solid var(--sc, var(--accent)); border-radius: 14px; padding: 8px 12px; min-width: 120px; max-width: 180px;
+  display: grid; gap: 1px; text-align: center; rotate: var(--r); font-family: var(--f-mono); text-transform: uppercase; letter-spacing: .08em;
+  background: color-mix(in srgb, var(--sc, var(--accent)) 7%, transparent); position: relative;
+}
+.stamp::before { content: ""; position: absolute; inset: 3px; border: 1px dashed currentColor; border-radius: 10px; opacity: .45; pointer-events: none; }
+.stamp b { font: 700 .82rem/1.25 var(--f-mono); overflow-wrap: anywhere; text-transform: none; }
+.stamp span { font-size: .66rem; }
+.stamp em { font-style: normal; font-size: .66rem; opacity: .8; }
+.stamp.pending { border-style: dashed; opacity: .75; }
+.followups { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.followups li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.followups li:last-child { border-bottom: 0; }
+.when { font: 400 .72rem var(--f-mono); letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
+.when.late { color: var(--bad); font-weight: 700; }
+#scan { position: relative; }
+.radar {
+  position: absolute; right: 18px; top: 18px; width: 86px; height: 86px; border-radius: 50%; border: 1px solid var(--line);
+  background: repeating-radial-gradient(circle, transparent 0 13px, color-mix(in srgb, var(--accent) 22%, transparent) 13px 14px), color-mix(in srgb, var(--accent) 6%, transparent);
+  overflow: hidden;
+}
+.radar .sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70deg); }
+.radar b { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 6px var(--warn); transform: rotate(var(--a)) translateY(calc(var(--d) * -40px)); }
+.scan-when b { font: 600 1.1rem var(--f-display); letter-spacing: .04em; }
+.fresh, .history { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fresh li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.link { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.fit-s { font: 700 .8rem var(--f-mono); color: var(--muted); }
+details summary { cursor: pointer; font: 400 .74rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.history { margin-top: 8px; }
+
+/* ---------- notes ---------- */
+textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); padding: 12px 14px; resize: vertical; min-height: 110px; }
+.notes-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pending { font: 400 .76rem var(--f-mono); color: var(--muted); }
+.pending.on { color: var(--warn); }
+
+/* ---------- footer and toast ---------- */
+.foot { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; font: 400 .72rem var(--f-mono); letter-spacing: .04em; color: var(--muted); padding: 8px 0 0; }
+.toast {
+  position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); translate: -50% 20px; opacity: 0; pointer-events: none;
+  background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-weight: 600; transition: opacity .2s, translate .2s; z-index: 50;
+}
+.toast.on { opacity: 1; translate: -50% 0; }
+
+/* ---------- ambience (background) ---------- */
+.ambience { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; --a1: #2f80e4; --a2: #77b8f6; --a3: #dcecf6; --night: 0; }
+.amb-bloom { position: absolute; inset: 0; will-change: transform; }
+.amb-bloom i {
+  position: absolute; width: 56vmax; height: 56vmax; border-radius: 50%; opacity: calc(var(--o) * var(--bloom-op)); will-change: transform; mix-blend-mode: var(--blend);
+  background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 42%, transparent) 42%, transparent);
+}
+.amb-bloom i:nth-child(1) { --c: var(--b1); --o: .62; left: -14vmax; top: -24vmax; }
+.amb-bloom i:nth-child(2) { --c: var(--b2); --o: .56; right: -20vmax; top: 16vh; }
+.amb-bloom i:nth-child(3) { --c: color-mix(in oklab, var(--a3) 45%, var(--b3)); --o: .3; left: 10vw; top: 62vh; }
+.amb-night { position: absolute; inset: 0; opacity: calc(var(--night-op) * (.78 + var(--night) * .22)); }
+.amb-far, .amb-near { position: absolute; left: 0; top: 0; width: 100%; height: 118%; will-change: transform; }
+.amb-dots { position: absolute; left: 0; top: 0; width: 1px; height: 1px; border-radius: 50%; }
+.amb-twinkle { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2); border-radius: 50%; background: rgb(var(--c, 236 242 255)); box-shadow: 0 0 calc(var(--s) * 2.4) rgb(var(--c, 236 242 255) / .55); }
+.amb-glint { position: absolute; left: var(--x); top: var(--y); width: 22px; height: 22px; margin: -11px; transform: scale(var(--s)); background: radial-gradient(circle, #fff 0, rgb(236 242 255 / .9) 1.4px, rgb(190 208 255 / .25) 3.5px, transparent 7px); }
+.amb-glint::before, .amb-glint::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 1px; margin: -.5px 0 0 -11px; background: linear-gradient(90deg, transparent, rgb(236 242 255 / .85), transparent); }
+.amb-glint::after { transform: rotate(90deg); }
+.amb-shoot { position: absolute; left: var(--x); top: var(--y); width: 260px; height: 1px; opacity: 0; border-radius: 1px; background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(235 241 255 / .95)); transform-origin: 100% 50%; transform: rotate(22deg); --x: 12%; --y: 6%; --t: 7s; --d: 1.2s; }
+.amb-shoot.two { --x: 52%; --y: 3%; --t: 11s; --d: 4s; }
+.amb-wish { position: absolute; width: 170px; height: 1.5px; margin: -.75px 0 0 -170px; border-radius: 2px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--wish)); transform-origin: 100% 50%; animation: amb-wish 1.2s cubic-bezier(.2,.7,.3,1) forwards; }
+.amb-day {
+  position: absolute; inset: 0; opacity: var(--day-op); will-change: transform;
+  background: radial-gradient(circle at 86% 0%, rgb(255 252 238) 0, rgb(255 245 214 / .8) 46px, rgb(255 236 196 / .3) 170px, transparent 380px),
+    radial-gradient(120% 70% at 86% 0%, rgb(255 246 222 / .35), transparent 60%),
+    linear-gradient(180deg, color-mix(in oklab, var(--a1) 70%, #fff) 0%, color-mix(in oklab, var(--a2) 45%, #fff) 26%, transparent 62%);
+}
+.amb-clouds { position: absolute; inset: 0; will-change: transform; }
+.amb-clouds svg { position: absolute; left: 0; top: var(--y); width: var(--w); height: auto; opacity: var(--o); overflow: visible; transform: translate3d(var(--x0), 0, 0); }
+.amb-flock { position: absolute; left: 0; top: 14%; display: flex; gap: 10px; opacity: 0; color: rgb(44 60 82 / .7); }
+.amb-flock svg { width: 20px; height: auto; overflow: visible; transform-origin: 50% 70%; }
+.amb-flock svg:nth-child(2) { margin-top: 12px; width: 16px; }
+.amb-flock svg:nth-child(3) { margin-top: -6px; width: 18px; }
+.amb-glyphs { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--glyph-op); }
+.amb-grain { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 0%, transparent 60%, color-mix(in srgb, var(--bg) 55%, transparent)); }
+
+/* ---------- motion ---------- */
+@keyframes amb-twinkle { 0%, 100% { opacity: .95; transform: scale(1); } 50% { opacity: .2; transform: scale(.6); } }
+@keyframes amb-glint { 0%, 100% { opacity: .55; transform: scale(calc(var(--s) * .62)) rotate(0); } 50% { opacity: 1; transform: scale(var(--s)) rotate(12deg); } }
+@keyframes amb-shoot { 0% { opacity: 0; transform: rotate(22deg) translate3d(0,0,0) scaleX(.3); } 1.2% { opacity: 1; } 9% { opacity: 0; transform: rotate(22deg) translate3d(420px,0,0) scaleX(1); } 100% { opacity: 0; transform: rotate(22deg) translate3d(420px,0,0) scaleX(1); } }
+@keyframes amb-wish { 0% { opacity: 0; transform: rotate(24deg) scaleX(.15); } 14% { opacity: 1; } 100% { opacity: 0; transform: rotate(24deg) translate3d(260px,0,0) scaleX(1); } }
+@keyframes amb-bloom1 { to { transform: translate3d(14vmax, 9vmax, 0) scale(1.12); } }
+@keyframes amb-bloom2 { to { transform: translate3d(-16vmax, 12vmax, 0) scale(.9); } }
+@keyframes amb-bloom3 { to { transform: translate3d(18vmax, -10vmax, 0) scale(1.15); } }
+@keyframes amb-cloud { from { transform: translate3d(-40vw, 0, 0); } to { transform: translate3d(115vw, 0, 0); } }
+@keyframes amb-flock { 0% { opacity: 0; transform: translate3d(-8vw,0,0); } 1.5% { opacity: 1; } 21% { opacity: 1; } 23% { opacity: 0; transform: translate3d(108vw,-70px,0); } 100% { opacity: 0; transform: translate3d(108vw,-70px,0); } }
+@keyframes amb-wing { from { transform: scaleY(1); } to { transform: scaleY(.35); } }
+@keyframes amb-in { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes shine { 0%, 70% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
+@keyframes scan-line { 0%, 100% { left: 0; opacity: .9; } 50% { left: calc(100% - 3px); opacity: .9; } }
+@keyframes dash { to { background-position: -14px 0; } }
+@keyframes float { 0%, 100% { margin-top: 0; } 50% { margin-top: -3px; } }
+@keyframes drift { from { translate: -15cqw 0; } to { translate: 110cqw 0; } }
+@keyframes fly { 0% { translate: -10cqw 0; } 100% { translate: 110cqw -14cqh; } }
+@keyframes sweep { to { transform: rotate(360deg); } }
+@keyframes blink { 50% { opacity: .35; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .amb-bloom i:nth-child(1) { animation: amb-bloom1 18s ease-in-out infinite alternate; }
+  .amb-bloom i:nth-child(2) { animation: amb-bloom2 22s ease-in-out -7s infinite alternate; }
+  .amb-bloom i:nth-child(3) { animation: amb-bloom3 26s ease-in-out -11s infinite alternate; }
+  .amb-twinkle { animation: amb-twinkle var(--t) ease-in-out var(--d) infinite; }
+  .amb-glint { animation: amb-glint var(--t) ease-in-out var(--d) infinite; }
+  .amb-shoot { animation: amb-shoot var(--t) linear var(--d) infinite; }
+  .amb-clouds svg { animation: amb-cloud var(--t) linear var(--d) infinite; }
+  .amb-flock { animation: amb-flock 32s linear 6s infinite; }
+  .amb-flock svg { animation: amb-wing .42s ease-in-out calc(var(--i) * -.13s) infinite alternate; }
+  .amb-night, .amb-bloom { animation: amb-in 1.6s ease-out .15s both; }
+  .ticket, .gauge, .block, .detail { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+  .gauge:nth-child(2) { animation-delay: .06s; } .gauge:nth-child(3) { animation-delay: .12s; } .gauge:nth-child(4) { animation-delay: .18s; }
+  .ticket-main::after { animation: shine 8s ease-in-out infinite; }
+  .barcode::after { animation: scan-line 4.6s ease-in-out infinite; }
+  .path::before { animation: dash 1.1s linear infinite; }
+  .path i, .path svg { transition: width 2.1s cubic-bezier(.3,.1,.2,1) .4s, left 2.1s cubic-bezier(.3,.1,.2,1) .4s; }
+  .path:not(.go) i { width: 0; }
+  .path:not(.go) svg { left: 0; }
+  .path.go svg { animation: float 3.2s ease-in-out infinite; }
+  .sky-cloud { animation: drift 70s linear infinite; }
+  .sky-cloud.c2 { animation-duration: 95s; animation-delay: -40s; }
+  .sky-cloud.c3 { animation-duration: 120s; animation-delay: -80s; }
+  .sky-plane { animation: fly 38s linear 3s infinite; }
+  .radar .sweep { animation: sweep 4s linear infinite; }
+  .board .s-interview .lamp, .board .lamp.s-interview, .board .lamp.s-offer { animation: blink 1.6s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .amb-shoot, .amb-flock, .sky-plane { display: none; } }
+:root.paused *, :root.paused *::before, :root.paused *::after { animation-play-state: paused !important; }
+:root.paused .amb-wish { display: none; }
+:root.paused .amb-night, :root.paused .amb-bloom, :root.paused .ticket, :root.paused .gauge, :root.paused .block, :root.paused .detail { animation: none !important; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 900px) {
+  .duo { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .ticket { grid-template-columns: 1fr; }
+  .ticket-stub { border-left: 0; border-top: 2px dashed var(--line); }
+  .ticket-stub::before { left: -12px; top: -12px; box-shadow: inset -1px 0 0 var(--line); }
+  .ticket-stub::after { left: auto; right: -12px; top: -12px; bottom: auto; box-shadow: inset 1px 0 0 var(--line); }
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row { grid-template-columns: 10px minmax(0, 1fr) auto; grid-template-areas: "lamp company fit" "lamp role status"; row-gap: 4px; }
+  .row .lamp { grid-area: lamp; align-self: start; margin-top: 6px; }
+  .row .c-company { grid-area: company; }
+  .row .c-role { grid-area: role; }
+  .row .c-fit { grid-area: fit; justify-self: end; }
+  .row .c-status { grid-area: status; justify-self: end; }
+  .row.head { display: none; }
+  .block, .detail { padding: 18px 16px; }
+  .ticket-main { padding: 18px 16px; }
+  .radar { width: 64px; height: 64px; right: 14px; top: 14px; }
+  .amb-bloom i { width: 84vmax; height: 84vmax; }
+  .amb-clouds svg { width: calc(var(--w) * .62); }
+  .amb-flock { top: 8%; }
+}
+@media print { .ambience, .tools, .sky-play { display: none !important; } }
+</style>
+</head>
+<body>
+<div class="ambience" aria-hidden="true">
+  <div class="amb-day">
+    <div class="amb-clouds"></div>
+    <div class="amb-flock">
+      <svg viewBox="0 0 24 10" style="--i:0"><path d="M0 6 Q6 0 12 6 Q18 0 24 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 10" style="--i:1"><path d="M0 6 Q6 0 12 6 Q18 0 24 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 10" style="--i:2"><path d="M0 6 Q6 0 12 6 Q18 0 24 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+  <div class="amb-bloom"><i></i><i></i><i></i></div>
+  <div class="amb-night">
+    <div class="amb-far"><span class="amb-dots"></span></div>
+    <div class="amb-near"><span class="amb-dots"></span></div>
+    <i class="amb-shoot"></i><i class="amb-shoot two"></i>
+  </div>
+  <canvas class="amb-glyphs"></canvas>
+  <div class="amb-grain"></div>
+</div>
+
+<a class="skip" href="#departures" data-i18n="nav.skip"></a>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><b>KULE</b><span data-i18n="brand.tagline"></span></div>
+    <div class="tools">
+      <button class="tool" id="motion" type="button"></button>
+      <button class="tool" id="theme" type="button"></button>
+    </div>
+  </header>
+
+  <section class="sky" id="sky">
+    <div class="sky-scene">
+      <div class="sky-stars"></div>
+      <div class="sky-sun"></div>
+      <svg class="sky-moon" viewBox="0 0 20 20" aria-hidden="true">
+        <defs><mask id="moon-mask"><rect width="20" height="20" fill="#fff"/><circle class="sky-moon-shade" cx="10" cy="10" r="9" fill="#000"/></mask></defs>
+        <circle cx="10" cy="10" r="8" fill="#f4f1e4" mask="url(#moon-mask)"/>
+      </svg>
+      <i class="sky-cloud"></i><i class="sky-cloud c2"></i><i class="sky-cloud c3"></i>
+      <svg class="sky-skyline" aria-hidden="true"></svg>
+      <div class="sky-ground"></div>
+      <div class="sky-plane" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+    </div>
+    <p class="sky-info"><b class="sky-code"></b> <span class="sky-city"></span> · <span class="sky-clock"></span> · <span class="sky-phase"></span></p>
+    <button class="sky-play" id="sky-play" type="button"></button>
+  </section>
+
+  <section class="ticket" id="ticket" aria-labelledby="ticket-title"></section>
+
+  <section class="gauges" id="gauges" aria-label=""></section>
+
+  <section class="block" id="departures" aria-labelledby="departures-title">
+    <div class="block-head">
+      <p class="eyebrow" data-i18n="board.eyebrow"></p>
+      <h2 class="flip" id="departures-title" data-i18n="board.title"></h2>
+    </div>
+    <div class="board-tools">
+      <div class="chips" role="group" id="board-filter"></div>
+      <label class="sort"><span data-i18n="board.sort"></span>
+        <select id="board-sort"></select>
+      </label>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="block detail" id="detail" aria-live="polite"></section>
+
+  <div class="duo">
+    <section class="block" id="passport" aria-labelledby="passport-title"></section>
+    <section class="block" id="scan" aria-labelledby="scan-title"></section>
+  </div>
+
+  <section class="block" id="notes" aria-labelledby="notes-title"></section>
+
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const KULE_DATA = {"schema_version":1,"settings":{"schema_version":1,"portal_language":"en","application_language":"en","home":{"city":"Lisbon","iata":"LIS"},"target":{"city":"Berlin","country":"DE","iata":"BER","lat":52.52,"lon":13.405,"timezone":"Europe/Berlin","currency":"EUR"}},"profile":{"name":"Ana Ferreira","headline":"Product designer · 6 years · fintech and health apps","location":"Lisbon, Portugal","links":[{"label":"Portfolio","url":"https://example.com/ana"}]},"preferences":{"roles":["Senior Product Designer","Design Systems Designer","Lead Product Designer"],"work_mode":"hybrid","weekly_goal":4,"salary_floor":{"min":70000,"currency":"EUR","period":"year"},"start":"2027-03","platforms":[{"name":"Company career pages","url":"","access":"public"},{"name":"StepStone","url":"https://www.stepstone.de","access":"public"},{"name":"LinkedIn","url":"https://www.linkedin.com/jobs","access":"email-alerts"}]},"jobs":[{"id":"tidewell-pay-senior-product-designer","company":"Tidewell Pay","title":"Senior Product Designer","location":"Berlin","work_mode":"hybrid","url":"https://example.com/jobs/tidewell-1","source":"Company career page","first_seen":"2026-11-18","last_checked":"2026-12-02","status":"open","fit":88,"fit_reason":"Six years of fintech design and a design system you built match the core of this role. They ask for Figma variables, which you use daily.","priority":1,"salary_min":75000,"salary_max":90000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Payments app for small shops across the EU","notes":""},{"id":"kestrava-health-product-designer","company":"Kestrava Health","title":"Product Designer (Patient App)","location":"Berlin","work_mode":"hybrid","url":"https://example.com/jobs/kestrava-7","source":"StepStone","first_seen":"2026-11-20","last_checked":"2026-12-02","status":"open","fit":82,"fit_reason":"Your patient booking app and research with older users are exactly what this team lacks.","priority":1,"salary_min":68000,"salary_max":80000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Digital clinic for chronic conditions","notes":""},{"id":"quillstone-design-systems-designer","company":"Quillstone","title":"Design Systems Designer","location":"Remote (EU)","work_mode":"remote","url":"https://example.com/jobs/quillstone-3","source":"Company career page","first_seen":"2026-11-18","last_checked":"2026-12-02","status":"open","fit":79,"fit_reason":"Strong match on design systems; they work async across six time zones, so written communication matters.","priority":2,"salary_min":70000,"salary_max":85000,"salary_currency":"EUR","salary_period":"year","salary_source":"estimate","company_note":"Document editor for legal teams","notes":""},{"id":"lumenfield-energy-ux-lead","company":"Lumenfield Energy","title":"UX Lead","location":"Berlin","work_mode":"onsite","url":"https://example.com/jobs/lumenfield-2","source":"StepStone","first_seen":"2026-11-25","last_checked":"2026-12-02","status":"open","fit":71,"fit_reason":"They want team lead experience; you mentored two designers but have not managed a team yet.","priority":2,"salary_min":85000,"salary_max":100000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Software for home solar and batteries","notes":"Onsite four days a week"},{"id":"fernwind-travel-lead-product-designer","company":"Fernwind Travel","title":"Lead Product Designer","location":"Berlin","work_mode":"hybrid","url":"https://example.com/jobs/fernwind-9","source":"LinkedIn alert","first_seen":"2026-12-02","last_checked":"2026-12-02","status":"open","fit":74,"fit_reason":"Lead role on a booking flow, close to your clinic booking work. Travel is a new domain for you.","priority":2,"salary_min":80000,"salary_max":95000,"salary_currency":"EUR","salary_period":"year","salary_source":"estimate","company_note":"Train and ferry trips across Europe","notes":"New this week"},{"id":"haldenway-mobility-senior-ux-designer","company":"Haldenway Mobility","title":"Senior UX Designer","location":"Berlin","work_mode":"hybrid","url":"https://example.com/jobs/haldenway-4","source":"Company career page","first_seen":"2026-12-02","last_checked":"2026-12-02","status":"open","fit":66,"fit_reason":"Good craft match, but the role leans on in-car interfaces, which you have not designed.","priority":3,"salary_min":null,"salary_max":null,"salary_currency":"","salary_period":"","salary_source":"","company_note":"E-scooter and car sharing","notes":""},{"id":"pebbleway-learning-product-designer","company":"Pebbleway Learning","title":"Product Designer","location":"Remote (EU)","work_mode":"remote","url":"https://example.com/jobs/pebbleway-5","source":"StepStone","first_seen":"2026-11-04","last_checked":"2026-11-25","status":"closed","fit":58,"fit_reason":"Mid-level role, below your experience.","priority":3,"salary_min":55000,"salary_max":65000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Language lessons for kids","notes":"Posting closed"},{"id":"northfold-bank-ux-designer","company":"Northfold Bank","title":"UX Designer","location":"Berlin","work_mode":"onsite","url":"https://example.com/jobs/northfold-6","source":"StepStone","first_seen":"2026-11-25","last_checked":"2026-11-25","status":"skipped","fit":49,"fit_reason":"Requires German C1 for customer research.","priority":3,"salary_min":62000,"salary_max":72000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Retail bank","notes":"Skipped: German C1 required"}],"applications":[{"job_id":"tidewell-pay-senior-product-designer","company":"Tidewell Pay","title":"Senior Product Designer","applied":"2026-11-20","stage":"interview","next_step":"Portfolio review with the design lead","due":"2026-12-05","contact":"","notes":"Bring the card onboarding case study"},{"job_id":"kestrava-health-product-designer","company":"Kestrava Health","title":"Product Designer (Patient App)","applied":"2026-11-27","stage":"screening","next_step":"Recruiter call","due":"2026-12-04","contact":"","notes":""},{"job_id":"quillstone-design-systems-designer","company":"Quillstone","title":"Design Systems Designer","applied":"2026-11-18","stage":"applied","next_step":"Send a short follow-up","due":"2026-11-28","contact":"","notes":"No reply yet"},{"job_id":"pebbleway-learning-product-designer","company":"Pebbleway Learning","title":"Product Designer","applied":"2026-11-05","stage":"rejected","next_step":"","due":null,"contact":"","notes":"Role was filled internally"},{"job_id":"lumenfield-energy-ux-lead","company":"Lumenfield Energy","title":"UX Lead","applied":"2026-12-01","stage":"applied","next_step":"Wait for a reply","due":"2026-12-11","contact":"","notes":"Sent with the design systems case study"}],"scans":[{"date":"2026-11-25","sources":["Company career pages","StepStone"],"new":["lumenfield-energy-ux-lead","northfold-bank-ux-designer"],"summary":"Two new roles. Lumenfield is a stretch on leadership; Northfold needs German C1."},{"date":"2026-12-02","sources":["Company career pages","StepStone","LinkedIn alerts"],"new":["fernwind-travel-lead-product-designer","haldenway-mobility-senior-ux-designer"],"summary":"Two new Berlin roles. Fernwind is the stronger match: a lead role on a booking flow."}],"letters":{"kestrava-health-product-designer":"Hello Kestrava team,\n\nAt Vitamar Clinics I designed a patient booking app and ran more than forty usability sessions with patients over sixty. The biggest lesson: every extra tap is a reason to give up and call the clinic instead.\n\nYour patient app serves people managing a chronic condition every single day. I would like to help make it the calmest part of their routine.\n\nI am moving to Berlin in March. I would be glad to walk you through the booking app research.\n\nBest regards,\nAna Ferreira","tidewell-pay-senior-product-designer":"Hello Tidewell team,\n\nSmall shops deserve payment tools that feel calm, not scary. That is the work I have been doing for the last three years at Coralbank, where I led the redesign of card onboarding and saw completion go from 61% to 78%.\n\nI also built Coral's design system from scratch. Four product teams use it today, and I keep it alive with Figma variables, documentation people actually read, and a weekly office hour.\n\nTidewell's merchant app is the kind of product I want to spend my next years on: a real problem, real users, and a team that ships. I am moving to Berlin in March and would love to show you the onboarding case study.\n\nBest regards,\nAna Ferreira"},"built":"2026-12-02","lang":"en","workspace_id":"262031bd3b"};
+const KULE_STRINGS = {"nav.skip":"Skip to jobs","brand.tagline":"Job search control tower","tools.motion.pause":"Pause motion","tools.motion.play":"Play motion","tools.theme":"Change theme","theme.auto":"Auto","theme.dark":"Dark","theme.light":"Light","sky.label":"Live sky over {city}","sky.play":"Play the day","sky.stop":"Back to now","sky.phase.day":"Daylight","sky.phase.sunrise":"Sunrise","sky.phase.sunset":"Sunset","sky.phase.dawn":"Dawn","sky.phase.dusk":"Dusk","sky.phase.night":"Night","ticket.eyebrow":"Boarding pass","ticket.from":"From","ticket.to":"To","ticket.passenger":"Passenger","ticket.flight":"Flight","ticket.boarding":"Boarding","ticket.status":"Status","ticket.next":"Next action","ticket.none":"No next step yet","ticket.progress":"Journey {p}%","ticket.flexible":"Flexible","stage.none":"Preparing","stage.applied":"Applied","stage.screening":"Screening","stage.interview":"Interview","stage.offer":"Offer","stage.accepted":"Accepted","stage.rejected":"Not this time","stage.withdrawn":"Withdrawn","stage.no-reply":"No reply","gauge.open":"Open matches","gauge.open_hint":"fit 60 or more","gauge.week":"This week","gauge.week_hint":"{n} of {goal} applications","gauge.interviews":"Interviews","gauge.interviews_hint":"in progress","gauge.offers":"Offers","gauge.offers_hint":"so far","board.eyebrow":"Jobs Kule found","board.title":"Departures","board.filter":"Show","board.filter.all":"All","board.filter.open":"Open","board.filter.applied":"Applied","board.filter.closed":"Closed","board.sort":"Sort","board.sort.fit":"Best fit","board.sort.new":"Newest","board.col.status":"Status","board.col.company":"Company","board.col.role":"Role","board.col.fit":"Fit","board.empty":"No jobs here yet. Ask Claude: “scan for new jobs”.","job.status.open":"Open","job.status.closed":"Closed","job.status.skipped":"Skipped","job.new":"New","mode.onsite":"On-site","mode.hybrid":"Hybrid","mode.remote":"Remote","detail.eyebrow":"Selected job","detail.pick":"Pick a job on the board to see the details.","detail.fit":"Fit","detail.why":"Why it fits","detail.company":"About the company","detail.priority":"Priority {n}","detail.salary.posted":"posted","detail.salary.estimate":"estimate","detail.salary.none":"Salary not listed","detail.below_floor":"Below your salary floor","detail.open":"Open the posting","detail.mark":"Your status","detail.mark.none":"Not started","detail.mark.applied":"I applied","detail.mark.skip":"Skip this one","detail.letter":"Cover letter draft","detail.copy":"Copy","detail.copied":"Copied","detail.copy_failed":"Select the text and copy it","detail.no_letter":"No draft yet. Ask Claude: “write a cover letter for {company}”.","detail.notes":"Notes","detail.seen":"Found {date}","salary.period.year":"per year","salary.period.month":"per month","salary.period.hour":"per hour","passport.eyebrow":"Applications","passport.title":"Passport","passport.empty":"No stamps yet. Your first application will appear here.","passport.followups":"Follow-ups","passport.overdue":"Overdue","passport.due":"Due {date}","passport.none_due":"Nothing due in the next few days.","scan.eyebrow":"Latest scan","scan.title":"Radar","scan.never":"No scans yet. Ask Claude: “scan for new jobs”.","scan.sources":"Sources","scan.new":"New this time","scan.none_new":"Nothing new.","scan.history":"Earlier scans","scan.today":"today","scan.yesterday":"yesterday","scan.days_ago":"{n} days ago","notes.eyebrow":"Your notes","notes.title":"Logbook","notes.placeholder":"Anything you want to remember…","notes.label":"Notes","notes.export":"Export changes","notes.copy":"Copy changes","notes.hint":"Status changes and notes stay in this browser. Export them and tell Claude, so it can add them to your workspace.","notes.saved":"Saved in this browser","notes.exported":"Changes exported","notes.pending":"{n} changes not yet sent to Claude","notes.clean":"Everything is in your workspace","footer.built":"Built {date}","footer.private":"Your data stays on this computer.","footer.refresh":"To refresh, ask Claude: “scan for new jobs”."};
+/* Kule · sky.js
+   The target city's live sky: the sun's real position from latitude, longitude and the current time,
+   sky colours that follow the sun, the moon's phase, and a procedural skyline seeded by the city name. */
+const Sky = (() => {
+  const RAD = Math.PI / 180;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rgb = (c) => "rgb(" + c.map(Math.round).join(",") + ")";
+
+  /* Sun elevation in degrees → sky top, middle, horizon, skyline, ground, cloud colour, cloud opacity. */
+  const PALETTE = [
+    [-18, [4, 8, 24], [10, 19, 48], [22, 34, 74], [5, 9, 26], [9, 15, 38], [150, 165, 205], 0.10],
+    [-6, [16, 28, 70], [58, 56, 120], [201, 115, 94], [10, 15, 36], [20, 26, 56], [226, 170, 160], 0.38],
+    [0, [42, 75, 146], [232, 160, 122], [255, 207, 135], [27, 36, 68], [58, 62, 98], [255, 214, 180], 0.78],
+    [8, [61, 127, 214], [156, 198, 242], [255, 230, 189], [71, 97, 143], [110, 138, 180], [255, 255, 255], 0.90],
+    [30, [47, 128, 228], [119, 184, 246], [220, 236, 246], [111, 139, 181], [143, 166, 199], [255, 255, 255], 0.92],
+  ];
+
+  function palette(elevation) {
+    const T = PALETTE;
+    if (elevation <= T[0][0]) return T[0];
+    if (elevation >= T[T.length - 1][0]) return T[T.length - 1];
+    let j = 0;
+    while (elevation > T[j + 1][0]) j++;
+    const a = T[j], b = T[j + 1], t = (elevation - a[0]) / (b[0] - a[0]);
+    const mix = (x, y) => x.map((v, n) => v + (y[n] - v) * t);
+    return [elevation, mix(a[1], b[1]), mix(a[2], b[2]), mix(a[3], b[3]), mix(a[4], b[4]), mix(a[5], b[5]), mix(a[6], b[6]), a[7] + (b[7] - a[7]) * t];
+  }
+
+  /* NOAA low-precision solar position. Returns elevation (deg), hour angle (deg, negative before noon)
+     and the hour angle of sunrise/sunset (0 = polar night, 180 = midnight sun). */
+  function sun(date, lat, lon) {
+    const day = (Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - Date.UTC(date.getUTCFullYear(), 0, 0)) / 864e5;
+    const hours = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+    const g = (2 * Math.PI / 365) * (day - 1 + (hours - 12) / 24);
+    const eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    let hourAngle = ((hours * 60 + eqTime + 4 * lon) / 60 - 12) * 15;
+    hourAngle = ((hourAngle + 540) % 360) - 180;
+    const elevation = Math.asin(clamp(Math.sin(lat * RAD) * Math.sin(decl) + Math.cos(lat * RAD) * Math.cos(decl) * Math.cos(hourAngle * RAD), -1, 1)) / RAD;
+    const halfDay = Math.acos(clamp(-Math.tan(lat * RAD) * Math.tan(decl), -1, 1)) / RAD;
+    return { elevation, hourAngle, halfDay };
+  }
+
+  function phase(elevation, hourAngle) {
+    if (elevation > 8) return "day";
+    if (elevation > -1) return hourAngle < 0 ? "sunrise" : "sunset";
+    if (elevation > -9) return hourAngle < 0 ? "dawn" : "dusk";
+    return "night";
+  }
+
+  /* Moon: phase from a known new moon; it trails the sun by its phase. */
+  function moon(date) {
+    const age = ((((date.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) / 29.530588853) % 1 + 1) % 1;
+    return { age, light: (1 - Math.cos(2 * Math.PI * age)) / 2 };
+  }
+
+  function seeded(text) {
+    let h = 2166136261;
+    for (const ch of String(text)) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+    let t = h >>> 0;
+    return () => { t = (t + 0x6D2B79F5) | 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  }
+
+  /* A skyline that is the same every time for the same city, different for every city. */
+  function skyline(svg, city) {
+    const r = seeded(city), W = 1000, H = 100, NS = "http://www.w3.org/2000/svg";
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("preserveAspectRatio", "none");
+    const body = document.createElementNS(NS, "path"), lit = document.createElementNS(NS, "path");
+    let d = "", w = "", x = 0;
+    const f = (n) => n.toFixed(1);
+    while (x < W) {
+      const bw = 12 + r() * 30, tall = r() < 0.14, bh = tall ? 38 + r() * 30 : 10 + r() * 26;
+      let top = H - bh;
+      d += `M${f(x)} ${H}V${f(top)}H${f(x + bw)}V${H}Z`;
+      if (tall && r() < 0.65) {
+        const tw = bw * (0.42 + r() * 0.3), th = 6 + r() * 12, tx = x + (bw - tw) / 2;
+        d += `M${f(tx)} ${f(top)}V${f(top - th)}H${f(tx + tw)}V${f(top)}Z`;
+        top -= th;
+        if (r() < 0.6) d += `M${f(x + bw / 2 - 0.6)} ${f(top)}v${f(-5 - r() * 9)}h1.2v${f(5 + r() * 9)}Z`;
+      }
+      for (let wy = H - bh + 4; wy < H - 5; wy += 6) for (let wx = x + 3; wx < x + bw - 4; wx += 5) if (r() < 0.18) w += `M${f(wx)} ${f(wy)}h2v2.4h-2Z`;
+      x += bw + (r() < 0.35 ? 2 + r() * 12 : 0.6);
+    }
+    body.setAttribute("d", d);
+    lit.setAttribute("d", w);
+    lit.setAttribute("class", "sky-windows");
+    svg.replaceChildren(body, lit);
+  }
+
+  /* Stars as box-shadows on one element (cheap to draw). */
+  function stars(el, city) {
+    const r = seeded(city + "*"), list = [];
+    for (let i = 0; i < 70; i++) list.push(`${(r() * 100).toFixed(2)}cqw ${(r() * 70).toFixed(2)}cqh 0 ${r() < 0.2 ? 1 : 0}px rgba(255,255,255,${(0.35 + r() * 0.6).toFixed(2)})`);
+    el.style.boxShadow = list.join(",");
+  }
+
+  function mount(root, opts) {
+    const { lat, lon, timezone, city, lang, label, onDraw } = opts;
+    const $ = (s) => root.querySelector(s);
+    skyline($(".sky-skyline"), city);
+    stars($(".sky-stars"), city);
+    const timeFmt = (() => { try { return new Intl.DateTimeFormat(lang, { timeZone: timezone, hour: "2-digit", minute: "2-digit" }); } catch (_) { return null; } })();
+    let playing = 0, live = 0;
+
+    function draw(date) {
+      const s = sun(date, lat, lon), p = palette(s.elevation), st = root.style, set = (k, v) => st.setProperty(k, v);
+      set("--g1", rgb(p[1])); set("--g2", rgb(p[2])); set("--g3", rgb(p[3]));
+      set("--skyline", rgb(p[4])); set("--ground", rgb(p[5]));
+      set("--cloud", rgb(p[6])); set("--cloud-op", p[7].toFixed(2));
+      set("--night", clamp((-2 - s.elevation) / 8, 0, 1).toFixed(2));
+      set("--windows", clamp((3 - s.elevation) / 7, 0, 1).toFixed(2));
+      const half = s.halfDay < 1 ? 90 : s.halfDay, low = clamp(1 - s.elevation / 10, 0, 1);
+      set("--sun-x", clamp(50 + 38 * s.hourAngle / half, 2, 98).toFixed(2));
+      set("--sun-y", (90 - 74 * Math.pow(Math.max(0, Math.sin(s.elevation * RAD)), 0.75)).toFixed(2));
+      set("--sun-op", s.elevation > -1.5 ? "1" : "0");
+      set("--sun", rgb([255, 246 - 67 * low, 216 - 126 * low]));
+      set("--glow", `rgba(255,${Math.round(244 - 94 * low)},${Math.round(200 - 120 * low)},.58)`);
+      const m = moon(date);
+      let mha = s.hourAngle - m.age * 360;
+      mha = ((mha + 540) % 360) - 180;
+      const mel = Math.asin(Math.cos(lat * RAD) * Math.cos(mha * RAD)) / RAD;
+      set("--moon-x", clamp(50 + 38 * mha / 90, 2, 98).toFixed(2));
+      set("--moon-y", (90 - 74 * Math.pow(Math.max(0, Math.sin(mel * RAD)), 0.75)).toFixed(2));
+      set("--moon-op", mel > 1 && m.light > 0.04 ? (0.28 + 0.72 * clamp((2 - s.elevation) / 8, 0, 1)).toFixed(2) : "0");
+      const shade = $(".sky-moon-shade");
+      if (shade) shade.setAttribute("cx", (m.age < 0.5 ? 10 - 18 * m.light : 10 + 18 * m.light).toFixed(1));
+      const clock = $(".sky-clock");
+      if (clock && timeFmt) clock.textContent = timeFmt.format(date);
+      const ph = phase(s.elevation, s.hourAngle);
+      const phaseEl = $(".sky-phase");
+      if (phaseEl) phaseEl.textContent = label("sky.phase." + ph);
+      if (onDraw) onDraw(p, s.elevation);
+      return s;
+    }
+
+    function tick() { draw(new Date()); }
+    function start() { tick(); clearInterval(live); live = setInterval(tick, 60000); }
+
+    /* Time-lapse: one full day in about 14 seconds, then back to the live sky. */
+    function play(button) {
+      if (playing) { cancelAnimationFrame(playing); playing = 0; root.classList.remove("is-playing"); start(); if (button) button.textContent = label("sky.play"); return; }
+      clearInterval(live);
+      root.classList.add("is-playing");
+      if (button) button.textContent = label("sky.stop");
+      const t0 = performance.now(), base = new Date(), DUR = 14000;
+      const step = (now) => {
+        const k = (now - t0) / DUR;
+        if (k >= 1) { playing = 0; root.classList.remove("is-playing"); if (button) button.textContent = label("sky.play"); start(); return; }
+        draw(new Date(base.getTime() + k * 864e5));
+        playing = requestAnimationFrame(step);
+      };
+      playing = requestAnimationFrame(step);
+    }
+
+    start();
+    return { draw, play };
+  }
+
+  return { mount, sun, palette, phase, rgb, clamp, seeded };
+})();
+
+/* Kule · ambience.js
+   The page background. Dark theme: always night (two layers of stars that move at different depths,
+   twinkles, four-point glints, shooting stars, a wish star where you click the empty sky).
+   Light theme: day (clouds, a flock of birds). Both: slow light blooms tinted by the target city's sky,
+   and departure-board letters that flip around the pointer. Everything stops when motion is paused,
+   when the tab is hidden, and for people who prefer reduced motion. */
+const Ambience = (() => {
+  const root = document.documentElement;
+  const still = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } })();
+  const paused = () => root.classList.contains("paused");
+
+  function tint(p, elevation) {
+    const a = document.querySelector(".ambience");
+    if (!a) return;
+    a.style.setProperty("--a1", Sky.rgb(p[1]));
+    a.style.setProperty("--a2", Sky.rgb(p[2]));
+    a.style.setProperty("--a3", Sky.rgb(p[3]));
+    a.style.setProperty("--night", Sky.clamp((-2 - elevation) / 8, 0, 1).toFixed(2));
+  }
+
+  function mount(seedText) {
+    const A = document.querySelector(".ambience");
+    if (!A) return;
+    const far = A.querySelector(".amb-far"), near = A.querySelector(".amb-near"), clouds = A.querySelector(".amb-clouds");
+    const bloom = A.querySelector(".amb-bloom"), day = A.querySelector(".amb-day");
+
+    /* Stars: same sky every time for the same person; the layer is 118% tall so scrolling can lift it. */
+    const TONES = ["255 255 255", "224 232 255", "255 242 224", "206 218 255"];
+    const drawStars = () => {
+      const r = Sky.seeded(seedText + "#stars"), w = innerWidth, h = innerHeight * 1.18;
+      const list = (n, a0, a1, blur) => Array.from({ length: n }, () => `${(r() * w) | 0}px ${(r() * h) | 0}px 0 ${blur} rgb(${TONES[(r() * TONES.length) | 0]} / ${(a0 + r() * (a1 - a0)).toFixed(2)})`).join(",");
+      if (far) far.firstElementChild.style.boxShadow = list(Math.min(320, Math.round((w * h) / 6500)), 0.22, 0.62, "0px");
+      if (near) near.firstElementChild.style.boxShadow = list(Math.min(110, Math.round((w * h) / 22000)), 0.5, 0.95, ".5px");
+    };
+    drawStars();
+    let resizeTimer = 0;
+    addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawStars, 220); });
+
+    if (near) {
+      const r = Sky.seeded(seedText + "#twinkle");
+      for (let i = 0; i < 24; i++) {
+        const s = document.createElement("span");
+        s.className = "amb-twinkle";
+        s.style.cssText = `left:${(r() * 100).toFixed(1)}%;top:${(r() * 84).toFixed(1)}%;--s:${(1.4 + r() * 1.9).toFixed(1)}px;--t:${(3 + r() * 5).toFixed(1)}s;--d:${(-r() * 8).toFixed(1)}s${r() < 0.3 ? ";--c:255 236 210" : ""}`;
+        near.append(s);
+      }
+      [[6, 13], [31, 8], [57, 17], [79, 6], [95, 30], [3, 60], [48, 88], [42, 52], [89, 72]].forEach(([x, y]) => {
+        const g = document.createElement("span");
+        g.className = "amb-glint";
+        g.style.cssText = `--x:${x}%;--y:${y}%;--t:${(4.6 + r() * 3.5).toFixed(1)}s;--d:${(-r() * 4).toFixed(1)}s;--s:${(0.72 + r() * 0.42).toFixed(2)}`;
+        near.append(g);
+      });
+    }
+
+    /* Clouds: three soft shapes, each crossing at its own speed (negative delays spread them on load). */
+    if (clouds) {
+      const SHAPES = [
+        '<ellipse cx="120" cy="72" rx="104" ry="20"/><circle cx="78" cy="60" r="28"/><circle cx="118" cy="46" r="36"/><circle cx="160" cy="58" r="26"/>',
+        '<ellipse cx="120" cy="70" rx="80" ry="18"/><circle cx="102" cy="58" r="24"/><circle cx="136" cy="54" r="28"/>',
+        '<ellipse cx="120" cy="62" rx="112" ry="12"/><ellipse cx="96" cy="54" rx="58" ry="12"/><ellipse cx="150" cy="56" rx="48" ry="10"/>',
+      ];
+      clouds.innerHTML = '<svg width="0" height="0" style="position:absolute"><filter id="amb-soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="5"/></filter></svg>' +
+        [[62, 6, 300, 0.92, 150, -20, 0], [12, 17, 190, 0.75, 120, -85, 1], [38, 30, 160, 0.7, 135, -40, 1], [74, 44, 360, 0.55, 190, -60, 2], [20, 60, 260, 0.8, 160, -128, 0], [46, 78, 420, 0.55, 210, -15, 2]]
+          .map(([x, y, w, o, t, d, v]) => `<svg viewBox="0 0 240 100" style="--x0:${x}vw;--y:${y}%;--w:${w}px;--o:${o};--t:${t}s;--d:${d}s"><g fill="#fff" filter="url(#amb-soft)">${SHAPES[v]}</g></svg>`).join("");
+    }
+
+    /* Depth: with a fine pointer the near layer moves more than the far one; scrolling lifts the sky. */
+    const fine = (() => { try { return matchMedia("(hover:hover) and (pointer:fine)").matches; } catch (_) { return false; } })();
+    const LAYERS = [[far, 7, 5, 0.05], [near, 16, 11, 0.13], [bloom, -22, -15, 0.08], [day, 0, 0, 0.22], [clouds, 12, 8, 0]].filter((k) => k[0]);
+    let tx = 0, ty = 0, x = 0, y = 0, p = 0, pp = 0, raf = 0;
+    const progress = () => { const m = root.scrollHeight - innerHeight; return m > 0 ? Math.min(1, Math.max(0, scrollY / m)) : 0; };
+    const tick = () => {
+      x += (tx - x) * 0.08; y += (ty - y) * 0.08; pp += (p - pp) * 0.18;
+      const H = innerHeight;
+      for (const [el, kx, ky, ks] of LAYERS) el.style.transform = `translate3d(${(x * -kx).toFixed(2)}px,${(y * -ky - pp * H * ks).toFixed(2)}px,0)`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(p - pp) > 0.0008 ? requestAnimationFrame(tick) : 0;
+    };
+    const wake = () => { if (!raf && !paused()) raf = requestAnimationFrame(tick); };
+    if (fine && !still) addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; wake(); }, { passive: true });
+    if (!still) addEventListener("scroll", () => { p = progress(); wake(); }, { passive: true });
+    p = pp = still ? 0 : progress();
+    tick();
+
+    const isEmptySky = (el) => el === document.body || el === root || (el.matches && el.matches(".wrap"));
+
+    /* Wish: click the empty sky (outside the cards) and a star crosses from there. */
+    document.addEventListener("click", (e) => {
+      if (still || paused() || !isEmptySky(e.target)) return;
+      const d = document.createElement("i");
+      d.className = "amb-wish";
+      d.style.left = e.clientX + "px";
+      d.style.top = e.clientY + "px";
+      A.append(d);
+      d.addEventListener("animationend", () => d.remove());
+      setTimeout(() => d.remove(), 2000);
+    });
+
+    /* Departure-board letters: characters flip and fade where the pointer passes. When the pointer
+       rests, a ring of letters spreads from a glint every 9 seconds (on touch screens: tap the sky).
+       Capped at 30 frames per second; draws nothing while idle, paused or hidden. */
+    const cv = A.querySelector(".amb-glyphs");
+    if (!cv || still || !cv.getContext) return;
+    const c = cv.getContext("2d"), CHARS = "ABCDEFGHIJKLMNOPRSTUVYZ0123456789/+:·<>=", CELL = 22;
+    let R = 160, wave = 0, lastMove = -1e9, W = 0, H = 0, cols = 0, rows = 0, grid = null, colour = "#c9d4ff", font = "600 12px monospace";
+    let mx = -999, my = -999, sx = -999, sy = -999, lx = 0, ly = 0, energy = 0, last = 0, loop = 0, prev = null;
+    const style = () => {
+      const cs = getComputedStyle(root);
+      colour = cs.getPropertyValue("--glyph").trim() || colour;
+      font = "600 12px " + (cs.getPropertyValue("--f-mono").trim() || "monospace");
+    };
+    const size = () => {
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      W = innerWidth; H = innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(W / CELL); rows = Math.ceil(H / CELL);
+      grid = new Uint8Array(cols * rows);
+      for (let i = 0; i < grid.length; i++) grid[i] = (Math.random() * CHARS.length) | 0;
+      prev = null; style();
+    };
+    const draw = (t) => {
+      loop = 0;
+      if (paused()) { c.clearRect(0, 0, W, H); prev = null; energy = 0; return; }
+      if (t - last < 32) { loop = requestAnimationFrame(draw); return; }
+      last = t;
+      if (wave) {
+        const e = (t - wave) / 1500;
+        R = 60 + Math.min(1, e) * 190; sx = mx; sy = my; energy = Math.max(0, 1 - e * e);
+        if (e >= 1) { wave = 0; energy = 0; }
+      } else { R = 160; sx += (mx - sx) * 0.3; sy += (my - sy) * 0.3; energy *= 0.93; }
+      if (prev) c.clearRect(prev[0], prev[1], prev[2], prev[3]);
+      if (energy < 0.02) { prev = null; return; }
+      const RR = R + CELL;
+      const x0 = Math.max(0, ((sx - RR) / CELL) | 0), x1 = Math.min(cols - 1, ((sx + RR) / CELL) | 0);
+      const y0 = Math.max(0, ((sy - RR) / CELL) | 0), y1 = Math.min(rows - 1, ((sy + RR) / CELL) | 0);
+      c.font = font; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = colour;
+      for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
+        const cx = i * CELL + CELL / 2, cy = j * CELL + CELL / 2, d = Math.hypot(cx - sx, cy - sy);
+        if (d > R) continue;
+        const k = wave ? Math.max(0, 1 - Math.abs(d - R * 0.72) / (R * 0.42)) : 1 - d / R, n = j * cols + i;
+        if (k <= 0) continue;
+        if (Math.random() < 0.1 * k * energy) grid[n] = (Math.random() * CHARS.length) | 0;
+        c.globalAlpha = Math.min(1, k * k * energy);
+        c.fillText(CHARS[grid[n]], cx, cy);
+      }
+      c.globalAlpha = 1;
+      prev = [x0 * CELL, y0 * CELL, (x1 - x0 + 1) * CELL, (y1 - y0 + 1) * CELL];
+      loop = requestAnimationFrame(draw);
+    };
+    size();
+    let sizeTimer = 0;
+    addEventListener("resize", () => { clearTimeout(sizeTimer); sizeTimer = setTimeout(size, 220); });
+    const startWave = (px, py) => {
+      if (paused() || document.hidden) return;
+      if (prev) c.clearRect(prev[0], prev[1], prev[2], prev[3]);
+      prev = null; mx = sx = px; my = sy = py; wave = performance.now(); energy = 1;
+      if (!loop) loop = requestAnimationFrame(draw);
+    };
+    setInterval(() => {
+      if (performance.now() - lastMove < 4000 || wave) return;
+      const glints = near ? near.querySelectorAll(".amb-glint") : [];
+      if (!glints.length) return;
+      const b = glints[(Math.random() * glints.length) | 0].getBoundingClientRect();
+      if (b.top < 130 || b.top > innerHeight - 40) return;
+      startWave(b.left + b.width / 2, b.top + b.height / 2);
+    }, 9000);
+    if (!fine) addEventListener("pointerdown", (e) => { if (isEmptySky(e.target)) startWave(e.clientX, e.clientY); }, { passive: true });
+    if (fine) addEventListener("pointermove", (e) => {
+      if (paused()) return;
+      lastMove = performance.now(); wave = 0; mx = e.clientX; my = e.clientY;
+      if (sx < -900) { sx = mx; sy = my; }
+      const v = Math.hypot(mx - lx, my - ly);
+      lx = mx; ly = my;
+      energy = Math.min(1, energy + 0.05 + v * 0.006);
+      if (!loop) loop = requestAnimationFrame(draw);
+    }, { passive: true });
+    try {
+      new MutationObserver(style).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+      matchMedia("(prefers-color-scheme:dark)").addEventListener("change", style);
+    } catch (_) { /* older browsers: colours stay as they were */ }
+  }
+
+  return { mount, tint };
+})();
+
+/* Kule · app.js
+   Renders the portal from KULE_DATA (built by scripts/build_portal.py) and KULE_STRINGS (UI labels).
+   Every piece of workspace content goes through esc() or textContent; links must start with https://. */
+(() => {
+  const D = KULE_DATA, S = KULE_STRINGS, root = document.documentElement;
+  if (!D) return;
+  const $ = (id) => document.getElementById(id);
+  const t = (key, vars) => {
+    let s = S[key] ?? key;
+    if (vars) for (const k of Object.keys(vars)) s = s.split("{" + k + "}").join(vars[k]);
+    return s;
+  };
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safeUrl = (u) => (/^https:\/\//i.test(u || "") ? u : "");
+  /* Company names are proper nouns: uppercase them by their own script, not the page language
+     (a Turkish page would otherwise turn "Pixel Labs" into "PİXEL LABS"). */
+  const upper = (name) => String(name ?? "").toLocaleUpperCase(/[çğıöşüİ]/i.test(name) ? "tr" : "en");
+  const lang = D.lang || "en";
+  const still = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } })();
+  const today = new Date((D.built || new Date().toISOString().slice(0, 10)) + "T12:00:00");
+  const settings = D.settings || {}, target = settings.target || {}, home = settings.home || {};
+  const profile = D.profile || {}, prefs = D.preferences || {};
+  const jobs = D.jobs || [], apps = D.applications || [], scans = D.scans || [], letters = D.letters || {};
+
+  /* ---------- state kept in this browser ---------- */
+  const KEY = "kule:" + D.workspace_id;
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } })();
+  const state = Object.assign({ marks: {}, notes: "", exportedSnap: "", theme: "auto", paused: false, filter: "open", sort: "fit", selected: null }, saved);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) { /* private mode: page still works */ } };
+
+  /* ---------- formatting ---------- */
+  const dayFmt = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" });
+  const monthFmt = new Intl.DateTimeFormat(lang, { month: "short", year: "numeric" });
+  const asDate = (iso) => new Date(iso + "T12:00:00");
+  const fmtDay = (iso) => (iso ? dayFmt.format(asDate(iso)) : "");
+  const daysFrom = (iso) => Math.round((asDate(iso) - today) / 864e5);
+  const ago = (iso) => { const n = -daysFrom(iso); return n <= 0 ? t("scan.today") : n === 1 ? t("scan.yesterday") : t("scan.days_ago", { n }); };
+  const money = (v, cur) => { try { return new Intl.NumberFormat(lang, { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(v); } catch (_) { return v + " " + cur; } };
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+
+  /* ---------- derived ---------- */
+  const STAGES = ["applied", "screening", "interview", "offer", "accepted"];
+  const PROGRESS = { none: 6, applied: 28, screening: 46, interview: 66, offer: 88, accepted: 100 };
+  const appByJob = Object.fromEntries(apps.map((a) => [a.job_id, a]));
+  const jobById = Object.fromEntries(jobs.map((j) => [j.id, j]));
+  const lastScan = scans[scans.length - 1];
+  const newIds = new Set(lastScan ? lastScan.new || [] : []);
+  const stageRank = (s) => STAGES.indexOf(s);
+
+  function jobState(j) {
+    const a = appByJob[j.id], mark = state.marks[j.id];
+    if (a) return a.stage || "applied";
+    if (mark === "applied") return "applied";
+    if (mark === "skip") return "skipped";
+    return j.status || "open";
+  }
+  const isApplied = (s) => STAGES.includes(s) || s === "no-reply";
+  const isClosed = (s) => ["closed", "skipped", "rejected", "withdrawn"].includes(s);
+  const stateLabel = (s) => (S["stage." + s] ? t("stage." + s) : t("job.status." + s));
+
+  /* ---------- small helpers ---------- */
+  let toastTimer = 0;
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("on"), 2400);
+  }
+
+  function countUp(el, to) {
+    if (still || root.classList.contains("paused") || !to) { el.textContent = to; return; }
+    const t0 = performance.now(), dur = 900;
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+
+  /* Departure-board flip: letters scramble, then settle left to right. */
+  function flip(el, delay = 0) {
+    if (still || root.classList.contains("paused")) return;
+    const final = el.textContent, A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    if (!final.trim()) return;
+    el.setAttribute("aria-label", final);
+    const start = performance.now() + delay, dur = 420 + final.length * 16;
+    let lastStep = 0;
+    const step = (now) => {
+      if (now < start) { requestAnimationFrame(step); return; }
+      if (now - lastStep < 45) { requestAnimationFrame(step); return; }
+      lastStep = now;
+      const k = (now - start) / dur, settled = Math.floor(k * final.length);
+      if (k >= 1) { el.textContent = final; el.removeAttribute("aria-label"); return; }
+      el.textContent = [...final].map((ch, i) => (i < settled || ch === " " ? ch : (ch === ch.toLowerCase() ? A[(Math.random() * 26) | 0].toLowerCase() : A[(Math.random() * 26) | 0]))).join("");
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- tools: motion and theme ---------- */
+  const THEMES = ["auto", "dark", "light"];
+  function applyTheme() {
+    if (state.theme === "auto") delete root.dataset.theme; else root.dataset.theme = state.theme;
+    $("theme").textContent = "◐ " + t("theme." + state.theme);
+    $("theme").setAttribute("aria-label", t("tools.theme") + ": " + t("theme." + state.theme));
+  }
+  function applyMotion() {
+    root.classList.toggle("paused", !!state.paused);
+    $("motion").textContent = state.paused ? "▶ " + t("tools.motion.play") : "❚❚ " + t("tools.motion.pause");
+    $("motion").setAttribute("aria-pressed", state.paused ? "true" : "false");
+  }
+  $("theme").addEventListener("click", () => { state.theme = THEMES[(THEMES.indexOf(state.theme) + 1) % THEMES.length]; applyTheme(); save(); });
+  $("motion").addEventListener("click", () => { state.paused = !state.paused; applyMotion(); save(); });
+  applyTheme();
+  applyMotion();
+
+  /* ---------- sky ---------- */
+  const skyEl = $("sky");
+  skyEl.setAttribute("aria-label", t("sky.label", { city: target.city || "" }));
+  skyEl.querySelector(".sky-code").textContent = target.iata || "";
+  skyEl.querySelector(".sky-city").textContent = target.city || "";
+  const playBtn = $("sky-play");
+  playBtn.textContent = t("sky.play");
+  let sky = null;
+  if (typeof target.lat === "number" && typeof target.lon === "number") {
+    sky = Sky.mount(skyEl, { lat: target.lat, lon: target.lon, timezone: target.timezone, city: target.city || "", lang, label: t, onDraw: (p, e) => Ambience.tint(p, e) });
+    playBtn.addEventListener("click", () => sky.play(playBtn));
+  } else playBtn.hidden = true;
+
+  /* ---------- boarding pass ---------- */
+  function renderTicket() {
+    const active = apps.filter((a) => STAGES.includes(a.stage));
+    const marked = Object.values(state.marks).includes("applied") ? "applied" : "none";
+    const best = active.reduce((b, a) => (stageRank(a.stage) > stageRank(b) ? a.stage : b), marked);
+    const next = active.filter((a) => a.due && a.next_step).sort((a, b) => a.due.localeCompare(b.due))[0];
+    const role = (prefs.roles || [])[0] || profile.headline || "";
+    const boarding = prefs.start ? monthFmt.format(asDate(prefs.start.length === 7 ? prefs.start + "-01" : prefs.start)) : t("ticket.flexible");
+    const p = PROGRESS[best] ?? 6;
+    const due = next ? daysFrom(next.due) : null;
+    $("ticket").innerHTML = `
+      <div class="ticket-main">
+        <p class="eyebrow" id="ticket-title">${esc(t("ticket.eyebrow"))}</p>
+        <div class="route">
+          <div class="port"><span class="lbl">${esc(t("ticket.from"))}</span><b class="code">${esc(home.iata || "···")}</b><span class="city">${esc(home.city || "")}</span></div>
+          <div class="path" style="--p:${p}%"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+          <div class="port to"><span class="lbl">${esc(t("ticket.to"))}</span><b class="code">${esc(target.iata || "···")}</b><span class="city">${esc(target.city || "")}</span></div>
+        </div>
+        <dl class="fields">
+          <div><dt>${esc(t("ticket.passenger"))}</dt><dd>${esc(profile.name || "")}</dd></div>
+          <div><dt>${esc(t("ticket.flight"))}</dt><dd>${esc(role)}</dd></div>
+          <div><dt>${esc(t("ticket.boarding"))}</dt><dd>${esc(boarding)}</dd></div>
+          <div><dt>${esc(t("ticket.status"))}</dt><dd><span class="stage s-${esc(best)}">${esc(t("stage." + best))}</span></dd></div>
+        </dl>
+        <p class="journey">${esc(t("ticket.progress", { p }))}</p>
+      </div>
+      <div class="ticket-stub">
+        <p class="eyebrow">${esc(t("ticket.next"))}</p>
+        ${next ? `<p class="next"><b>${esc(next.next_step)}</b><span>${esc(next.company)} · <span class="${due < 0 ? "late" : ""}">${esc(due < 0 ? t("passport.overdue") : fmtDay(next.due))}</span></span></p>`
+               : `<p class="next"><b>${esc(t("ticket.none"))}</b></p>`}
+        <div class="barcode" aria-hidden="true"></div>
+        <p class="code-line">KULE · ${esc(home.iata || "···")}–${esc(target.iata || "···")}</p>
+      </div>`;
+    if (!still) requestAnimationFrame(() => { const path = $("ticket").querySelector(".path"); if (path) path.classList.add("go"); });
+  }
+
+  /* ---------- gauges ---------- */
+  function renderGauges() {
+    const open = jobs.filter((j) => jobState(j) === "open" && (j.fit ?? 0) >= 60).length;
+    const goal = prefs.weekly_goal || 3;
+    const week = apps.filter((a) => a.applied && daysFrom(a.applied) > -7 && daysFrom(a.applied) <= 0).length;
+    const interviews = apps.filter((a) => a.stage === "interview").length;
+    const offers = apps.filter((a) => a.stage === "offer" || a.stage === "accepted").length;
+    const ring = Math.min(1, week / goal);
+    const card = (n, label, hint, extra = "") => `<div class="gauge">${extra}<b class="num" data-n="${n}">0</b><span class="g-label">${esc(label)}</span><span class="g-hint">${esc(hint)}</span></div>`;
+    $("gauges").setAttribute("aria-label", t("gauge.open") + ", " + t("gauge.week") + ", " + t("gauge.interviews") + ", " + t("gauge.offers"));
+    $("gauges").innerHTML =
+      card(open, t("gauge.open"), t("gauge.open_hint")) +
+      card(week, t("gauge.week"), t("gauge.week_hint", { n: week, goal }), `<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><circle class="ring-on" cx="18" cy="18" r="15.5" style="--k:${ring.toFixed(3)}"/></svg>`) +
+      card(interviews, t("gauge.interviews"), t("gauge.interviews_hint")) +
+      card(offers, t("gauge.offers"), t("gauge.offers_hint"));
+    $("gauges").querySelectorAll(".num").forEach((el) => countUp(el, +el.dataset.n));
+  }
+
+  /* ---------- departures board ---------- */
+  const FILTERS = ["all", "open", "applied", "closed"];
+  function renderFilters() {
+    $("board-filter").setAttribute("aria-label", t("board.filter"));
+    $("board-filter").innerHTML = FILTERS.map((f) => `<button type="button" class="chip" data-f="${f}" aria-pressed="${state.filter === f}">${esc(t("board.filter." + f))}</button>`).join("");
+    $("board-sort").innerHTML = ["fit", "new"].map((s) => `<option value="${s}"${state.sort === s ? " selected" : ""}>${esc(t("board.sort." + s))}</option>`).join("");
+  }
+  $("board-filter").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; state.filter = b.dataset.f; save(); renderFilters(); renderBoard(); });
+  $("board-sort").addEventListener("change", (e) => { state.sort = e.target.value; save(); renderBoard(); });
+
+  function visibleJobs() {
+    const list = jobs.filter((j) => {
+      const s = jobState(j);
+      if (state.filter === "open") return s === "open";
+      if (state.filter === "applied") return isApplied(s);
+      if (state.filter === "closed") return isClosed(s);
+      return true;
+    });
+    return list.sort(state.sort === "new"
+      ? (a, b) => (b.first_seen || "").localeCompare(a.first_seen || "") || (b.fit ?? 0) - (a.fit ?? 0)
+      : (a, b) => (b.fit ?? 0) - (a.fit ?? 0));
+  }
+
+  let boardFlipped = false;
+  function renderBoard() {
+    const list = visibleJobs();
+    const head = `<div class="row head" aria-hidden="true"><span></span><span>${esc(t("board.col.company"))}</span><span class="c-role">${esc(t("board.col.role"))}</span><span>${esc(t("board.col.fit"))}</span><span>${esc(t("board.col.status"))}</span></div>`;
+    if (!list.length) { $("board").innerHTML = head + `<p class="empty">${esc(t("board.empty"))}</p>`; return; }
+    $("board").innerHTML = head + list.map((j) => {
+      const s = jobState(j), fit = j.fit == null ? "--" : String(j.fit).padStart(2, "0");
+      return `<button type="button" class="row${state.selected === j.id ? " on" : ""}" data-id="${esc(j.id)}" aria-pressed="${state.selected === j.id}">
+        <span class="lamp s-${esc(s)}" aria-hidden="true"></span>
+        <span class="c-company"><span class="txt">${esc(upper(j.company))}</span>${newIds.has(j.id) ? `<em class="new">${esc(t("job.new"))}</em>` : ""}</span>
+        <span class="c-role">${esc(j.title)}</span>
+        <span class="c-fit" aria-label="${esc(t("board.col.fit"))} ${esc(j.fit ?? "")}">${[...fit].map((d) => `<i>${esc(d)}</i>`).join("")}</span>
+        <span class="c-status s-${esc(s)}">${esc(stateLabel(s))}</span>
+      </button>`;
+    }).join("");
+    if (!boardFlipped) { boardFlipped = true; $("board").querySelectorAll(".row:not(.head) .c-company .txt").forEach((el, i) => { if (i < 10) flip(el, 120 + i * 60); }); }
+  }
+  $("board").addEventListener("click", (e) => {
+    const r = e.target.closest(".row[data-id]");
+    if (!r) return;
+    select(r.dataset.id, true);
+  });
+
+  function select(id, scroll) {
+    state.selected = id; save();
+    $("board").querySelectorAll(".row[data-id]").forEach((r) => { const on = r.dataset.id === id; r.classList.toggle("on", on); r.setAttribute("aria-pressed", on); });
+    renderDetail();
+    if (scroll) $("detail").scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  }
+
+  /* ---------- job detail ---------- */
+  function renderDetail() {
+    const j = jobById[state.selected];
+    if (!j) { $("detail").innerHTML = `<p class="eyebrow">${esc(t("detail.eyebrow"))}</p><p class="muted">${esc(t("detail.pick"))}</p>`; return; }
+    const s = jobState(j), app = appByJob[j.id], url = safeUrl(j.url), letter = letters[j.id];
+    const floor = prefs.salary_floor;
+    let salary = `<span class="chip-s">${esc(t("detail.salary.none"))}</span>`;
+    if (j.salary_min || j.salary_max) {
+      const range = [j.salary_min, j.salary_max].filter(Boolean).map((v) => money(v, j.salary_currency || target.currency || "EUR")).join(" – ");
+      const per = j.salary_period ? " " + t("salary.period." + j.salary_period) : "";
+      const src = j.salary_source ? ` · ${t("detail.salary." + j.salary_source)}` : "";
+      const low = floor && floor.currency === j.salary_currency && floor.period === j.salary_period && (j.salary_max || j.salary_min) < floor.min;
+      salary = `<span class="chip-s${low ? " warn" : ""}">${esc(range + per + src)}${low ? ` · ${esc(t("detail.below_floor"))}` : ""}</span>`;
+    }
+    const markSel = app ? "" : `
+      <label class="mark"><span>${esc(t("detail.mark"))}</span>
+        <select id="mark">${["none", "applied", "skip"].map((m) => `<option value="${m}"${(state.marks[j.id] || "none") === m ? " selected" : ""}>${esc(t("detail.mark." + m))}</option>`).join("")}</select>
+      </label>`;
+    $("detail").innerHTML = `
+      <div class="detail-head">
+        <div>
+          <p class="eyebrow">${esc(t("detail.eyebrow"))}</p>
+          <h2>${esc(j.title)}</h2>
+          <p class="company">${esc(j.company)}${j.location ? ` · ${esc(j.location)}` : ""}</p>
+        </div>
+        <div class="fit-dial" style="--fit:${j.fit ?? 0}" role="img" aria-label="${esc(t("detail.fit"))} ${esc(j.fit ?? "")}"><b>${esc(j.fit ?? "--")}</b><span>${esc(t("detail.fit"))}</span></div>
+      </div>
+      <div class="chips-s">
+        <span class="chip-s s-${esc(s)}">${esc(stateLabel(s))}</span>
+        ${j.work_mode ? `<span class="chip-s">${esc(t("mode." + j.work_mode))}</span>` : ""}
+        ${j.priority ? `<span class="chip-s">${esc(t("detail.priority", { n: j.priority }))}</span>` : ""}
+        ${salary}
+        ${j.first_seen ? `<span class="chip-s">${esc(t("detail.seen", { date: fmtDay(j.first_seen) }))}</span>` : ""}
+      </div>
+      <div class="detail-grid">
+        <div class="detail-text">
+          ${j.fit_reason ? `<h3>${esc(t("detail.why"))}</h3><p>${esc(j.fit_reason)}</p>` : ""}
+          ${j.company_note ? `<h3>${esc(t("detail.company"))}</h3><p>${esc(j.company_note)}</p>` : ""}
+          ${j.notes || (app && app.notes) ? `<h3>${esc(t("detail.notes"))}</h3><p>${esc([j.notes, app && app.notes].filter(Boolean).join(" · "))}</p>` : ""}
+          <div class="actions">
+            ${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t("detail.open"))} ↗</a>` : ""}
+            ${markSel}
+          </div>
+        </div>
+        <div class="letter">
+          <div class="letter-head"><h3>${esc(t("detail.letter"))}</h3>${letter ? `<button type="button" class="btn" id="copy-letter">${esc(t("detail.copy"))}</button>` : ""}</div>
+          ${letter ? `<pre id="letter-text" tabindex="0">${esc(letter)}</pre>` : `<p class="muted">${esc(t("detail.no_letter", { company: j.company }))}</p>`}
+        </div>
+      </div>`;
+    const mark = $("mark");
+    if (mark) mark.addEventListener("change", () => {
+      if (mark.value === "none") delete state.marks[j.id]; else state.marks[j.id] = mark.value;
+      save(); renderAll(false); toast(t("notes.saved"));
+    });
+    const copy = $("copy-letter");
+    if (copy) copy.addEventListener("click", () => {
+      const done = () => { copy.textContent = t("detail.copied"); setTimeout(() => { copy.textContent = t("detail.copy"); }, 1600); };
+      const fallback = () => { const r = document.createRange(); r.selectNodeContents($("letter-text")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast(t("detail.copy_failed")); };
+      try { navigator.clipboard.writeText(letter).then(done, fallback); } catch (_) { fallback(); }
+    });
+  }
+
+  /* ---------- passport ---------- */
+  function renderPassport() {
+    const stamps = apps.slice().sort((a, b) => (b.applied || "").localeCompare(a.applied || ""));
+    const pending = Object.entries(state.marks).filter(([id, m]) => m === "applied" && !appByJob[id] && jobById[id]);
+    const r = Sky.seeded(D.workspace_id + "stamps");
+    const stamp = (company, stage, date, extra = "") => `<div class="stamp s-${esc(stage)}${extra}" style="--r:${(r() * 16 - 8).toFixed(1)}deg"><b>${esc(upper(company))}</b><span>${esc(t("stage." + stage))}</span><em>${esc(date)}</em></div>`;
+    const due = apps.filter((a) => STAGES.includes(a.stage) && a.due && a.next_step && daysFrom(a.due) <= 3).sort((a, b) => a.due.localeCompare(b.due));
+    $("passport").innerHTML = `
+      <div class="block-head"><p class="eyebrow">${esc(t("passport.eyebrow"))}</p><h2 class="flip" id="passport-title">${esc(t("passport.title"))}</h2></div>
+      ${stamps.length || pending.length
+        ? `<div class="stamps">${stamps.map((a) => stamp(a.company, a.stage || "applied", fmtDay(a.applied))).join("")}${pending.map(([id]) => stamp(jobById[id].company, "applied", "· · ·", " pending")).join("")}</div>`
+        : `<p class="muted">${esc(t("passport.empty"))}</p>`}
+      <h3>${esc(t("passport.followups"))}</h3>
+      ${due.length ? `<ul class="followups">${due.map((a) => { const n = daysFrom(a.due); return `<li><span class="when${n < 0 ? " late" : ""}">${esc(n < 0 ? t("passport.overdue") : t("passport.due", { date: fmtDay(a.due) }))}</span><span>${esc(a.next_step)}</span><b>${esc(a.company)}</b></li>`; }).join("")}</ul>`
+                   : `<p class="muted">${esc(t("passport.none_due"))}</p>`}`;
+  }
+
+  /* ---------- last scan ---------- */
+  function renderScan() {
+    const head = `<div class="block-head"><p class="eyebrow">${esc(t("scan.eyebrow"))}</p><h2 class="flip" id="scan-title">${esc(t("scan.title"))}</h2></div>`;
+    if (!lastScan) { $("scan").innerHTML = head + `<p class="muted">${esc(t("scan.never"))}</p>`; return; }
+    const fresh = (lastScan.new || []).map((id) => jobById[id]).filter(Boolean);
+    const older = scans.slice(0, -1).reverse();
+    $("scan").innerHTML = head + `
+      <div class="radar" aria-hidden="true"><i class="sweep"></i>${fresh.map((_, i) => `<b style="--a:${(i * 137) % 360}deg;--d:${0.35 + ((i * 29) % 50) / 100}"></b>`).join("")}</div>
+      <p class="scan-when"><b>${esc(fmtDay(lastScan.date))}</b> · ${esc(ago(lastScan.date))}</p>
+      ${lastScan.summary ? `<p>${esc(lastScan.summary)}</p>` : ""}
+      <p class="lbl">${esc(t("scan.sources"))}</p>
+      <div class="chips-s">${(lastScan.sources || []).map((s) => `<span class="chip-s">${esc(s)}</span>`).join("")}</div>
+      <p class="lbl">${esc(t("scan.new"))}</p>
+      ${fresh.length ? `<ul class="fresh">${fresh.map((j) => `<li><button type="button" class="link" data-id="${esc(j.id)}">${esc(j.company)} · ${esc(j.title)}</button><span class="fit-s">${esc(j.fit ?? "")}</span></li>`).join("")}</ul>` : `<p class="muted">${esc(t("scan.none_new"))}</p>`}
+      ${older.length ? `<details><summary>${esc(t("scan.history"))}</summary><ul class="history">${older.map((s) => `<li><b>${esc(fmtDay(s.date))}</b> ${esc(s.summary || "")}</li>`).join("")}</ul></details>` : ""}`;
+  }
+  $("scan").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (!b) return; state.filter = "all"; renderFilters(); renderBoard(); select(b.dataset.id, true); });
+
+  /* ---------- notes and export ---------- */
+  const snapshot = () => JSON.stringify({ marks: state.marks, notes: state.notes });
+  const pendingCount = () => (snapshot() === (state.exportedSnap || JSON.stringify({ marks: {}, notes: "" })) ? 0 : Object.keys(state.marks).length + (state.notes.trim() ? 1 : 0));
+  function renderNotes() {
+    $("notes").innerHTML = `
+      <div class="block-head"><p class="eyebrow">${esc(t("notes.eyebrow"))}</p><h2 class="flip" id="notes-title">${esc(t("notes.title"))}</h2></div>
+      <label class="sr" for="notes-text">${esc(t("notes.label"))}</label>
+      <textarea id="notes-text" rows="5" placeholder="${esc(t("notes.placeholder"))}"></textarea>
+      <div class="notes-bar">
+        <span class="pending" id="pending"></span>
+        <div class="actions"><button type="button" class="btn" id="copy-changes">${esc(t("notes.copy"))}</button><button type="button" class="btn primary" id="export">${esc(t("notes.export"))}</button></div>
+      </div>
+      <p class="muted small">${esc(t("notes.hint"))}</p>`;
+    const ta = $("notes-text");
+    ta.value = state.notes || "";
+    let timer = 0;
+    ta.addEventListener("input", () => { state.notes = ta.value; clearTimeout(timer); timer = setTimeout(() => { save(); updatePending(); }, 400); });
+    $("export").addEventListener("click", exportChanges);
+    $("copy-changes").addEventListener("click", () => {
+      const text = changesJson();
+      try { navigator.clipboard.writeText(text).then(() => { markExported(); toast(t("detail.copied")); }, () => toast(t("detail.copy_failed"))); } catch (_) { toast(t("detail.copy_failed")); }
+    });
+    updatePending();
+  }
+  function updatePending() {
+    const n = pendingCount(), el = $("pending");
+    if (!el) return;
+    el.textContent = n ? t("notes.pending", { n }) : t("notes.clean");
+    el.classList.toggle("on", !!n);
+  }
+  const changesJson = () => JSON.stringify({ kule_changes: 1, workspace_id: D.workspace_id, exported: new Date().toISOString(), marks: state.marks, notes: state.notes }, null, 2);
+  function markExported() { state.exportedSnap = snapshot(); save(); updatePending(); }
+  function exportChanges() {
+    const blob = new Blob([changesJson()], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `kule-changes-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    markExported();
+    toast(t("notes.exported"));
+  }
+
+  /* ---------- footer ---------- */
+  $("foot").innerHTML = `<span>${esc(t("footer.built", { date: fmtDay(D.built) }))}</span><span>${esc(t("footer.private"))}</span><span>${esc(t("footer.refresh"))}</span>`;
+
+  /* ---------- go ---------- */
+  function renderAll(first) {
+    renderTicket(); renderGauges(); renderBoard(); renderDetail(); renderPassport(); renderScan();
+    if (first) renderNotes(); else updatePending();
+  }
+  if (!state.selected || !jobById[state.selected]) {
+    const top = jobs.filter((j) => jobState(j) === "open").sort((a, b) => (b.fit ?? 0) - (a.fit ?? 0))[0];
+    state.selected = top ? top.id : null;
+  }
+  renderFilters();
+  renderAll(true);
+  document.querySelectorAll(".flip").forEach((el, i) => flip(el, 200 + i * 140));
+  Ambience.mount((profile.name || "") + "|" + (target.city || ""));
+})();
+
+</script>
+</body>
+</html>

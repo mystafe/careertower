@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>/*KULE_STYLES*/</style>
+</head>
+<body>
+<div class="ambience" aria-hidden="true">
+  <div class="amb-day">
+    <div class="amb-clouds"></div>
+    <div class="amb-flock">
+      <svg viewBox="0 0 24 10" style="--i:0"><path d="M0 6 Q6 0 12 6 Q18 0 24 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 10" style="--i:1"><path d="M0 6 Q6 0 12 6 Q18 0 24 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 10" style="--i:2"><path d="M0 6 Q6 0 12 6 Q18 0 24 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+  <div class="amb-bloom"><i></i><i></i><i></i></div>
+  <div class="amb-night">
+    <div class="amb-far"><span class="amb-dots"></span></div>
+    <div class="amb-near"><span class="amb-dots"></span></div>
+    <i class="amb-shoot"></i><i class="amb-shoot two"></i>
+  </div>
+  <canvas class="amb-glyphs"></canvas>
+  <div class="amb-grain"></div>
+</div>
+
+<a class="skip" href="#departures" data-i18n="nav.skip"></a>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><b>KULE</b><span data-i18n="brand.tagline"></span></div>
+    <div class="tools">
+      <button class="tool" id="motion" type="button"></button>
+      <button class="tool" id="theme" type="button"></button>
+    </div>
+  </header>
+
+  <section class="sky" id="sky">
+    <div class="sky-scene">
+      <div class="sky-stars"></div>
+      <div class="sky-sun"></div>
+      <svg class="sky-moon" viewBox="0 0 20 20" aria-hidden="true">
+        <defs><mask id="moon-mask"><rect width="20" height="20" fill="#fff"/><circle class="sky-moon-shade" cx="10" cy="10" r="9" fill="#000"/></mask></defs>
+        <circle cx="10" cy="10" r="8" fill="#f4f1e4" mask="url(#moon-mask)"/>
+      </svg>
+      <i class="sky-cloud"></i><i class="sky-cloud c2"></i><i class="sky-cloud c3"></i>
+      <svg class="sky-skyline" aria-hidden="true"></svg>
+      <div class="sky-ground"></div>
+      <div class="sky-plane" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+    </div>
+    <p class="sky-info"><b class="sky-code"></b> <span class="sky-city"></span> · <span class="sky-clock"></span> · <span class="sky-phase"></span></p>
+    <button class="sky-play" id="sky-play" type="button"></button>
+  </section>
+
+  <section class="ticket" id="ticket" aria-labelledby="ticket-title"></section>
+
+  <section class="gauges" id="gauges" aria-label=""></section>
+
+  <section class="block" id="departures" aria-labelledby="departures-title">
+    <div class="block-head">
+      <p class="eyebrow" data-i18n="board.eyebrow"></p>
+      <h2 class="flip" id="departures-title" data-i18n="board.title"></h2>
+    </div>
+    <div class="board-tools">
+      <div class="chips" role="group" id="board-filter"></div>
+      <label class="sort"><span data-i18n="board.sort"></span>
+        <select id="board-sort"></select>
+      </label>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="block detail" id="detail" aria-live="polite"></section>
+
+  <div class="duo">
+    <section class="block" id="passport" aria-labelledby="passport-title"></section>
+    <section class="block" id="scan" aria-labelledby="scan-title"></section>
+  </div>
+
+  <section class="block" id="notes" aria-labelledby="notes-title"></section>
+
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const KULE_DATA = /*KULE_DATA*/null;
+const KULE_STRINGS = /*KULE_STRINGS*/{};
+/*KULE_SCRIPTS*/
+</script>
+</body>
+</html>

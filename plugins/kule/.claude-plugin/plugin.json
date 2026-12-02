@@ -1,0 +1,10 @@
+{
+  "name": "kule",
+  "version": "0.26.1202",
+  "description": "A control tower for your job search: turns your CV into a personal job-search portal, finds matching jobs and drafts applications in your own voice.",
+  "author": { "name": "__AUTHOR__" },
+  "homepage": "https://github.com/__GITHUB_USER__/kule",
+  "repository": "https://github.com/__GITHUB_USER__/kule",
+  "license": "MIT",
+  "keywords": ["job-search", "career", "cv", "resume", "cover-letter", "portal"]
+}

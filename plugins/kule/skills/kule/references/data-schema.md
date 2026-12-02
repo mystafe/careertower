@@ -1,0 +1,114 @@
+# Kule workspace format
+
+This is the contract between Claude and `scripts/build_portal.py`. Write files exactly in this shape.
+
+## Folder
+
+Default location `~/Kule/`. Every JSON file carries `"schema_version": 1`.
+
+```
+~/Kule/
+├─ settings.json       languages, home city, target city
+├─ profile.json        what the CV says, confirmed by the person
+├─ preferences.json    what the person wants (roles, cities, salary floor, platforms)
+├─ voice.md            how the person writes (used by Claude, not shown in the portal)
+├─ jobs.csv            every job Kule found
+├─ applications.csv    every application the person sent
+├─ scans.json          log of job scans
+├─ letters/<job_id>.md cover letter drafts
+└─ portal.html         the built portal (output)
+```
+
+### settings.json
+
+```json
+{
+  "schema_version": 1,
+  "portal_language": "en",
+  "application_language": "en",
+  "home": { "city": "Lisbon", "iata": "LIS" },
+  "target": {
+    "city": "Berlin", "country": "DE", "iata": "BER",
+    "lat": 52.52, "lon": 13.405, "timezone": "Europe/Berlin", "currency": "EUR"
+  }
+}
+```
+
+`target` drives the portal's sky: sun position and colours follow the target city's real local time.
+
+### profile.json
+
+```json
+{
+  "schema_version": 1,
+  "name": "Ana Ferreira",
+  "headline": "Product designer · 6 years · fintech and health apps",
+  "summary": "…",
+  "location": "Lisbon, Portugal",
+  "links": [{ "label": "Portfolio", "url": "https://…" }],
+  "experience": [{ "company": "…", "title": "…", "start": "2021-03", "end": null, "highlights": ["…"] }],
+  "skills": ["Figma", "Design systems", "User research"],
+  "languages": [{ "name": "Portuguese", "level": "native" }, { "name": "English", "level": "C1" }],
+  "education": [{ "school": "…", "degree": "…", "year": 2018 }]
+}
+```
+
+### preferences.json
+
+```json
+{
+  "schema_version": 1,
+  "roles": ["Senior Product Designer", "Design Systems Designer"],
+  "cities": ["Berlin", "Remote (EU)"],
+  "work_mode": "hybrid",
+  "salary_floor": { "min": 70000, "currency": "EUR", "period": "year" },
+  "visa": "EU citizen",
+  "start": "2027-03",
+  "avoid": { "companies": [], "industries": ["gambling"] },
+  "weekly_goal": 4,
+  "platforms": [
+    { "name": "LinkedIn", "url": "https://www.linkedin.com/jobs", "access": "email-alerts" },
+    { "name": "StepStone", "url": "https://www.stepstone.de", "access": "public" }
+  ]
+}
+```
+
+`access` is one of `public`, `user-login` (the person signs in, Claude only reads),
+`email-alerts` (Claude reads job alert emails) or `skip`. Claude never holds a password.
+
+Salary is stored as `min`, `max`, `currency`, `period` everywhere. It never leaves the workspace.
+
+### jobs.csv
+
+| Column | Meaning |
+|---|---|
+| `id` | Stable slug, e.g. `tidewater-pay-senior-product-designer` |
+| `company`, `title`, `location`, `work_mode` | As posted. `work_mode`: `onsite`, `hybrid`, `remote` |
+| `url` | The employer's own posting (ATS or careers page), not a job-board copy |
+| `source` | Where Kule found it |
+| `first_seen`, `last_checked` | ISO dates |
+| `status` | `open`, `closed`, `skipped` |
+| `fit` | 0–100 |
+| `fit_reason` | One or two sentences, in the portal language |
+| `priority` | 1 (highest) – 3 |
+| `salary_min`, `salary_max`, `salary_currency`, `salary_period`, `salary_source` | `salary_source`: `posted`, `estimate`, empty |
+| `company_note` | What the company does, one line |
+| `notes` | Anything else |
+
+### applications.csv
+
+| Column | Meaning |
+|---|---|
+| `job_id` | Links to `jobs.csv` |
+| `company`, `title` | Copied for readability |
+| `applied` | ISO date |
+| `stage` | `applied`, `screening`, `interview`, `offer`, `accepted`, `rejected`, `withdrawn`, `no-reply` |
+| `next_step`, `due` | What happens next and when |
+| `contact`, `notes` | Optional |
+
+### scans.json
+
+```json
+{ "schema_version": 1,
+  "scans": [{ "date": "2026-12-02", "sources": ["StepStone", "Greenhouse"], "new": ["job-id"], "summary": "…" }] }
+```
