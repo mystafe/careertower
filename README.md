@@ -35,14 +35,14 @@ Start with a five-to-ten-minute setup interview using your CV, or answer five sh
 Add the marketplace and install the plugin:
 
 ```text
-/plugin marketplace add __GITHUB_USER__/kule
+/plugin marketplace add mystafe/kule
 /plugin install kule@kule
 ```
 
 Or install in one step from your terminal:
 
 ```bash
-claude plugin install kule --marketplace __GITHUB_USER__/kule
+claude plugin install kule --marketplace mystafe/kule
 ```
 
 ### claude.ai
@@ -129,6 +129,6 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to get
 
 ## Credits and license
 
-Idea and design: __AUTHOR__ (__AUTHOR_SITE__)
+Idea and design: Mustafa Evleksiz (https://mustafaevleksiz.com)
 
 License: [MIT](LICENSE)

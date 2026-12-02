@@ -35,14 +35,14 @@ CV'nle 5-10 dakikalık bir kurulum görüşmesiyle başla. Henüz bir CV'n yoksa
 Pazar yerini ekle ve eklentiyi kur:
 
 ```text
-/plugin marketplace add __GITHUB_USER__/kule
+/plugin marketplace add mystafe/kule
 /plugin install kule@kule
 ```
 
 Ya da terminalden tek adımda kur:
 
 ```bash
-claude plugin install kule --marketplace __GITHUB_USER__/kule
+claude plugin install kule --marketplace mystafe/kule
 ```
 
 ### claude.ai
@@ -129,6 +129,6 @@ Katkıda bulunabilirsin. Nasıl başlayacağını görmek için [CONTRIBUTING.md
 
 ## Künye ve lisans
 
-Fikir ve tasarım: __AUTHOR__ (__AUTHOR_SITE__)
+Fikir ve tasarım: Mustafa Evleksiz (https://mustafaevleksiz.com)
 
 Lisans: [MIT](LICENSE)

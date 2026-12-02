@@ -1,7 +1,7 @@
 {
   "name": "kule",
   "owner": {
-    "name": "__AUTHOR__"
+    "name": "Mustafa Evleksiz"
   },
   "description": "Kule: a control tower for your job search. One plugin that turns your CV into a personal job-search portal.",
   "plugins": [
