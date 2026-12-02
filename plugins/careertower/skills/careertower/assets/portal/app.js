@@ -1,6 +1,6 @@
 /* CareerTower · app.js
    Renders the portal from PORTAL_DATA (built by scripts/build_portal.py) and PORTAL_STRINGS (UI labels).
-   Every piece of workspace content goes through esc() or textContent; links must start with https://. */
+   Every piece of workspace content goes through esc() or textContent; links must use the secure web protocol. */
 (() => {
   const D = PORTAL_DATA, S = PORTAL_STRINGS, root = document.documentElement;
   if (!D) return;
@@ -11,7 +11,7 @@
     return s;
   };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const safeUrl = (u) => (/^https:\/\//i.test(u || "") ? u : "");
+  const safeUrl = (u) => { try { return new URL(u).protocol === "https:" ? u : ""; } catch (_) { return ""; } };
   /* Company names are proper nouns: uppercase them by their own script, not the page language
      (a Turkish page would otherwise turn "Pixel Labs" into "PİXEL LABS"). */
   const upper = (name) => String(name ?? "").toLocaleUpperCase(/[çğıöşüİ]/i.test(name) ? "tr" : "en");
