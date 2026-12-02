@@ -624,10 +624,9 @@ const Sky = (() => {
 
   /* A skyline that is the same every time for the same city, different for every city. */
   function skyline(svg, city) {
-    const r = seeded(city), W = 1000, H = 100, NS = "http://www.w3.org/2000/svg";
+    const r = seeded(city), W = 1000, H = 100;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.setAttribute("preserveAspectRatio", "none");
-    const body = document.createElementNS(NS, "path"), lit = document.createElementNS(NS, "path");
     let d = "", w = "", x = 0;
     const f = (n) => n.toFixed(1);
     while (x < W) {
@@ -643,10 +642,8 @@ const Sky = (() => {
       for (let wy = H - bh + 4; wy < H - 5; wy += 6) for (let wx = x + 3; wx < x + bw - 4; wx += 5) if (r() < 0.18) w += `M${f(wx)} ${f(wy)}h2v2.4h-2Z`;
       x += bw + (r() < 0.35 ? 2 + r() * 12 : 0.6);
     }
-    body.setAttribute("d", d);
-    lit.setAttribute("d", w);
-    lit.setAttribute("class", "sky-windows");
-    svg.replaceChildren(body, lit);
+    /* The <svg> already lives in the page, so markup set here is parsed as SVG. */
+    svg.innerHTML = `<path d="${d}"/><path class="sky-windows" d="${w}"/>`;
   }
 
   /* Stars as box-shadows on one element (cheap to draw). */
