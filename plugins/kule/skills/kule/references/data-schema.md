@@ -45,6 +45,7 @@ Default location `~/Kule/`. Every JSON file carries `"schema_version": 1`.
   "headline": "Product designer · 6 years · fintech and health apps",
   "summary": "…",
   "location": "Lisbon, Portugal",
+  "contact": { "email": "ana@example.com", "phone": "" },
   "links": [{ "label": "Portfolio", "url": "https://…" }],
   "experience": [{ "company": "…", "title": "…", "start": "2021-03", "end": null, "highlights": ["…"] }],
   "skills": ["Figma", "Design systems", "User research"],
@@ -72,6 +73,12 @@ Default location `~/Kule/`. Every JSON file carries `"schema_version": 1`.
   ]
 }
 ```
+
+In `experience`, `start` and `end` are `"YYYY-MM"` or `"YYYY"` (as precise as the CV); `end` is `null` for the current job.
+
+`work_mode` is one of `onsite`, `hybrid`, `remote`, `any`. A platform's `url` may be empty (for example
+"Company career pages"). `contact` in `profile.json` is optional; it is used only for letter sign-offs and is
+never shown in the portal.
 
 `access` is one of `public`, `user-login` (the person signs in, Claude only reads),
 `email-alerts` (Claude reads job alert emails) or `skip`. Claude never holds a password.

@@ -1,0 +1,134 @@
+# Kule
+
+A control tower for your job search.
+
+**English** · [Türkçe](README.tr.md)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Agent Skill](https://img.shields.io/badge/Agent_Skill-open_format-555555.svg)
+
+![Kule portal](docs/screenshots/hero.png)
+
+*Kule* is Turkish for "tower". It is an open-source Agent Skill that turns Claude into a control tower for your job search, kept in one folder on your computer.
+
+## What it does
+
+- **Turns your CV into a personal portal.** A short setup interview builds a single HTML page you can open in any browser, with no server and no account.
+- **Finds jobs that fit in any city.** Claude researches active job sites for your target city, scores matching roles, and tracks what is new.
+- **Drafts applications in your own voice.** Claude writes cover letters, CV adjustments, and follow-ups from your real experience, and you always send them yourself.
+
+## How it works
+
+```mermaid
+flowchart LR
+  CV["Your CV"] --> Setup["Setup interview"] --> WS["Workspace folder on your computer"] --> Portal["portal.html"]
+  Scan["“Scan for jobs”"] --> Jobs["Jobs added"] --> WS
+  Write["“Write a cover letter”"] --> Letter["Letter in your voice"] --> WS
+```
+
+Start with a five-to-ten-minute setup interview using your CV, or answer five short questions if you do not have one yet. Claude saves your profile, preferences, jobs, and drafts as plain files in one folder on your computer (`~/Kule/` by default) and builds a self-contained `portal.html`. Each time you scan for jobs, draft a letter, or share application news, Claude updates those files and rebuilds the page. Status marks and notes you make in the browser can be exported as a small JSON file and merged back into the folder.
+
+## Quick start
+
+### Claude Code
+
+Add the marketplace and install the plugin:
+
+```text
+/plugin marketplace add __GITHUB_USER__/kule
+/plugin install kule@kule
+```
+
+Or install in one step from your terminal:
+
+```bash
+claude plugin install kule --marketplace __GITHUB_USER__/kule
+```
+
+### claude.ai
+
+1. Download the `plugins/kule/skills/kule` folder as a ZIP file (the `kule` folder must be the top-level entry inside the ZIP).
+2. In claude.ai, go to **Customize › Skills › + › Upload a skill** and upload the ZIP.
+3. Make sure **Code execution** is turned on so Claude can build `portal.html`.
+
+### Start your search
+
+Open a new chat, give Claude your CV (PDF, Word, or pasted text), and say:
+
+> Help me start my job search.
+
+## Things you can say
+
+- "Help me start my job search" (attach or paste your CV)
+- "Scan for jobs" or "Anything new?"
+- "Write a cover letter for Tidewell" or "Tailor my CV for this role"
+- "I applied to Tidewell" / "I have an interview next week" / "They said no"
+- "Help me follow up on my application"
+- "Add my portal changes" (after exporting notes or status marks from the browser)
+
+## What you get
+
+| Section | What it shows |
+|---|---|
+| **Sky** | Live sky, local time, and skyline over your target city. |
+| **Boarding pass** | Your route (home to target city), name, top target role, and next action. |
+| **Gauges** | Open jobs, applications this week against your weekly goal, interviews, and offers. |
+| **Departures** | Matching jobs on a sortable, filterable split-flap board. |
+| **Job detail** | Fit score and reason, salary (posted or estimate), links, status, and cover letter draft with a copy button. |
+| **Passport** | Each application as a stamp coloured by stage, plus follow-ups that are due. |
+| **Radar** | Your latest job scan: when it ran, which sources were checked, and what was new. |
+| **Logbook** | Free notes you keep directly in the portal. |
+
+The portal uses a light theme for day and a dark theme for night. Motion can be paused in the page and respects your system reduced-motion setting.
+
+| Day | Departures and job detail | Phone |
+|---|---|---|
+| ![Light theme](docs/screenshots/day.png) | ![Departures board and job detail](docs/screenshots/departures.png) | ![Phone, dark theme](docs/screenshots/phone.png) |
+
+Want to look before you install? Clone the repository and open `examples/ana/portal.html`: the portal of Ana, a fictional product designer moving from Lisbon to Berlin.
+
+## Privacy and safety
+
+These rules are built into Kule and cannot be turned off:
+
+- **Claude prepares, you send.** Kule never submits an application, fills in an application form, sends a message to an employer, creates an account, or asks for or types a password.
+- **Your data stays on your computer.** Your CV, salary floor, contact details, and workspace files remain in your local folder and are never sent in web searches, URLs, or third-party forms.
+- **No scraping of restricted sites.** Kule only reads public job pages and never scrapes sites whose terms forbid automated access (including LinkedIn). For login-gated sites, you can use email job alerts, sign in yourself while Claude only reads listings, or skip the site and use employers' own career pages.
+- **Fonts.** When you open `portal.html`, your browser loads its fonts from Google Fonts. None of your workspace data is sent with that request.
+
+## Languages and cities
+
+- **Any city:** Kule works for any city or remote search. During setup, Claude researches active job sites for your target city live and lets you choose which ones to use; `references/countries.json` only holds starting hints.
+- **Portal and content languages:** The portal interface is available in English and Turkish today. Everything Claude writes (fit reasons, summaries, notes, cover letters) is written directly in the language you choose, never machine-translated afterwards. You can keep the portal in one language and write applications in another.
+- **Add a UI language:** Copy `assets/i18n/en.json` to `<lang>.json` (inside `plugins/kule/skills/kule/`), translate the strings, and run `scripts/check_i18n.py` to check that every key matches.
+
+## FAQ
+
+**Is it free?**
+Yes. Kule is free and licensed under the MIT license. You need a Claude plan to run it (Claude Code or claude.ai with code execution enabled).
+
+**Does it apply for me?**
+No, by design. Claude finds roles, tracks stages, and drafts applications in your voice, while you always review and send every application yourself.
+
+**Where is my data?**
+In one folder on your computer (`~/Kule/` by default) as plain JSON, CSV, and Markdown files, plus the generated `portal.html`. There is no Kule server or account. Notes and status marks made inside the browser stay in `localStorage` until you export them.
+
+**Does it work with other agents?**
+Agent Skills is an open format, and tools such as Codex and GitHub Copilot read skill folders. Kule's setup and workflow are tested with Claude.
+
+**Can I change the look?**
+Yes. The portal is plain HTML, CSS, and JavaScript in `assets/portal/` with no framework and no build step. Edit the template or styles and rebuild `portal.html`, or switch between light and dark themes right in the page.
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to get started. Good places to help:
+
+- Add a UI language in `assets/i18n/` and check it with `scripts/check_i18n.py`.
+- Add or update job-site hints for your country in `references/countries.json`.
+- Improve the portal layout, styles, or accessibility in `assets/portal/`.
+
+## Credits and license
+
+Idea and design: __AUTHOR__ (__AUTHOR_SITE__)
+
+License: [MIT](LICENSE)

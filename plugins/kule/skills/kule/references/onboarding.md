@@ -67,7 +67,7 @@ Ask these together in one message, all optional, with choices where they help:
 
 | Field | Ask |
 |---|---|
-| `work_mode` | On-site, hybrid, remote, or any? |
+| `work_mode` | On-site, hybrid, remote, or any? (store `onsite`, `hybrid`, `remote`, `any`) |
 | `salary_floor` | The lowest salary they would accept, in the target currency, per year or per month (use the local norm from `countries.json`). Say it never leaves their computer. |
 | `visa` | Do they need a visa or work permit for the target country? |
 | `start` | Earliest start (month). |
@@ -84,7 +84,10 @@ starting hint). Present three to six of them plus "company career pages" and ask
 - For each site that needs a login, offer the three choices from `safety.md`:
   you sign in and I only read · email job alerts · skip this site.
 
-Save to `preferences.platforms` with `name`, `url`, `access` (`public`, `user-login`, `email-alerts`, `skip`).
+Save to `preferences.platforms` with `name`, `url` (may be empty, e.g. for "Company career pages"), and `access`
+(`public`, `user-login`, `email-alerts`, `skip`). Use `public` only for sites whose job listings anyone can see
+without signing in and whose terms do not forbid automated reading. LinkedIn is `email-alerts` (or `user-login`
+if the person prefers). When unsure about a site, read only its public search pages, lightly.
 
 ## 7 · Voice
 
@@ -96,6 +99,9 @@ Four quick questions, then an optional sample:
 4. **Opening:** lead with a result · lead with why this company · lead with a personal detail
 5. Optional: "Paste a paragraph you wrote yourself, like an email or a post, so I can match how you sound."
    And: "Any words or phrases you never want to see?"
+
+Fill the "Sounds like" line from the sample (sentence length, word choice, how they talk about their work).
+Without a sample, leave it out.
 
 Write `voice.md`:
 

@@ -4,8 +4,8 @@
 Usage:
     python3 build_portal.py <workspace> [--out FILE] [--lang CODE] [--today YYYY-MM-DD]
 
-The workspace layout and file formats are described in docs/ARCHITECTURE.md
-(and references/data-schema.md inside the skill). Standard library only.
+The workspace layout and file formats are described in references/data-schema.md.
+Standard library only.
 """
 from __future__ import annotations
 
@@ -123,6 +123,9 @@ def load_workspace(ws: pathlib.Path, problems: Problems) -> dict:
     letters_dir = ws / "letters"
     if letters_dir.is_dir():
         for f in sorted(letters_dir.glob("*.md")):
+            if f.stem not in seen:
+                problems.warn(f"letters/{f.name}: no job with id '{f.stem}' in jobs.csv (not shown)")
+                continue
             letters[f.stem] = f.read_text(encoding="utf-8").strip()
 
     public_profile = {k: profile.get(k) for k in ("name", "headline", "location", "links")}

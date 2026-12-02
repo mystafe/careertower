@@ -8,7 +8,8 @@ Offer to write for the top matches after a scan; never write a batch nobody aske
 - `profile.json`: the only source of facts.
 - `voice.md`: how the person sounds. Follow it over any default below.
 - `settings.application_language`: the language to write in.
-- The job: its row in `jobs.csv` and the employer's own posting (open the `url`; read what they ask for).
+- The job: its row in `jobs.csv` and the employer's own posting. If you read it during today's scan, reuse
+  that; otherwise open the `url` once and read what they ask for.
 
 ## Cover letter
 
@@ -18,13 +19,15 @@ Offer to write for the top matches after a scan; never write a batch nobody aske
    - **Opening:** as `voice.md` says (a result with its number, why this company, or a personal detail).
    - **Proof:** one or two short paragraphs that answer the three requirements with facts from the profile.
    - **Why them:** one specific reason from the posting or the company's own site. Not "your innovative culture".
-   - **Close:** a simple next step ("I'd be glad to walk you through…"). Then the sign-off and their name.
+   - **Close:** a simple next step ("I'd be glad to walk you through…"). Then the sign-off and their name
+     (add the email from `profile.contact` only if the person wants it in the letter).
 3. **Rules:**
    - Every claim must be traceable to `profile.json`. No invented numbers, titles, tools or dates.
    - Do not retell the CV line by line.
    - No stock phrases: "I am writing to apply", "passionate", "synergy", "fast-paced environment",
      "team player", "I believe I would be a great fit". Add the person's own banned words from `voice.md`.
-   - Greet with "Hello <Company> team," unless the person gave a name.
+   - Greet with the name the posting signs with ("Hello Xebia Data team," rather than the parent company),
+     unless the person gave a person's name.
    - Plain words, short sentences, at most one small human detail.
 4. **Check before saving:** claims traceable · length matches `voice.md` · no banned phrases · company name
    spelled exactly as they write it · correct language.

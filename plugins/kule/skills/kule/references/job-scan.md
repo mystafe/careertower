@@ -1,7 +1,8 @@
 # Job scan
 
 Use this when the person asks to scan or look for jobs, asks whether there is anything new, or right after setup.
-Quality over quantity: at most about eight new jobs per scan.
+Quality over quantity: at most about eight new jobs per scan. A normal scan takes 15–25 web searches and page
+loads; tell the person if you stopped early and why.
 
 ## 1 · Read first
 
@@ -12,8 +13,13 @@ From the workspace: `preferences.json` (roles, cities, work mode, salary floor, 
 
 1. **Employers' own postings.** Search applicant-tracking boards and careers pages for each role and city, e.g.
    `site:jobs.ashbyhq.com "<role>" <city>`, `site:job-boards.greenhouse.io …`, `site:jobs.lever.co …`,
-   plus the careers pages of companies the person named.
-2. **The person's chosen sites** with `access: public`: search them for role and city.
+   plus the careers pages of companies the person named. Search results often point at postings that have
+   already closed: when you find a company, open its **live job list** (the board's company page, e.g.
+   `jobs.ashbyhq.com/<company>`, or its careers page) and work from there. If a `site:` search returns nothing,
+   try once without it (`"<role>" <city> greenhouse`).
+2. **The person's chosen sites** with `access: public`: search them for role and city. Use at least one board
+   search per scan to find leads, even if employer searches came first; then verify each lead on the employer's
+   own page.
 3. **Email alerts** (`access: email-alerts`): if you can read their email, look for alert emails from that site in
    the last 14 days. Read only.
 4. **Sign-in sites** (`access: user-login`): only if the person has signed in in the browser. Read listing pages;
@@ -25,7 +31,8 @@ Search for roles, companies and places, never for the person. Do not crawl whole
 
 Open the employer's own posting (careers page or ATS). A job-board copy alone is not enough.
 
-- Confirm it is open: the page loads and does not say closed or no longer accepting applications.
+- Confirm it is open: the page loads and does not say closed or no longer accepting applications. A 404, or a
+  redirect to the general job list, means closed.
 - Note title, company, location, work mode, salary if posted, and the posting date.
 - Skip: companies or industries on the avoid list, wrong city or work mode, duplicates (same URL, or same
   company and title). Keep but flag jobs clearly below the salary floor.
@@ -43,6 +50,12 @@ Open the employer's own posting (careers page or ATS). A job-board copy alone is
 | Salary against the floor (unknown counts as neutral) | 10 |
 
 `fit_reason`: one or two sentences in the portal language, the strongest match and the biggest gap.
+Salary: score 10 at or above the floor, 0 clearly below it, 5 when the salary is unknown.
+
+A **blocker** is a hard requirement the person does not meet: a required language level, a visa or work permit
+they lack, a must-have skill or number of years they clearly do not have, or on-site work when they asked for
+remote. Name it in `fit_reason` or `notes`.
+
 `priority`: 1 if fit is 80 or more with no blocker; 2 if fit is 65–79 or there is one blocker; otherwise 3.
 Salary: `posted` if it is in the ad; `estimate` only from a reputable public source, and say which.
 
