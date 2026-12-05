@@ -83,9 +83,10 @@ In Claude Code the plugin also ships `/careertower:start`, `/careertower:scan`, 
 `/careertower:update <news>` and `/careertower:portal`. They load this skill and the matching guide.
 
 Other tools have no such commands. There the person names this skill (for example `$careertower` in Codex) or
-simply asks. If their message starts with `start`, `scan`, `letter`, `update` or `portal`, treat it as that command
-and the rest of the message as its input: `start` → onboarding, `scan` → job scan, `letter` → writing,
-`update` → application news, `portal` → rebuild and give the path.
+simply asks. A message that is just one of these words, optionally followed by its input, works like the command:
+`start [CV]` → onboarding, `scan [focus]` → job scan, `letter <company>` → writing, `update <news>` → application
+news, `portal` → rebuild and give the path. When the sentence plainly means something else ("update my CV"),
+the table above decides.
 
 ## Files in this skill
 

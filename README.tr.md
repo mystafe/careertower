@@ -64,7 +64,7 @@ git clone https://github.com/mystafe/careertower.git
 python3 careertower/tools/install_skill.py
 ```
 
-Bu komut skill'i `~/.agents/skills/careertower` klasörüne bağlar. Codex, Gemini CLI ve Cursor bu klasörü okuyor (Aralık 2026'da belgelerinden kontrol edildi: [Codex](https://learn.chatgpt.com/docs/build-skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [Cursor](https://cursor.com/docs/skills)). Davranışını değiştirebilirsin:
+Bu komut skill'i `~/.agents/skills/careertower` klasörüne bağlar. [Codex](https://learn.chatgpt.com/docs/build-skills) ve [Gemini CLI](https://geminicli.com/docs/cli/skills/) belgeleri bu klasörü gösteriyor (Aralık 2026). Cursor'ın da okuduğu söyleniyor; okumazsa `--dest ~/.cursor/skills` kullan. Davranışını değiştirebilirsin:
 
 | Seçenek | Ne yapar |
 |---|---|
@@ -73,11 +73,11 @@ Bu komut skill'i `~/.agents/skills/careertower` klasörüne bağlar. Codex, Gemi
 | `--copy` | Klasörü bağlamak yerine kopyalar (bağlantıya izin verilmeyen yerlerde, örneğin bazı Windows kurulumlarında, kendiliğinden bunu yapar) |
 | `--remove` | Kurulumu kaldırır |
 
-**Ya da ajanın kendi kurucusunu kullan.** Bunlar kopya oluşturur; güncellemek için yeniden çalıştır:
+**Ya da ajanın kendi kurucusunu kullan.** Bu komutlar her ajanın kendi belgesinden; CareerTower ile henüz denenmedi. Kopya oluştururlar; güncellemek için yeniden çalıştır:
 
 | Ajan | Nasıl |
 |---|---|
-| Codex | Codex'e şunu yaz: `$skill-installer install https://github.com/mystafe/careertower/tree/main/plugins/careertower/skills/careertower` |
+| Codex | Codex'e şunu yaz: `$skill-installer install https://github.com/mystafe/careertower/tree/main/plugins/careertower/skills/careertower` (`~/.codex/skills` içine kurar) |
 | Gemini CLI | `gemini skills install https://github.com/mystafe/careertower.git --path plugins/careertower/skills/careertower` |
 | Cursor ve diğerleri | `npx skills add https://github.com/mystafe/careertower/tree/main/plugins/careertower/skills/careertower` |
 
@@ -89,7 +89,7 @@ Bu komut skill'i `~/.agents/skills/careertower` klasörüne bağlar. Codex, Gemi
 | `/careertower:scan Berlin` | `$careertower scan Berlin` | "CareerTower: Berlin'de ilan tara" |
 | `/careertower:letter Tidewell` | `$careertower letter Tidewell` | "CareerTower: Tidewell için ön yazı yaz" |
 
-Portal için Python 3 gerekir. CareerTower Claude ile test edildi. Diğer ajan desteği yeni: kurulum denendi, ama bu ajanlarda iş akışının tamamı henüz denenmedi.
+Portal için Python 3 gerekir. CareerTower Claude ile test edildi. Diğer ajan desteği yeni: kurulum betiği denendi, ama bu ajanlarda iş akışının tamamı henüz denenmedi.
 
 ### Aramaya başla
 

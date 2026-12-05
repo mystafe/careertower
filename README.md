@@ -64,7 +64,7 @@ git clone https://github.com/mystafe/careertower.git
 python3 careertower/tools/install_skill.py
 ```
 
-This links the skill into `~/.agents/skills/careertower`. Codex, Gemini CLI and Cursor all read that folder (checked against their docs in December 2026: [Codex](https://learn.chatgpt.com/docs/build-skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [Cursor](https://cursor.com/docs/skills)). You can change what it does:
+This links the skill into `~/.agents/skills/careertower`. The [Codex](https://learn.chatgpt.com/docs/build-skills) and [Gemini CLI](https://geminicli.com/docs/cli/skills/) docs list that folder (December 2026). Cursor is reported to read it too; if it does not, use `--dest ~/.cursor/skills`. You can change what it does:
 
 | Option | What it does |
 |---|---|
@@ -73,11 +73,11 @@ This links the skill into `~/.agents/skills/careertower`. Codex, Gemini CLI and 
 | `--copy` | Copies the folder instead of linking it (used on its own when links are not allowed, e.g. on some Windows setups) |
 | `--remove` | Removes the install |
 
-**Or use the agent's own installer.** These make a copy, so run them again to update:
+**Or use the agent's own installer.** These commands come from each agent's docs and have not been tested with CareerTower yet. They make a copy, so run them again to update:
 
 | Agent | How |
 |---|---|
-| Codex | Ask Codex: `$skill-installer install https://github.com/mystafe/careertower/tree/main/plugins/careertower/skills/careertower` |
+| Codex | Ask Codex: `$skill-installer install https://github.com/mystafe/careertower/tree/main/plugins/careertower/skills/careertower` (installs into `~/.codex/skills`) |
 | Gemini CLI | `gemini skills install https://github.com/mystafe/careertower.git --path plugins/careertower/skills/careertower` |
 | Cursor and others | `npx skills add https://github.com/mystafe/careertower/tree/main/plugins/careertower/skills/careertower` |
 
@@ -89,7 +89,7 @@ This links the skill into `~/.agents/skills/careertower`. Codex, Gemini CLI and 
 | `/careertower:scan Berlin` | `$careertower scan Berlin` | "CareerTower: scan for jobs in Berlin" |
 | `/careertower:letter Tidewell` | `$careertower letter Tidewell` | "CareerTower: write a cover letter for Tidewell" |
 
-The portal needs Python 3. CareerTower is tested with Claude. Support for other agents is new: the install has been tested, but the full flow on those agents has not been tested yet.
+The portal needs Python 3. CareerTower is tested with Claude. Support for other agents is new: the install script has been tested, but the full flow on those agents has not been tested yet.
 
 ### Start your search
 
