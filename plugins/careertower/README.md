@@ -4,6 +4,16 @@ A control tower for your job search. CareerTower turns your CV into a personal j
 
 ![CareerTower portal](https://raw.githubusercontent.com/mystafe/careertower/main/docs/screenshots/hero.png)
 
+## Install
+
+In Claude Code:
+
+```text
+/plugin install careertower --marketplace mystafe/careertower
+```
+
+On Claude Code versions before 2.1.275, add the marketplace first: `/plugin marketplace add mystafe/careertower`, then `/plugin install careertower@careertower`.
+
 ## Use it
 
 Say "Help me start my job search" and give Claude your CV, or use a command:
