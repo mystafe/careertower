@@ -24,6 +24,23 @@ workspace (person's data)  ──►  scripts/build_portal.py  ──►  portal
 Content that Claude writes (fit reasons, company notes, cover letters, scan summaries) is written
 directly in the person's chosen language. It is never machine-translated after the fact.
 
+## Other agents
+
+The skill folder `plugins/careertower/skills/careertower` is the single source for every agent. Claude Code
+gets it through the plugin, which also adds five short commands (`skills/start`, `scan`, `letter`, `update`,
+`portal`). Those commands use Claude Code features (`$ARGUMENTS`, `${CLAUDE_SKILL_DIR}`,
+`disable-model-invocation`) and stay inside the plugin.
+
+Other agents (Codex, Gemini CLI, Cursor, …) get only the core folder, linked or copied into a skills folder
+they read, by `tools/install_skill.py` or by the agent's own installer. To keep the core usable everywhere:
+
+- Only Agent Skills frontmatter fields (`name`, `description`, `license`), and `name` matches the folder.
+- No Claude Code placeholders. Paths to bundled files are written as `<skill-dir>/…`, defined once in `SKILL.md`.
+- Commands are words: a message that starts with `start`, `scan`, `letter`, `update` or `portal` routes the
+  same way as the matching Claude Code command.
+
+`python3 tools/install_skill.py --check` checks these rules.
+
 ## Workspace
 
 The folder layout and every file format are specified in

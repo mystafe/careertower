@@ -40,6 +40,14 @@ Rules that keep it trustworthy:
 - Test at 375 px wide, in light and dark, and with the Turkish build (long words).
 - Run `check_i18n.py` and rebuild `examples/ana` before you open a pull request.
 
+### Keep the skill usable in every agent
+
+The core skill (`plugins/careertower/skills/careertower`) also runs in Codex, Gemini CLI, Cursor and other
+agents. Do not use Claude Code placeholders such as `$ARGUMENTS` or `${CLAUDE_SKILL_DIR}/…` there; write
+`<skill-dir>/…` for bundled files. Claude Code only features belong in the short commands under
+`plugins/careertower/skills/{start,scan,letter,update,portal}`. Check with
+`python3 tools/install_skill.py --check`.
+
 ## Privacy
 
 Never commit a real CV, a real workspace or anyone's personal data. Use the fictional `examples/ana` profile

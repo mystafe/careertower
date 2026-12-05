@@ -53,6 +53,44 @@ Bu kurulum CareerTower'ı kullanıcın için kurar; her klasörde ve her oturumd
 2. claude.ai'de **Customize › Skills › + › Upload a skill** yolunu izle ve ZIP dosyasını yükle.
 3. Claude'un `portal.html` dosyasını oluşturabilmesi için **Code execution** seçeneğinin açık olduğundan emin ol.
 
+### Codex, Gemini CLI, Cursor ve diğer ajanlar
+
+CareerTower'ın çekirdeği tek bir [Agent Skill](https://agentskills.io) klasörü: `plugins/careertower/skills/careertower`. Agent Skills okuyan başka ajanlar da bu klasörü kullanabilir. Gereken yalnız bu klasör. Kısa komutlar (`/careertower:start` ve diğerleri) yalnız Claude Code'da var.
+
+**Deponun bir kopyasından.** Skill'in tek bir kopyası olur ve `git pull` onu bütün ajanlar için günceller:
+
+```bash
+git clone https://github.com/mystafe/careertower.git
+python3 careertower/tools/install_skill.py
+```
+
+Bu komut skill'i `~/.agents/skills/careertower` klasörüne bağlar. Codex, Gemini CLI ve Cursor bu klasörü okuyor (Aralık 2026'da belgelerinden kontrol edildi: [Codex](https://learn.chatgpt.com/docs/build-skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [Cursor](https://cursor.com/docs/skills)). Davranışını değiştirebilirsin:
+
+| Seçenek | Ne yapar |
+|---|---|
+| `--dest <klasör>` | Başka bir skill klasörüne kurar. Örneğin Codex skill'i listelemezse `~/.codex/skills`, Antigravity CLI için `~/.gemini/skills` |
+| `--project <klasör>` | Yalnız bir proje için `<klasör>/.agents/skills` içine kurar |
+| `--copy` | Klasörü bağlamak yerine kopyalar (bağlantıya izin verilmeyen yerlerde, örneğin bazı Windows kurulumlarında, kendiliğinden bunu yapar) |
+| `--remove` | Kurulumu kaldırır |
+
+**Ya da ajanın kendi kurucusunu kullan.** Bunlar kopya oluşturur; güncellemek için yeniden çalıştır:
+
+| Ajan | Nasıl |
+|---|---|
+| Codex | Codex'e şunu yaz: `$skill-installer install https://github.com/mystafe/careertower/tree/main/plugins/careertower/skills/careertower` |
+| Gemini CLI | `gemini skills install https://github.com/mystafe/careertower.git --path plugins/careertower/skills/careertower` |
+| Cursor ve diğerleri | `npx skills add https://github.com/mystafe/careertower/tree/main/plugins/careertower/skills/careertower` |
+
+**Sonra yeni bir oturum aç ve iste.** Diğer ajanlarda CareerTower komutları yok. Skill'in adını söyle ve ne istediğini yaz:
+
+| Claude Code'da | Codex'te | Diğer ajanlarda |
+|---|---|---|
+| `/careertower:start` | `$careertower start` | "CareerTower ile iş aramama başla" |
+| `/careertower:scan Berlin` | `$careertower scan Berlin` | "CareerTower: Berlin'de ilan tara" |
+| `/careertower:letter Tidewell` | `$careertower letter Tidewell` | "CareerTower: Tidewell için ön yazı yaz" |
+
+Portal için Python 3 gerekir. CareerTower Claude ile test edildi. Diğer ajan desteği yeni: kurulum denendi, ama bu ajanlarda iş akışının tamamı henüz denenmedi.
+
 ### Aramaya başla
 
 Yeni bir sohbet aç, Claude'a CV'ni ver (PDF, Word ya da yapıştırılmış metin) ve şunu yaz:
@@ -83,6 +121,7 @@ Komut kullanmak zorunda değilsin. "İş aramama başlamama yardım et" gibi dü
 - “Tidewell'e başvurdum” / “Haftaya görüşmem var” / “Olumsuz döndüler”
 - “Başvurum için takip mesajı yazmama yardım et”
 - “Portal değişikliklerimi ekle” (tarayıcıdan notları veya durum işaretlerini dışa aktardıktan sonra)
+- “Portalımın adı Kule olsun” (sen bir ad seçene kadar adı CareerTower)
 
 ## Portalda neler var
 
@@ -123,7 +162,7 @@ Bu kurallar CareerTower'ın parçasıdır ve kapatılamaz:
 ## Sık sorulan sorular
 
 **Ücretsiz mi?**
-Evet. CareerTower ücretsiz ve MIT lisansıyla sunuluyor. Çalıştırmak için bir Claude planın olması gerekir (Claude Code ya da Code execution açık bir claude.ai hesabı).
+Evet. CareerTower ücretsiz ve MIT lisansıyla sunuluyor. Çalıştırmak için bir ajan gerekir: Claude (Claude Code ya da Code execution açık bir claude.ai hesabı) ya da Agent Skills okuyan başka bir ajan.
 
 **Benim yerime başvuru yapar mı?**
 Hayır, bilinçli olarak yapmaz. Claude ilanları bulur, aşamaları takip eder ve senin sesinle taslaklar hazırlar. Her başvuruyu sen gözden geçirir ve gönderirsin.
@@ -132,7 +171,7 @@ Hayır, bilinçli olarak yapmaz. Claude ilanları bulur, aşamaları takip eder 
 Bilgisayarındaki tek bir klasörde (varsayılan: `~/CareerTower/`), düz JSON, CSV ve Markdown dosyalarıyla üretilen `portal.html` dosyası olarak. CareerTower'ın bir sunucusu ya da hesabı yok. Tarayıcıda eklediğin notlar ve durum işaretleri dışa aktarana kadar `localStorage` içinde kalır.
 
 **Başka ajanlarla çalışır mı?**
-Agent Skills açık bir format; Codex ve GitHub Copilot gibi araçlar skill klasörlerini okuyabiliyor. CareerTower'ın kurulumu ve iş akışı Claude ile test edildi.
+Evet. Agent Skills açık bir format; Codex, Gemini CLI, Cursor ve başka araçlar skill klasörlerini okuyabiliyor. Bkz. [Codex, Gemini CLI, Cursor ve diğer ajanlar](#codex-gemini-cli-cursor-ve-diğer-ajanlar). CareerTower'ın kurulumu ve iş akışı Claude ile test edildi; diğer ajan desteği yeni.
 
 **Görünümünü değiştirebilir miyim?**
 Evet. Portal, `assets/portal/` içinde framework ve derleme adımı olmadan düz HTML, CSS ve JavaScript ile yazıldı. Şablonu ya da stilleri düzenleyip `portal.html` dosyasını yeniden oluşturabilir ya da doğrudan sayfa üzerinden açık ve koyu tema arasında geçiş yapabilirsin.

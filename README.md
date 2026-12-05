@@ -53,6 +53,44 @@ This installs CareerTower for your user, so it works in every folder and every s
 2. In claude.ai, go to **Customize › Skills › + › Upload a skill** and upload the ZIP.
 3. Make sure **Code execution** is turned on so Claude can build `portal.html`.
 
+### Codex, Gemini CLI, Cursor and other agents
+
+CareerTower's core is one [Agent Skill](https://agentskills.io) folder: `plugins/careertower/skills/careertower`. Other agents that read Agent Skills can use it too. You only need that folder. The short commands (`/careertower:start` and the rest) are for Claude Code only.
+
+**From a copy of this repository.** There is one copy of the skill, and `git pull` updates it for every agent:
+
+```bash
+git clone https://github.com/mystafe/careertower.git
+python3 careertower/tools/install_skill.py
+```
+
+This links the skill into `~/.agents/skills/careertower`. Codex, Gemini CLI and Cursor all read that folder (checked against their docs in December 2026: [Codex](https://learn.chatgpt.com/docs/build-skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [Cursor](https://cursor.com/docs/skills)). You can change what it does:
+
+| Option | What it does |
+|---|---|
+| `--dest <folder>` | Installs into another skills folder, e.g. `~/.codex/skills` if Codex does not list the skill, or `~/.gemini/skills` for Antigravity CLI |
+| `--project <folder>` | Installs for one project only, in `<folder>/.agents/skills` |
+| `--copy` | Copies the folder instead of linking it (used on its own when links are not allowed, e.g. on some Windows setups) |
+| `--remove` | Removes the install |
+
+**Or use the agent's own installer.** These make a copy, so run them again to update:
+
+| Agent | How |
+|---|---|
+| Codex | Ask Codex: `$skill-installer install https://github.com/mystafe/careertower/tree/main/plugins/careertower/skills/careertower` |
+| Gemini CLI | `gemini skills install https://github.com/mystafe/careertower.git --path plugins/careertower/skills/careertower` |
+| Cursor and others | `npx skills add https://github.com/mystafe/careertower/tree/main/plugins/careertower/skills/careertower` |
+
+**Then open a new session and ask.** Other agents have no CareerTower commands. Name the skill and say what you want:
+
+| In Claude Code | In Codex | In other agents |
+|---|---|---|
+| `/careertower:start` | `$careertower start` | "Use CareerTower to start my job search" |
+| `/careertower:scan Berlin` | `$careertower scan Berlin` | "CareerTower: scan for jobs in Berlin" |
+| `/careertower:letter Tidewell` | `$careertower letter Tidewell` | "CareerTower: write a cover letter for Tidewell" |
+
+The portal needs Python 3. CareerTower is tested with Claude. Support for other agents is new: the install has been tested, but the full flow on those agents has not been tested yet.
+
 ### Start your search
 
 Open a new chat, give Claude your CV (PDF, Word, or pasted text), and say:
@@ -83,6 +121,7 @@ You don't have to use commands. Plain requests like "help me start my job search
 - "I applied to Tidewell" / "I have an interview next week" / "They said no"
 - "Help me follow up on my application"
 - "Add my portal changes" (after exporting notes or status marks from the browser)
+- "Call my portal Ana's Tower" (it is called CareerTower until you choose a name)
 
 ## What you get
 
@@ -123,7 +162,7 @@ These rules are built into CareerTower and cannot be turned off:
 ## FAQ
 
 **Is it free?**
-Yes. CareerTower is free and licensed under the MIT license. You need a Claude plan to run it (Claude Code or claude.ai with code execution enabled).
+Yes. CareerTower is free and licensed under the MIT license. You need an agent to run it: Claude (Claude Code, or claude.ai with code execution turned on) or another agent that reads Agent Skills.
 
 **Does it apply for me?**
 No, by design. Claude finds roles, tracks stages, and drafts applications in your voice, while you always review and send every application yourself.
@@ -132,7 +171,7 @@ No, by design. Claude finds roles, tracks stages, and drafts applications in you
 In one folder on your computer (`~/CareerTower/` by default) as plain JSON, CSV, and Markdown files, plus the generated `portal.html`. There is no CareerTower server or account. Notes and status marks made inside the browser stay in `localStorage` until you export them.
 
 **Does it work with other agents?**
-Agent Skills is an open format, and tools such as Codex and GitHub Copilot read skill folders. CareerTower's setup and workflow are tested with Claude.
+Yes. Agent Skills is an open format, and Codex, Gemini CLI, Cursor and others read skill folders. See [Codex, Gemini CLI, Cursor and other agents](#codex-gemini-cli-cursor-and-other-agents). CareerTower's setup and workflow are tested with Claude; support for other agents is new.
 
 **Can I change the look?**
 Yes. The portal is plain HTML, CSS, and JavaScript in `assets/portal/` with no framework and no build step. Edit the template or styles and rebuild `portal.html`, or switch between light and dark themes right in the page.
