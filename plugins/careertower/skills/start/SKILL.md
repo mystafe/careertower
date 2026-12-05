@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 Use the CareerTower skill. Read `${CLAUDE_SKILL_DIR}/../careertower/SKILL.md` first, then follow
 `${CLAUDE_SKILL_DIR}/../careertower/references/onboarding.md` step by step. Wherever those files say
-`${CLAUDE_SKILL_DIR}`, use `${CLAUDE_SKILL_DIR}/../careertower`.
+`<skill-dir>`, use `${CLAUDE_SKILL_DIR}/../careertower`.
 
 If a workspace already exists, say in one line what is there and continue from the first missing piece.
 

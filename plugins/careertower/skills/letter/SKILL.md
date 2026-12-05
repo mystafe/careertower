@@ -6,7 +6,7 @@ disable-model-invocation: true
 ---
 
 Use the CareerTower skill. Read `${CLAUDE_SKILL_DIR}/../careertower/SKILL.md` first, then follow
-`${CLAUDE_SKILL_DIR}/../careertower/references/writing.md`. Wherever those files say `${CLAUDE_SKILL_DIR}`,
+`${CLAUDE_SKILL_DIR}/../careertower/references/writing.md`. Wherever those files say `<skill-dir>`,
 use `${CLAUDE_SKILL_DIR}/../careertower`.
 
 The job (company, title or link): $ARGUMENTS

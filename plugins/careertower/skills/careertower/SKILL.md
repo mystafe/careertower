@@ -18,6 +18,8 @@ and turns it into a portal they open in any browser. There is no server and no a
   `settings.portal_language` and letters in `settings.application_language`.
 - Use only facts the person gave or confirmed. Never invent experience, numbers or dates.
 - After any change to the workspace, rebuild the portal (below).
+- These files say "Claude" for whichever assistant runs this skill. In Codex, Gemini CLI, Cursor or any other
+  tool, every rule here applies to you in the same way.
 
 ## What the person wants → what to do
 
@@ -36,8 +38,11 @@ If there is no workspace yet, start with onboarding whatever they asked.
 
 ## Build the portal
 
+`<skill-dir>` means the folder this SKILL.md is in (in Claude Code: `${CLAUDE_SKILL_DIR}`). Paths such as
+`references/…` and `scripts/…` are inside it.
+
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/build_portal.py" ~/CareerTower
+python3 "<skill-dir>/scripts/build_portal.py" ~/CareerTower
 ```
 
 - Warnings point at odd fields; an error means required data is missing. Fix and run again.
@@ -72,10 +77,15 @@ named `careertower-changes-YYYY-MM-DD.json` (usually in their downloads folder; 
 
 Rebuild. Marks that the workspace now reflects disappear from the page on its own.
 
-## Short commands (Claude Code)
+## Short commands
 
-The plugin also ships `/careertower:start`, `/careertower:scan`, `/careertower:letter <company>`,
+In Claude Code the plugin also ships `/careertower:start`, `/careertower:scan`, `/careertower:letter <company>`,
 `/careertower:update <news>` and `/careertower:portal`. They load this skill and the matching guide.
+
+Other tools have no such commands. There the person names this skill (for example `$careertower` in Codex) or
+simply asks. If their message starts with `start`, `scan`, `letter`, `update` or `portal`, treat it as that command
+and the rest of the message as its input: `start` → onboarding, `scan` → job scan, `letter` → writing,
+`update` → application news, `portal` → rebuild and give the path.
 
 ## Files in this skill
 
