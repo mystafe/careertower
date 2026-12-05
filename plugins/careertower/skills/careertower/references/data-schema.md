@@ -8,7 +8,7 @@ Default location `~/CareerTower/`. Every JSON file carries `"schema_version": 1`
 
 ```
 ~/CareerTower/
-├─ settings.json       languages, home city, target city
+├─ settings.json       portal name, languages, home city, target city
 ├─ profile.json        what the CV says, confirmed by the person
 ├─ preferences.json    what the person wants (roles, cities, salary floor, platforms)
 ├─ voice.md            how the person writes (used by Claude, not shown in the portal)
@@ -36,6 +36,16 @@ Default location `~/CareerTower/`. Every JSON file carries `"schema_version": 1`
 ```
 
 `target` drives the portal's sky: sun position and colours follow the target city's real local time.
+
+`portal_name` is optional. Add it only when the person picks their own name for the portal:
+
+```json
+"portal_name": "Ana's Tower"
+```
+
+It is shown in the page header, the browser tab (`<name> · <portal_name>`) and on the boarding pass. Plain text,
+ideally 40 characters or fewer. Without it (or when it is empty) the portal is called `CareerTower`. The name is for
+display only: the export file `careertower-changes-YYYY-MM-DD.json` and its `careertower_changes` key stay the same.
 
 ### profile.json
 

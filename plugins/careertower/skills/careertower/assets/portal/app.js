@@ -162,7 +162,7 @@
         ${next ? `<p class="next"><b>${esc(next.next_step)}</b><span>${esc(next.company)} · <span class="${due < 0 ? "late" : ""}">${esc(due < 0 ? t("passport.overdue") : fmtDay(next.due))}</span></span></p>`
                : `<p class="next"><b>${esc(t("ticket.none"))}</b></p>`}
         <div class="barcode" aria-hidden="true"></div>
-        <p class="code-line">CAREERTOWER · ${esc(home.iata || "···")}–${esc(target.iata || "···")}</p>
+        <p class="code-line">${esc(D.portal_name || "CareerTower")} · ${esc(home.iata || "···")}–${esc(target.iata || "···")}</p>
       </div>`;
     if (!still) requestAnimationFrame(() => { const path = $("ticket").querySelector(".path"); if (path) path.classList.add("go"); });
   }

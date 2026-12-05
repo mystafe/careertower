@@ -128,6 +128,9 @@ Write `voice.md`:
    `data-schema.md`), and `scans.json` as `{"schema_version": 1, "scans": []}`.
 2. Ask once: "Have you already applied anywhere?" Add those to `applications.csv` (and a matching row in
    `jobs.csv`), using only what they tell you.
-3. Build: `python3 "${CLAUDE_SKILL_DIR}/scripts/build_portal.py" <workspace>`. Fix any error it prints.
-4. Tell them where `portal.html` is and suggest opening it in their browser.
-5. Offer the next step in one line: "Shall I scan for jobs now?"
+3. Optional, in its own short message: "Your portal is called CareerTower. Would you like to give it your own
+   name?" Accept any short name (it shows in the page header, the browser tab and the boarding pass). Save it as
+   `settings.portal_name`; if they skip or keep the default, leave the field out.
+4. Build: `python3 "${CLAUDE_SKILL_DIR}/scripts/build_portal.py" <workspace>`. Fix any error it prints.
+5. Tell them where `portal.html` is and suggest opening it in their browser.
+6. Offer the next step in one line: "Shall I scan for jobs now?"

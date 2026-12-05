@@ -21,6 +21,9 @@ SKILL = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = SKILL / "assets"
 SCHEMA_VERSION = 1
 
+DEFAULT_PORTAL_NAME = "CareerTower"
+PORTAL_NAME_MAX = 40
+
 JOB_INT = ("fit", "priority", "salary_min", "salary_max")
 STAGES = {"applied", "screening", "interview", "offer", "accepted", "rejected", "withdrawn", "no-reply"}
 JOB_STATUS = {"open", "closed", "skipped"}
@@ -74,6 +77,22 @@ def iso_date(value: str) -> str | None:
         return dt.date.fromisoformat(value[:10]).isoformat()
     except (TypeError, ValueError):
         return None
+
+
+def portal_name(settings: dict, problems: Problems) -> str:
+    """The name the person chose for their portal (settings.portal_name), or the default."""
+    value = settings.get("portal_name")
+    if value in (None, ""):
+        return DEFAULT_PORTAL_NAME
+    if not isinstance(value, str):
+        problems.warn(f"settings.json: portal_name should be text, using '{DEFAULT_PORTAL_NAME}'")
+        return DEFAULT_PORTAL_NAME
+    name = " ".join(value.split())
+    if not name:
+        return DEFAULT_PORTAL_NAME
+    if len(name) > PORTAL_NAME_MAX:
+        problems.warn(f"settings.json: portal_name is longer than {PORTAL_NAME_MAX} characters and may wrap")
+    return name
 
 
 def load_workspace(ws: pathlib.Path, problems: Problems) -> dict:
@@ -184,20 +203,29 @@ def build(ws: pathlib.Path, out: pathlib.Path, lang: str | None, today: str | No
     data["cv_strings"] = {k: v for k, v in load_strings(cv_lang, Problems()).items() if k.startswith("cv.")}
     seed = f"{data['profile'].get('name')}|{data['settings']['target'].get('city')}"
     data["workspace_id"] = hashlib.sha1(seed.encode("utf-8")).hexdigest()[:10]
+    name = portal_name(data["settings"], problems)
+    data["portal_name"] = name
 
     portal = ASSETS / "portal"
     html = (portal / "template.html").read_text(encoding="utf-8")
     styles = (portal / "styles.css").read_text(encoding="utf-8")
-    scripts = "\n".join((portal / name).read_text(encoding="utf-8") for name in ("sky.js", "ambience.js", "app.js"))
-    title = f"{data['profile'].get('name', 'CareerTower')} · CareerTower"
+    scripts = "\n".join((portal / f).read_text(encoding="utf-8") for f in ("sky.js", "ambience.js", "app.js"))
+    title = f"{data['profile'].get('name') or name} · {name}"
+
+    def text(value: str) -> str:
+        return value.replace("&", "&amp;").replace("<", "&lt;")
+
     # Fixed parts first, the person's own data last, so nothing in their data can match a placeholder.
+    # {{BRAND}} (page header) comes before {{TITLE}} (<head>) so a name that contains a placeholder
+    # only ever lands after the spot the next replacement looks at first.
     replacements = {
         "{{LANG}}": lang,
         "/*PORTAL_STYLES*/": styles,
         "/*PORTAL_STRINGS*/{}": embed_json(strings),
         "/*PORTAL_SCRIPTS*/": scripts,
         "/*PORTAL_DATA*/null": embed_json(data),
-        "{{TITLE}}": title.replace("&", "&amp;").replace("<", "&lt;"),
+        "{{BRAND}}": text(name),
+        "{{TITLE}}": text(title),
     }
     for key, value in replacements.items():
         if key not in html:

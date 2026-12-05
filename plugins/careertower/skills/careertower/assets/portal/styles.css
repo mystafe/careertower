@@ -185,7 +185,7 @@ select {
   background: repeating-linear-gradient(90deg, var(--fg) 0 2px, transparent 2px 5px, var(--fg) 5px 6px, transparent 6px 9px, var(--fg) 9px 12px, transparent 12px 14px, var(--fg) 14px 15px, transparent 15px 19px);
 }
 .barcode::after { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; left: 0; background: var(--bad); box-shadow: 0 0 12px 2px var(--bad); opacity: 0; }
-.code-line { font: 400 .7rem var(--f-mono); letter-spacing: .12em; color: var(--muted); }
+.code-line { font: 400 .7rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 
 /* ---------- gauges ---------- */
 .gauges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
