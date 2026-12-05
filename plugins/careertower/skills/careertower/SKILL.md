@@ -18,8 +18,8 @@ and turns it into a portal they open in any browser. There is no server and no a
   `settings.portal_language` and letters in `settings.application_language`.
 - Use only facts the person gave or confirmed. Never invent experience, numbers or dates.
 - After any change to the workspace, rebuild the portal (below).
-- These files say "Claude" for whichever assistant runs this skill. In Codex, Gemini CLI, Cursor or any other
-  tool, every rule here applies to you in the same way.
+- These files say "Claude" for whichever assistant runs this skill. In any other tool, every rule here applies
+  to you in the same way.
 
 ## What the person wants → what to do
 
@@ -82,8 +82,8 @@ Rebuild. Marks that the workspace now reflects disappear from the page on its ow
 In Claude Code the plugin also ships `/careertower:start`, `/careertower:scan`, `/careertower:letter <company>`,
 `/careertower:update <news>` and `/careertower:portal`. They load this skill and the matching guide.
 
-Other tools have no such commands. There the person names this skill (for example `$careertower` in Codex) or
-simply asks. A message that is just one of these words, optionally followed by its input, works like the command:
+Other tools have no such commands. There the person names this skill (for example `$careertower`) or simply
+asks. A message that is just one of these words, optionally followed by its input, works like the command:
 `start [CV]` → onboarding, `scan [focus]` → job scan, `letter <company>` → writing, `update <news>` → application
 news, `portal` → rebuild and give the path. When the sentence plainly means something else ("update my CV"),
 the table above decides.

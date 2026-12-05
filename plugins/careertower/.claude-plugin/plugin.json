@@ -1,7 +1,7 @@
 {
   "name": "careertower",
   "displayName": "CareerTower",
-  "version": "0.26.1202",
+  "version": "0.26.1205",
   "description": "A control tower for your job search: turns your CV into a personal job-search portal, finds matching jobs and drafts applications in your own voice.",
   "author": {
     "name": "Mustafa Evleksiz"
