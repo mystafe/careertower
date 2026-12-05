@@ -215,9 +215,9 @@ def build(ws: pathlib.Path, out: pathlib.Path, lang: str | None, today: str | No
     def text(value: str) -> str:
         return value.replace("&", "&amp;").replace("<", "&lt;")
 
-    # Fixed parts first, the person's own data last, so nothing in their data can match a placeholder.
-    # {{BRAND}} (page header) comes before {{TITLE}} (<head>) so a name that contains a placeholder
-    # only ever lands after the spot the next replacement looks at first.
+    # Each placeholder is replaced once, at its first match. The fixed parts go in first; the person's data
+    # (the JSON near the end of the page, then {{BRAND}} in the header, then {{TITLE}} in <head>) can only
+    # land after the spot the next replacement matches first, so text in their data is never replaced.
     replacements = {
         "{{LANG}}": lang,
         "/*PORTAL_STYLES*/": styles,

@@ -43,7 +43,7 @@ Default location `~/CareerTower/`. Every JSON file carries `"schema_version": 1`
 "portal_name": "Ana's Tower"
 ```
 
-It is shown in the page header, the browser tab (`<name> · <portal_name>`) and on the boarding pass. Plain text,
+It is shown in the page header, the browser tab (`<name> · <portal_name>`) and, in capitals, on the boarding pass. Plain text,
 ideally 40 characters or fewer. Without it (or when it is empty) the portal is called `CareerTower`. The name is for
 display only: the export file `careertower-changes-YYYY-MM-DD.json` and its `careertower_changes` key stay the same.
 

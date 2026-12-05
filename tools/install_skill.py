@@ -28,6 +28,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKILL = ROOT / "plugins" / "careertower" / "skills" / "careertower"
 NAME = SKILL.name
 DEFAULT_DEST = pathlib.Path("~/.agents/skills")
+# Written into copies this script makes, so --remove and --force never delete a folder it did not create.
+MARKER = ".careertower-install"
 
 # Agent Skills specification (agentskills.io/specification): allowed frontmatter fields and name rule.
 SPEC_FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
@@ -42,6 +44,7 @@ CLAUDE_ONLY = [
 
 
 def frontmatter(text: str) -> dict[str, str]:
+    text = text.replace("\r\n", "\n")  # Windows checkouts may use CRLF
     match = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     if not match:
         return {}
@@ -82,7 +85,11 @@ def check(skill: pathlib.Path) -> list[str]:
 
 def is_our_copy(path: pathlib.Path) -> bool:
     skill_md = path / "SKILL.md"
-    return skill_md.is_file() and frontmatter(skill_md.read_text(encoding="utf-8")).get("name") == NAME
+    return (
+        (path / MARKER).is_file()
+        and skill_md.is_file()
+        and frontmatter(skill_md.read_text(encoding="utf-8")).get("name") == NAME
+    )
 
 
 def remove(target: pathlib.Path, dry_run: bool) -> int:
@@ -95,7 +102,7 @@ def remove(target: pathlib.Path, dry_run: bool) -> int:
         if not dry_run:
             shutil.rmtree(target)
     elif target.exists():
-        print(f"error: {target} is not a CareerTower install; remove it yourself", file=sys.stderr)
+        print(f"error: {target} was not installed by this script; remove it yourself", file=sys.stderr)
         return 1
     else:
         print(f"nothing to remove at {target}")
@@ -122,7 +129,8 @@ def install(target: pathlib.Path, copy: bool, force: bool, dry_run: bool) -> int
             return 0
         except (OSError, NotImplementedError) as exc:  # e.g. Windows without symlink rights
             print(f"could not create a link ({exc}); copying instead. Run again after `git pull` to update.")
-    shutil.copytree(SKILL, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
+    shutil.copytree(SKILL, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", MARKER))
+    (target / MARKER).write_text("Copied by tools/install_skill.py. --remove deletes this folder.\n", encoding="utf-8")
     return 0
 
 
@@ -149,6 +157,10 @@ def main() -> int:
 
     base = (args.project / ".agents" / "skills") if args.project else (args.dest or DEFAULT_DEST)
     target = base.expanduser().resolve() / NAME
+    source = SKILL.resolve()
+    if target == source or source in target.parents or target in source.parents:
+        print(f"error: {target} overlaps the skill folder itself; choose another --dest", file=sys.stderr)
+        return 1
     if args.remove:
         return remove(target, args.dry_run)
     code = install(target, args.copy, args.force, args.dry_run)
