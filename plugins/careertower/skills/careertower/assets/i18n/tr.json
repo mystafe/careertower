@@ -159,5 +159,6 @@
   "docs.group.draft": "Gönderilmeyi bekleyen · {n}",
   "docs.group.sent": "Gönderilenler · {n}",
   "docs.group.parked": "Parktakiler · {n}",
-  "docs.no_drafts": "Bekleyen taslak yok."
+  "docs.no_drafts": "Bekleyen taslak yok.",
+  "scan.more": "{n} tane daha"
 }

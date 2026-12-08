@@ -130,7 +130,7 @@ Komut kullanmak zorunda değilsin. "İş aramama başlamama yardım et" gibi dü
 | **Gökyüzü** | Hedef şehrindeki canlı gökyüzü, yerel saat ve şehir silueti. |
 | **Biniş kartı** | Rotan (bulunduğun şehirden hedef şehre), adın, birincil hedef rolün ve sıradaki adımın. |
 | **Göstergeler** | Açık ilanlar, haftalık hedefine göre bu haftaki başvuruların, görüşmeler ve teklifler. |
-| **Kalkışlar** | Sıralanabilir ve filtrelenebilir çevirmeli panoda sana uyan ilanlar. |
+| **Kalkışlar** | Sıralanabilir ve filtrelenebilir çevirmeli panoda sana uyan ilanlar, sayfa başına on tane. |
 | **İlan ayrıntısı** | Yandan açılan bir panel: uyum puanı ve gerekçesi, maaş (ilan bilgisi veya tahmin), ne zaman başvurduğun ve ne zaman takip edeceğin, ön yazı taslağı; ilan bağlantısı ve durum altta. ‹ › (ya da ok tuşları) açıldığı listede bir önceki ve sonraki ilana geçer. |
 | **Pasaport** | Son başvuruların aşamasına göre renklendirilmiş damgalar halinde, ardından takip gününe göre gruplanmış tüm başvuruların, sayfa başına on tane ve öncelikleriyle. |
 | **Radar** | Son ilan taraman: ne zaman yapıldığı, hangi kaynaklara bakıldığı ve nelerin yeni olduğu. Her yeni ilan bir nokta (merkeze yakın = daha uyumlu); dokununca ayrıntısı açılır. |

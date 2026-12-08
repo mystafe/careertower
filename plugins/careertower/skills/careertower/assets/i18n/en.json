@@ -159,5 +159,6 @@
   "docs.group.draft": "Waiting to send · {n}",
   "docs.group.sent": "Sent · {n}",
   "docs.group.parked": "Parked · {n}",
-  "docs.no_drafts": "No drafts waiting."
+  "docs.no_drafts": "No drafts waiting.",
+  "scan.more": "{n} more"
 }

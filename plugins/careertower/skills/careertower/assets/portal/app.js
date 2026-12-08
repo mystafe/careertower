@@ -79,6 +79,9 @@
   let toastTimer = 0;
   function toast(msg) {
     const el = $("toast");
+    // the open drawer sits in the top layer, so the toast moves into it to stay visible
+    const host = dlg.open ? dlg : document.body;
+    if (el.parentNode !== host) host.append(el);
     el.textContent = msg;
     el.classList.add("on");
     clearTimeout(toastTimer);
@@ -198,13 +201,15 @@
 
   /* ---------- departures board ---------- */
   const FILTERS = ["all", "open", "applied", "closed"];
+  const PAGE = 10;
+  let boardPage = 0;
   function renderFilters() {
     $("board-filter").setAttribute("aria-label", t("board.filter"));
     $("board-filter").innerHTML = FILTERS.map((f) => `<button type="button" class="chip" data-f="${f}" aria-pressed="${state.filter === f}">${esc(t("board.filter." + f))}</button>`).join("");
     $("board-sort").innerHTML = ["fit", "new"].map((s) => `<option value="${s}"${state.sort === s ? " selected" : ""}>${esc(t("board.sort." + s))}</option>`).join("");
   }
-  $("board-filter").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; state.filter = b.dataset.f; save(); renderFilters(); renderBoard(); });
-  $("board-sort").addEventListener("change", (e) => { state.sort = e.target.value; save(); renderBoard(); });
+  $("board-filter").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; state.filter = b.dataset.f; boardPage = 0; save(); renderFilters(); renderBoard(); });
+  $("board-sort").addEventListener("change", (e) => { state.sort = e.target.value; boardPage = 0; save(); renderBoard(); });
 
   function visibleJobs() {
     const list = jobs.filter((j) => {
@@ -221,7 +226,13 @@
 
   let boardFlipped = false;
   function renderBoard() {
-    const list = visibleJobs();
+    const all = visibleJobs();
+    const pages = Math.max(1, Math.ceil(all.length / PAGE));
+    boardPage = Math.min(Math.max(0, boardPage), pages - 1);
+    const from = boardPage * PAGE, list = all.slice(from, from + PAGE);
+    const pager = $("board-pager");
+    pager.hidden = pages < 2;
+    pager.innerHTML = pages < 2 ? "" : `<button type="button" class="icon-btn" data-page="-1" aria-label="${esc(t("apps.prev_page"))}"${boardPage === 0 ? " disabled" : ""}>‹</button><span aria-live="polite">${esc(t("apps.range", { from: from + 1, to: from + list.length, n: all.length }))}</span><button type="button" class="icon-btn" data-page="1" aria-label="${esc(t("apps.next_page"))}"${boardPage >= pages - 1 ? " disabled" : ""}>›</button>`;
     const head = `<div class="row head" aria-hidden="true"><span></span><span>${esc(t("board.col.company"))}</span><span class="c-role">${esc(t("board.col.role"))}</span><span>${esc(t("board.col.fit"))}</span><span>${esc(t("board.col.status"))}</span></div>`;
     if (!list.length) { $("board").innerHTML = head + `<p class="empty">${esc(t("board.empty"))}</p>`; return; }
     $("board").innerHTML = head + list.map((j) => {
@@ -236,6 +247,14 @@
     }).join("");
     if (!boardFlipped) { boardFlipped = true; $("board").querySelectorAll(".row:not(.head) .c-company .txt").forEach((el, i) => { if (i < 10) flip(el, 120 + i * 60); }); }
   }
+  $("board-pager").addEventListener("click", (e) => {
+    const p = e.target.closest("[data-page]");
+    if (!p) return;
+    boardPage += Number(p.dataset.page);
+    renderBoard();
+    const again = $("board-pager").querySelector(`[data-page="${p.dataset.page}"]`);
+    (again && !again.disabled ? again : $("board").querySelector(".row[data-id]"))?.focus();
+  });
   $("board").addEventListener("click", (e) => {
     const r = e.target.closest(".row[data-id]");
     if (!r) return;
@@ -362,7 +381,7 @@
     dlg.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) dlg.close(); });
   }
   /* ---------- passport: stamps, then every application grouped by its follow-up day, ten to a page ---------- */
-  const STAMP_MAX = 6, PAGE = 10;
+  const STAMP_MAX = 6;
   let appPage = 0, appKeys = [];
   const isDone = (e) => e.stage === "rejected" || e.stage === "withdrawn";
   function appEntries() {
@@ -442,19 +461,28 @@
     if (!lastScan) { $("scan").innerHTML = head + `<p class="muted">${esc(t("scan.never"))}</p>`; return; }
     const fresh = (lastScan.new || []).map((id) => jobById[id]).filter(Boolean);
     const older = scans.slice(0, -1).reverse();
+    const FRESH_MAX = 6;
+    const freshItem = (j) => `<li><button type="button" class="link" data-id="${esc(j.id)}">${esc(j.company)} · ${esc(j.title)}</button><span class="fit-s">${esc(j.fit ?? "")}</span></li>`;
+    // at most twelve dots, the best fits, so they never pile up; the list below names every new job
+    const dots = fresh.slice().sort((a, b) => (b.fit ?? 0) - (a.fit ?? 0)).slice(0, 12);
     const dist = (fit) => Math.min(0.9, Math.max(0.18, (100 - (fit ?? 40)) / 45)).toFixed(2);
     $("scan").innerHTML = `
       <div class="scan-top">${head}
-        <div class="radar"${fresh.length ? ` role="group" aria-label="${esc(t("scan.radar"))}"` : ` aria-hidden="true"`}><i class="sweep" aria-hidden="true"></i>${fresh.map((j, i) => `<button type="button" class="blip" data-id="${esc(j.id)}" style="--a:${(i * 137) % 360}deg;--d:${dist(j.fit)}" title="${esc(j.company)} · ${esc(j.title)}" aria-label="${esc(t("scan.blip", { company: j.company, role: j.title, fit: j.fit ?? "--" }))}"></button>`).join("")}</div>
+        <div class="radar"${fresh.length ? ` role="group" aria-label="${esc(t("scan.radar"))}"` : ` aria-hidden="true"`}><i class="sweep" aria-hidden="true"></i>${dots.map((j, i) => `<button type="button" class="blip" data-id="${esc(j.id)}" style="--a:${(i * 137) % 360}deg;--d:${dist(j.fit)}" title="${esc(j.company)} · ${esc(j.title)}" aria-label="${esc(t("scan.blip", { company: j.company, role: j.title, fit: j.fit ?? "--" }))}"></button>`).join("")}</div>
       </div>
       <p class="scan-when"><b>${esc(fmtDay(lastScan.date))}</b> · ${esc(ago(lastScan.date))}</p>
       ${lastScan.summary ? `<p>${esc(lastScan.summary)}</p>` : ""}
       <p class="lbl">${esc(t("scan.sources"))}</p>
       <div class="chips-s">${(lastScan.sources || []).map((s) => `<span class="chip-s">${esc(s)}</span>`).join("")}</div>
       <p class="lbl">${esc(t("scan.new"))}</p>
-      ${fresh.length ? `<ul class="fresh">${fresh.map((j) => `<li><button type="button" class="link" data-id="${esc(j.id)}">${esc(j.company)} · ${esc(j.title)}</button><span class="fit-s">${esc(j.fit ?? "")}</span></li>`).join("")}</ul>` : `<p class="muted">${esc(t("scan.none_new"))}</p>`}
+      ${fresh.length ? `<ul class="fresh">${fresh.slice(0, FRESH_MAX).map(freshItem).join("")}</ul>${fresh.length > FRESH_MAX ? `<details class="fresh-more"><summary>${esc(t("scan.more", { n: fresh.length - FRESH_MAX }))}</summary><ul class="fresh">${fresh.slice(FRESH_MAX).map(freshItem).join("")}</ul></details>` : ""}` : `<p class="muted">${esc(t("scan.none_new"))}</p>`}
       ${older.length ? `<details><summary>${esc(t("scan.history"))}</summary><ul class="history">${older.map((s) => `<li><b>${esc(fmtDay(s.date))}</b> ${esc(s.summary || "")}</li>`).join("")}</ul></details>` : ""}`;
+    fitScan();
   }
+  /* The scan block follows the page only while it fits on screen; a taller one would hide its own end. */
+  const fitScan = () => $("scan").classList.toggle("stick", $("scan").offsetHeight < innerHeight - 40);
+  addEventListener("resize", fitScan);
+  $("scan").addEventListener("toggle", fitScan, true);
   $("scan").addEventListener("click", (e) => {
     const b = e.target.closest("[data-id]");
     if (!b) return;

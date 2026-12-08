@@ -261,7 +261,7 @@ select {
 .drawer-title { min-width: 0; }
 .drawer h1 { font: 700 clamp(1.45rem, 3.2vw, 1.85rem)/1.1 var(--f-display); letter-spacing: .01em; margin-top: 2px; overflow-wrap: anywhere; }
 .drawer-meta { margin-top: 6px; display: flex; flex-wrap: wrap; color: var(--muted); font-size: .9rem; line-height: 1.35; }
-.drawer-meta span + span::before { content: "·"; margin: 0 8px; }
+.drawer-meta span:not(:last-child)::after { content: "·"; margin: 0 8px; }
 .drawer-tools { display: flex; align-items: center; gap: 8px; flex: none; }
 .drawer-nav { display: flex; align-items: center; gap: 2px; }
 .drawer-nav[hidden] { display: none; }
@@ -313,7 +313,8 @@ select {
   #departures { grid-area: board; }
   #passport { grid-area: pass; }
   /* the radar follows the page while the longer column scrolls, so no empty space opens under it */
-  #scan { grid-area: scan; position: sticky; top: max(16px, env(safe-area-inset-top, 0px)); }
+  #scan { grid-area: scan; }
+  #scan.stick { position: sticky; top: max(16px, env(safe-area-inset-top, 0px)); }
   .field .row { grid-template-columns: 12px minmax(0, 1.35fr) minmax(0, 1fr) 58px 96px; gap: 10px; }
 }
 
@@ -360,6 +361,7 @@ button.app-row:hover { background: var(--surface-2); border-color: var(--line); 
 .app-next::before { content: "→ "; }
 .app-side { display: grid; justify-items: end; gap: 4px; }
 .app-side .chip-s { font-size: .74rem; padding: 1px 8px; white-space: nowrap; }
+.pager[hidden] { display: none; }
 .pager { display: flex; justify-content: center; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); font: 600 .78rem/1 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .when { font: 400 .72rem var(--f-mono); letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
 .when.late { color: var(--bad); font-weight: 700; }
@@ -383,6 +385,7 @@ button.app-row:hover { background: var(--surface-2); border-color: var(--line); 
 .fit-s { font: 700 .8rem var(--f-mono); color: var(--muted); }
 details summary { cursor: pointer; font: 400 .74rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .history { margin-top: 8px; }
+.fresh-more .fresh { margin-top: 8px; }
 
 /* ---------- documents ---------- */
 :root { --paper: #ffffff; --paper-ink: #1a1f2e; --paper-muted: #5b647a; --paper-line: #dfe3ec; }
@@ -436,6 +439,9 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; back
   background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-weight: 600; transition: opacity .2s, translate .2s; z-index: 50;
 }
 .toast.on { opacity: 1; translate: -50% 0; }
+.toast { width: max-content; max-width: calc(100vw - 32px); text-align: center; }
+/* inside the open drawer the toast sits above the fixed action bar */
+.drawer .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
 
 /* ---------- ambience (background) ---------- */
 .ambience { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; --a1: #2f80e4; --a2: #77b8f6; --a3: #dcecf6; --night: 0; }
@@ -524,7 +530,7 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; back
 @media (prefers-reduced-motion: reduce) { .amb-shoot, .amb-flock, .sky-plane { display: none; } }
 :root.paused *, :root.paused *::before, :root.paused *::after { animation-play-state: paused !important; }
 :root.paused .amb-wish { display: none; }
-:root.paused .amb-night, :root.paused .amb-bloom, :root.paused .ticket, :root.paused .gauge, :root.paused .block { animation: none !important; }
+:root.paused .amb-night, :root.paused .amb-bloom, :root.paused .ticket, :root.paused .gauge, :root.paused .block, :root.paused .drawer, :root.paused .drawer::backdrop { animation: none !important; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 900px) {
@@ -633,6 +639,7 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; back
       </label>
     </div>
     <div class="board" id="board"></div>
+    <div class="pager" id="board-pager" hidden></div>
   </section>
 
   <section class="block" id="passport" aria-labelledby="passport-title"></section>
@@ -670,7 +677,7 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; back
 
 <script>
 const PORTAL_DATA = {"schema_version":1,"settings":{"schema_version":1,"portal_language":"en","application_language":"en","home":{"city":"Lisbon","iata":"LIS"},"target":{"city":"Berlin","country":"DE","iata":"BER","lat":52.52,"lon":13.405,"timezone":"Europe/Berlin","currency":"EUR"}},"profile":{"name":"Ana Ferreira","headline":"Product designer · 6 years · fintech and health apps","summary":"Product designer who turns messy money and health flows into calm, clear apps. Built and ran a design system used by four product teams.","location":"Lisbon, Portugal","contact":{"email":"ana.ferreira@example.com","phone":""},"links":[{"label":"Portfolio","url":"https://example.com/ana"}],"experience":[{"company":"Coralbank","title":"Senior Product Designer","start":"2022-02","end":null,"highlights":["Led the redesign of card onboarding; completion went from 61% to 78%","Built the Coral design system, now used by four teams","Mentored two junior designers"]},{"company":"Vitamar Clinics","title":"Product Designer","start":"2019-05","end":"2022-01","highlights":["Designed the patient booking app (iOS and Android)","Ran 40+ usability sessions with patients over 60"]},{"company":"Studio Ondas","title":"UI Designer","start":"2018-01","end":"2019-04","highlights":["Web and brand work for 12 small businesses"]}],"skills":["Figma","Design systems","User research","Prototyping","Accessibility (WCAG 2.2)","Fintech flows"],"languages":[{"name":"Portuguese","level":"native"},{"name":"English","level":"C1"},{"name":"German","level":"A2"}],"education":[{"school":"University of Lisbon","degree":"BA Communication Design","year":2017}]},"preferences":{"roles":["Senior Product Designer","Design Systems Designer","Lead Product Designer"],"work_mode":"hybrid","weekly_goal":4,"salary_floor":{"min":70000,"currency":"EUR","period":"year"},"start":"2027-03","platforms":[{"name":"Company career pages","url":"","access":"public"},{"name":"StepStone","url":"https://www.stepstone.de","access":"public"},{"name":"LinkedIn","url":"https://www.linkedin.com/jobs","access":"email-alerts"}]},"jobs":[{"id":"tidewell-pay-senior-product-designer","company":"Tidewell Pay","title":"Senior Product Designer","location":"Berlin","work_mode":"hybrid","url":"https://example.com/jobs/tidewell-1","source":"Company career page","first_seen":"2026-11-18","last_checked":"2026-12-02","status":"open","fit":88,"fit_reason":"Six years of fintech design and a design system you built match the core of this role. They ask for Figma variables, which you use daily.","priority":1,"salary_min":75000,"salary_max":90000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Payments app for small shops across the EU","notes":""},{"id":"kestrava-health-product-designer","company":"Kestrava Health","title":"Product Designer (Patient App)","location":"Berlin","work_mode":"hybrid","url":"https://example.com/jobs/kestrava-7","source":"StepStone","first_seen":"2026-11-20","last_checked":"2026-12-02","status":"open","fit":82,"fit_reason":"Your patient booking app and research with older users are exactly what this team lacks.","priority":1,"salary_min":68000,"salary_max":80000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Digital clinic for chronic conditions","notes":""},{"id":"quillstone-design-systems-designer","company":"Quillstone","title":"Design Systems Designer","location":"Remote (EU)","work_mode":"remote","url":"https://example.com/jobs/quillstone-3","source":"Company career page","first_seen":"2026-11-18","last_checked":"2026-12-02","status":"open","fit":79,"fit_reason":"Strong match on design systems; they work async across six time zones, so written communication matters.","priority":2,"salary_min":70000,"salary_max":85000,"salary_currency":"EUR","salary_period":"year","salary_source":"estimate","company_note":"Document editor for legal teams","notes":""},{"id":"lumenfield-energy-ux-lead","company":"Lumenfield Energy","title":"UX Lead","location":"Berlin","work_mode":"onsite","url":"https://example.com/jobs/lumenfield-2","source":"StepStone","first_seen":"2026-11-25","last_checked":"2026-12-02","status":"open","fit":71,"fit_reason":"They want team lead experience; you mentored two designers but have not managed a team yet.","priority":2,"salary_min":85000,"salary_max":100000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Software for home solar and batteries","notes":"Onsite four days a week"},{"id":"fernwind-travel-lead-product-designer","company":"Fernwind Travel","title":"Lead Product Designer","location":"Berlin","work_mode":"hybrid","url":"https://example.com/jobs/fernwind-9","source":"LinkedIn alert","first_seen":"2026-12-02","last_checked":"2026-12-02","status":"open","fit":74,"fit_reason":"Lead role on a booking flow, close to your clinic booking work. Travel is a new domain for you.","priority":2,"salary_min":80000,"salary_max":95000,"salary_currency":"EUR","salary_period":"year","salary_source":"estimate","company_note":"Train and ferry trips across Europe","notes":"New this week"},{"id":"haldenway-mobility-senior-ux-designer","company":"Haldenway Mobility","title":"Senior UX Designer","location":"Berlin","work_mode":"hybrid","url":"https://example.com/jobs/haldenway-4","source":"Company career page","first_seen":"2026-12-02","last_checked":"2026-12-02","status":"open","fit":66,"fit_reason":"Good craft match, but the role leans on in-car interfaces, which you have not designed.","priority":3,"salary_min":null,"salary_max":null,"salary_currency":"","salary_period":"","salary_source":"","company_note":"E-scooter and car sharing","notes":""},{"id":"pebbleway-learning-product-designer","company":"Pebbleway Learning","title":"Product Designer","location":"Remote (EU)","work_mode":"remote","url":"https://example.com/jobs/pebbleway-5","source":"StepStone","first_seen":"2026-11-04","last_checked":"2026-11-25","status":"closed","fit":58,"fit_reason":"Mid-level role, below your experience.","priority":3,"salary_min":55000,"salary_max":65000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Language lessons for kids","notes":"Posting closed"},{"id":"northfold-bank-ux-designer","company":"Northfold Bank","title":"UX Designer","location":"Berlin","work_mode":"onsite","url":"https://example.com/jobs/northfold-6","source":"StepStone","first_seen":"2026-11-25","last_checked":"2026-11-25","status":"skipped","fit":49,"fit_reason":"Requires German C1 for customer research.","priority":3,"salary_min":62000,"salary_max":72000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Retail bank","notes":"Skipped: German C1 required"}],"applications":[{"job_id":"tidewell-pay-senior-product-designer","company":"Tidewell Pay","title":"Senior Product Designer","applied":"2026-11-20","stage":"interview","next_step":"Portfolio review with the design lead","due":"2026-12-05","contact":"","notes":"Bring the card onboarding case study"},{"job_id":"kestrava-health-product-designer","company":"Kestrava Health","title":"Product Designer (Patient App)","applied":"2026-11-27","stage":"screening","next_step":"Recruiter call","due":"2026-12-04","contact":"","notes":""},{"job_id":"quillstone-design-systems-designer","company":"Quillstone","title":"Design Systems Designer","applied":"2026-11-18","stage":"applied","next_step":"Send a short follow-up","due":"2026-11-28","contact":"","notes":"No reply yet"},{"job_id":"pebbleway-learning-product-designer","company":"Pebbleway Learning","title":"Product Designer","applied":"2026-11-05","stage":"rejected","next_step":"","due":null,"contact":"","notes":"Role was filled internally"},{"job_id":"lumenfield-energy-ux-lead","company":"Lumenfield Energy","title":"UX Lead","applied":"2026-12-01","stage":"applied","next_step":"Wait for a reply","due":"2026-12-11","contact":"","notes":"Sent with the design systems case study"}],"scans":[{"date":"2026-11-25","sources":["Company career pages","StepStone"],"new":["lumenfield-energy-ux-lead","northfold-bank-ux-designer"],"summary":"Two new roles. Lumenfield is a stretch on leadership; Northfold needs German C1."},{"date":"2026-12-02","sources":["Company career pages","StepStone","LinkedIn alerts"],"new":["fernwind-travel-lead-product-designer","haldenway-mobility-senior-ux-designer"],"summary":"Two new Berlin roles. Fernwind is the stronger match: a lead role on a booking flow."}],"letters":{"kestrava-health-product-designer":"Hello Kestrava team,\n\nAt Vitamar Clinics I designed a patient booking app and ran more than forty usability sessions with patients over sixty. The biggest lesson: every extra tap is a reason to give up and call the clinic instead.\n\nYour patient app serves people managing a chronic condition every single day. I would like to help make it the calmest part of their routine.\n\nI am moving to Berlin in March. I would be glad to walk you through the booking app research.\n\nBest regards,\nAna Ferreira","tidewell-pay-senior-product-designer":"Hello Tidewell team,\n\nSmall shops deserve payment tools that feel calm, not scary. That is the work I have been doing for the last three years at Coralbank, where I led the redesign of card onboarding and saw completion go from 61% to 78%.\n\nI also built Coral's design system from scratch. Four product teams use it today, and I keep it alive with Figma variables, documentation people actually read, and a weekly office hour.\n\nTidewell's merchant app is the kind of product I want to spend my next years on: a real problem, real users, and a team that ships. I am moving to Berlin in March and would love to show you the onboarding case study.\n\nBest regards,\nAna Ferreira"},"followups":{"quillstone-design-systems-designer":"Hello Quillstone team,\n\nI applied for the Design Systems Designer role on 18 November and wanted to check in. I am still very interested, especially in how you keep one system working across six time zones.\n\nIs there an update on the timeline? Happy to share more examples if useful.\n\nBest regards,\nAna Ferreira"},"built":"2026-12-02","pinned_today":"2026-12-02","lang":"en","cv_lang":"en","cv_strings":{"cv.summary":"Summary","cv.experience":"Experience","cv.skills":"Skills","cv.languages":"Languages","cv.education":"Education","cv.present":"Present"},"workspace_id":"262031bd3b","portal_name":"CareerTower"};
-const PORTAL_STRINGS = {"nav.skip":"Skip to jobs","brand.tagline":"Job search control tower","tools.motion.pause":"Pause motion","tools.motion.play":"Play motion","tools.theme":"Change theme","theme.auto":"Auto","theme.dark":"Dark","theme.light":"Light","sky.label":"Live sky over {city}","sky.play":"Play the day","sky.stop":"Back to now","sky.phase.day":"Daylight","sky.phase.sunrise":"Sunrise","sky.phase.sunset":"Sunset","sky.phase.dawn":"Dawn","sky.phase.dusk":"Dusk","sky.phase.night":"Night","ticket.eyebrow":"Boarding pass","ticket.from":"From","ticket.to":"To","ticket.passenger":"Passenger","ticket.flight":"Flight","ticket.boarding":"Boarding","ticket.status":"Status","ticket.next":"Next action","ticket.none":"No next step yet","ticket.progress":"Journey {p}%","ticket.flexible":"Flexible","stage.none":"Preparing","stage.applied":"Applied","stage.screening":"Screening","stage.interview":"Interview","stage.offer":"Offer","stage.accepted":"Accepted","stage.rejected":"Not this time","stage.withdrawn":"Withdrawn","stage.no-reply":"No reply","gauge.open":"Open matches","gauge.open_hint":"fit 60 or more","gauge.week":"This week","gauge.week_hint":"{n} of {goal} applications","gauge.interviews":"Interviews","gauge.interviews_hint":"in progress","gauge.offers":"Offers","gauge.offers_hint":"so far","board.eyebrow":"Jobs found for you","board.title":"Departures","board.filter":"Show","board.filter.all":"All","board.filter.open":"Open","board.filter.applied":"Applied","board.filter.closed":"Closed","board.sort":"Sort","board.sort.fit":"Best fit","board.sort.new":"Newest","board.col.status":"Status","board.col.company":"Company","board.col.role":"Role","board.col.fit":"Fit","board.empty":"No jobs here yet. Ask Claude: “scan for new jobs”.","job.status.open":"Open","job.status.closed":"Closed","job.status.skipped":"Skipped","job.new":"New","mode.onsite":"On-site","mode.hybrid":"Hybrid","mode.remote":"Remote","detail.fit":"Fit","detail.why":"Why it fits","detail.company":"About the company","detail.priority":"Priority {n}","detail.salary.posted":"posted","detail.salary.estimate":"estimate","detail.salary.none":"Salary not listed","detail.below_floor":"Below your salary floor","detail.open":"Open the posting","detail.mark":"Your status","detail.mark.none":"Not started","detail.mark.applied":"I applied","detail.mark.skip":"Skip this one","detail.letter":"Cover letter draft","detail.copy":"Copy","detail.copied":"Copied","detail.copy_failed":"Select the text and copy it","detail.no_letter":"No draft yet. Ask Claude: “write a cover letter for {company}”.","detail.notes":"Notes","salary.period.year":"per year","salary.period.month":"per month","salary.period.hour":"per hour","passport.eyebrow":"Applications","passport.title":"Passport","passport.empty":"No stamps yet. Your first application will appear here.","passport.overdue":"Overdue","scan.eyebrow":"Latest scan","scan.title":"Radar","scan.never":"No scans yet. Ask Claude: “scan for new jobs”.","scan.sources":"Sources","scan.new":"New this time","scan.none_new":"Nothing new.","scan.history":"Earlier scans","scan.today":"today","scan.yesterday":"yesterday","scan.days_ago":"{n} days ago","docs.eyebrow":"Your documents","docs.title":"Documents","docs.kind.cv":"CV","docs.kind.letter":"Cover letter","docs.kind.followup":"Follow-up","docs.letter_for":"for {role}","docs.print":"Print or save as PDF","docs.no_letters":"No letters yet. Ask Claude: “write a cover letter for …”.","docs.cv_hint":"Built from your profile. To change it, tell Claude what to fix.","cv.summary":"Summary","cv.experience":"Experience","cv.skills":"Skills","cv.languages":"Languages","cv.education":"Education","cv.present":"Present","notes.eyebrow":"Your notes","notes.title":"Logbook","notes.placeholder":"Anything you want to remember…","notes.label":"Notes","notes.export":"Export changes","notes.copy":"Copy changes","notes.hint":"Status changes and notes stay in this browser. Export them and tell Claude, so it can add them to your workspace.","notes.saved":"Saved in this browser","notes.exported":"Changes exported","notes.pending.one":"1 change not yet sent to Claude","notes.pending.other":"{n} changes not yet sent to Claude","notes.clean":"Everything is in your workspace","notes.waiting":"Exported. Now tell Claude: “add my portal changes”.","footer.built":"Built {date}","footer.private":"Your data stays on this computer.","footer.refresh":"To refresh, ask Claude: “scan for new jobs”.","time.overdue.one":"1 day overdue","time.overdue.other":"{n} days overdue","detail.applied":"Applied","detail.followup":"Follow-up","detail.first_seen":"First seen","detail.last_checked":"Last checked","detail.copy_letter":"Copy cover letter","detail.close":"Close","detail.prev":"Previous job","detail.next":"Next job","apps.title":"By follow-up date","apps.group.overdue":"Overdue","apps.group.none":"No follow-up date","apps.group.closed":"Closed","apps.count.one":"1 application","apps.count.other":"{n} applications","apps.pending":"not in workspace yet","apps.prev_page":"Previous page","apps.next_page":"Next page","apps.range":"{from}–{to} of {n}","passport.more":"+{n} more","scan.radar":"New jobs on the radar. Closer to the middle means a better fit.","scan.blip":"{company} · {role}, fit {fit}","docs.group.draft":"Waiting to send · {n}","docs.group.sent":"Sent · {n}","docs.group.parked":"Parked · {n}","docs.no_drafts":"No drafts waiting."};
+const PORTAL_STRINGS = {"nav.skip":"Skip to jobs","brand.tagline":"Job search control tower","tools.motion.pause":"Pause motion","tools.motion.play":"Play motion","tools.theme":"Change theme","theme.auto":"Auto","theme.dark":"Dark","theme.light":"Light","sky.label":"Live sky over {city}","sky.play":"Play the day","sky.stop":"Back to now","sky.phase.day":"Daylight","sky.phase.sunrise":"Sunrise","sky.phase.sunset":"Sunset","sky.phase.dawn":"Dawn","sky.phase.dusk":"Dusk","sky.phase.night":"Night","ticket.eyebrow":"Boarding pass","ticket.from":"From","ticket.to":"To","ticket.passenger":"Passenger","ticket.flight":"Flight","ticket.boarding":"Boarding","ticket.status":"Status","ticket.next":"Next action","ticket.none":"No next step yet","ticket.progress":"Journey {p}%","ticket.flexible":"Flexible","stage.none":"Preparing","stage.applied":"Applied","stage.screening":"Screening","stage.interview":"Interview","stage.offer":"Offer","stage.accepted":"Accepted","stage.rejected":"Not this time","stage.withdrawn":"Withdrawn","stage.no-reply":"No reply","gauge.open":"Open matches","gauge.open_hint":"fit 60 or more","gauge.week":"This week","gauge.week_hint":"{n} of {goal} applications","gauge.interviews":"Interviews","gauge.interviews_hint":"in progress","gauge.offers":"Offers","gauge.offers_hint":"so far","board.eyebrow":"Jobs found for you","board.title":"Departures","board.filter":"Show","board.filter.all":"All","board.filter.open":"Open","board.filter.applied":"Applied","board.filter.closed":"Closed","board.sort":"Sort","board.sort.fit":"Best fit","board.sort.new":"Newest","board.col.status":"Status","board.col.company":"Company","board.col.role":"Role","board.col.fit":"Fit","board.empty":"No jobs here yet. Ask Claude: “scan for new jobs”.","job.status.open":"Open","job.status.closed":"Closed","job.status.skipped":"Skipped","job.new":"New","mode.onsite":"On-site","mode.hybrid":"Hybrid","mode.remote":"Remote","detail.fit":"Fit","detail.why":"Why it fits","detail.company":"About the company","detail.priority":"Priority {n}","detail.salary.posted":"posted","detail.salary.estimate":"estimate","detail.salary.none":"Salary not listed","detail.below_floor":"Below your salary floor","detail.open":"Open the posting","detail.mark":"Your status","detail.mark.none":"Not started","detail.mark.applied":"I applied","detail.mark.skip":"Skip this one","detail.letter":"Cover letter draft","detail.copy":"Copy","detail.copied":"Copied","detail.copy_failed":"Select the text and copy it","detail.no_letter":"No draft yet. Ask Claude: “write a cover letter for {company}”.","detail.notes":"Notes","salary.period.year":"per year","salary.period.month":"per month","salary.period.hour":"per hour","passport.eyebrow":"Applications","passport.title":"Passport","passport.empty":"No stamps yet. Your first application will appear here.","passport.overdue":"Overdue","scan.eyebrow":"Latest scan","scan.title":"Radar","scan.never":"No scans yet. Ask Claude: “scan for new jobs”.","scan.sources":"Sources","scan.new":"New this time","scan.none_new":"Nothing new.","scan.history":"Earlier scans","scan.today":"today","scan.yesterday":"yesterday","scan.days_ago":"{n} days ago","docs.eyebrow":"Your documents","docs.title":"Documents","docs.kind.cv":"CV","docs.kind.letter":"Cover letter","docs.kind.followup":"Follow-up","docs.letter_for":"for {role}","docs.print":"Print or save as PDF","docs.no_letters":"No letters yet. Ask Claude: “write a cover letter for …”.","docs.cv_hint":"Built from your profile. To change it, tell Claude what to fix.","cv.summary":"Summary","cv.experience":"Experience","cv.skills":"Skills","cv.languages":"Languages","cv.education":"Education","cv.present":"Present","notes.eyebrow":"Your notes","notes.title":"Logbook","notes.placeholder":"Anything you want to remember…","notes.label":"Notes","notes.export":"Export changes","notes.copy":"Copy changes","notes.hint":"Status changes and notes stay in this browser. Export them and tell Claude, so it can add them to your workspace.","notes.saved":"Saved in this browser","notes.exported":"Changes exported","notes.pending.one":"1 change not yet sent to Claude","notes.pending.other":"{n} changes not yet sent to Claude","notes.clean":"Everything is in your workspace","notes.waiting":"Exported. Now tell Claude: “add my portal changes”.","footer.built":"Built {date}","footer.private":"Your data stays on this computer.","footer.refresh":"To refresh, ask Claude: “scan for new jobs”.","time.overdue.one":"1 day overdue","time.overdue.other":"{n} days overdue","detail.applied":"Applied","detail.followup":"Follow-up","detail.first_seen":"First seen","detail.last_checked":"Last checked","detail.copy_letter":"Copy cover letter","detail.close":"Close","detail.prev":"Previous job","detail.next":"Next job","apps.title":"By follow-up date","apps.group.overdue":"Overdue","apps.group.none":"No follow-up date","apps.group.closed":"Closed","apps.count.one":"1 application","apps.count.other":"{n} applications","apps.pending":"not in workspace yet","apps.prev_page":"Previous page","apps.next_page":"Next page","apps.range":"{from}–{to} of {n}","passport.more":"+{n} more","scan.radar":"New jobs on the radar. Closer to the middle means a better fit.","scan.blip":"{company} · {role}, fit {fit}","docs.group.draft":"Waiting to send · {n}","docs.group.sent":"Sent · {n}","docs.group.parked":"Parked · {n}","docs.no_drafts":"No drafts waiting.","scan.more":"{n} more"};
 /* CareerTower · sky.js
    The target city's live sky: the sun's real position from latitude, longitude and the current time,
    sky colours that follow the sun, the moon's phase, and a procedural skyline seeded by the city name. */
@@ -1096,6 +1103,9 @@ const Ambience = (() => {
   let toastTimer = 0;
   function toast(msg) {
     const el = $("toast");
+    // the open drawer sits in the top layer, so the toast moves into it to stay visible
+    const host = dlg.open ? dlg : document.body;
+    if (el.parentNode !== host) host.append(el);
     el.textContent = msg;
     el.classList.add("on");
     clearTimeout(toastTimer);
@@ -1215,13 +1225,15 @@ const Ambience = (() => {
 
   /* ---------- departures board ---------- */
   const FILTERS = ["all", "open", "applied", "closed"];
+  const PAGE = 10;
+  let boardPage = 0;
   function renderFilters() {
     $("board-filter").setAttribute("aria-label", t("board.filter"));
     $("board-filter").innerHTML = FILTERS.map((f) => `<button type="button" class="chip" data-f="${f}" aria-pressed="${state.filter === f}">${esc(t("board.filter." + f))}</button>`).join("");
     $("board-sort").innerHTML = ["fit", "new"].map((s) => `<option value="${s}"${state.sort === s ? " selected" : ""}>${esc(t("board.sort." + s))}</option>`).join("");
   }
-  $("board-filter").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; state.filter = b.dataset.f; save(); renderFilters(); renderBoard(); });
-  $("board-sort").addEventListener("change", (e) => { state.sort = e.target.value; save(); renderBoard(); });
+  $("board-filter").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; state.filter = b.dataset.f; boardPage = 0; save(); renderFilters(); renderBoard(); });
+  $("board-sort").addEventListener("change", (e) => { state.sort = e.target.value; boardPage = 0; save(); renderBoard(); });
 
   function visibleJobs() {
     const list = jobs.filter((j) => {
@@ -1238,7 +1250,13 @@ const Ambience = (() => {
 
   let boardFlipped = false;
   function renderBoard() {
-    const list = visibleJobs();
+    const all = visibleJobs();
+    const pages = Math.max(1, Math.ceil(all.length / PAGE));
+    boardPage = Math.min(Math.max(0, boardPage), pages - 1);
+    const from = boardPage * PAGE, list = all.slice(from, from + PAGE);
+    const pager = $("board-pager");
+    pager.hidden = pages < 2;
+    pager.innerHTML = pages < 2 ? "" : `<button type="button" class="icon-btn" data-page="-1" aria-label="${esc(t("apps.prev_page"))}"${boardPage === 0 ? " disabled" : ""}>‹</button><span aria-live="polite">${esc(t("apps.range", { from: from + 1, to: from + list.length, n: all.length }))}</span><button type="button" class="icon-btn" data-page="1" aria-label="${esc(t("apps.next_page"))}"${boardPage >= pages - 1 ? " disabled" : ""}>›</button>`;
     const head = `<div class="row head" aria-hidden="true"><span></span><span>${esc(t("board.col.company"))}</span><span class="c-role">${esc(t("board.col.role"))}</span><span>${esc(t("board.col.fit"))}</span><span>${esc(t("board.col.status"))}</span></div>`;
     if (!list.length) { $("board").innerHTML = head + `<p class="empty">${esc(t("board.empty"))}</p>`; return; }
     $("board").innerHTML = head + list.map((j) => {
@@ -1253,6 +1271,14 @@ const Ambience = (() => {
     }).join("");
     if (!boardFlipped) { boardFlipped = true; $("board").querySelectorAll(".row:not(.head) .c-company .txt").forEach((el, i) => { if (i < 10) flip(el, 120 + i * 60); }); }
   }
+  $("board-pager").addEventListener("click", (e) => {
+    const p = e.target.closest("[data-page]");
+    if (!p) return;
+    boardPage += Number(p.dataset.page);
+    renderBoard();
+    const again = $("board-pager").querySelector(`[data-page="${p.dataset.page}"]`);
+    (again && !again.disabled ? again : $("board").querySelector(".row[data-id]"))?.focus();
+  });
   $("board").addEventListener("click", (e) => {
     const r = e.target.closest(".row[data-id]");
     if (!r) return;
@@ -1379,7 +1405,7 @@ const Ambience = (() => {
     dlg.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) dlg.close(); });
   }
   /* ---------- passport: stamps, then every application grouped by its follow-up day, ten to a page ---------- */
-  const STAMP_MAX = 6, PAGE = 10;
+  const STAMP_MAX = 6;
   let appPage = 0, appKeys = [];
   const isDone = (e) => e.stage === "rejected" || e.stage === "withdrawn";
   function appEntries() {
@@ -1459,19 +1485,28 @@ const Ambience = (() => {
     if (!lastScan) { $("scan").innerHTML = head + `<p class="muted">${esc(t("scan.never"))}</p>`; return; }
     const fresh = (lastScan.new || []).map((id) => jobById[id]).filter(Boolean);
     const older = scans.slice(0, -1).reverse();
+    const FRESH_MAX = 6;
+    const freshItem = (j) => `<li><button type="button" class="link" data-id="${esc(j.id)}">${esc(j.company)} · ${esc(j.title)}</button><span class="fit-s">${esc(j.fit ?? "")}</span></li>`;
+    // at most twelve dots, the best fits, so they never pile up; the list below names every new job
+    const dots = fresh.slice().sort((a, b) => (b.fit ?? 0) - (a.fit ?? 0)).slice(0, 12);
     const dist = (fit) => Math.min(0.9, Math.max(0.18, (100 - (fit ?? 40)) / 45)).toFixed(2);
     $("scan").innerHTML = `
       <div class="scan-top">${head}
-        <div class="radar"${fresh.length ? ` role="group" aria-label="${esc(t("scan.radar"))}"` : ` aria-hidden="true"`}><i class="sweep" aria-hidden="true"></i>${fresh.map((j, i) => `<button type="button" class="blip" data-id="${esc(j.id)}" style="--a:${(i * 137) % 360}deg;--d:${dist(j.fit)}" title="${esc(j.company)} · ${esc(j.title)}" aria-label="${esc(t("scan.blip", { company: j.company, role: j.title, fit: j.fit ?? "--" }))}"></button>`).join("")}</div>
+        <div class="radar"${fresh.length ? ` role="group" aria-label="${esc(t("scan.radar"))}"` : ` aria-hidden="true"`}><i class="sweep" aria-hidden="true"></i>${dots.map((j, i) => `<button type="button" class="blip" data-id="${esc(j.id)}" style="--a:${(i * 137) % 360}deg;--d:${dist(j.fit)}" title="${esc(j.company)} · ${esc(j.title)}" aria-label="${esc(t("scan.blip", { company: j.company, role: j.title, fit: j.fit ?? "--" }))}"></button>`).join("")}</div>
       </div>
       <p class="scan-when"><b>${esc(fmtDay(lastScan.date))}</b> · ${esc(ago(lastScan.date))}</p>
       ${lastScan.summary ? `<p>${esc(lastScan.summary)}</p>` : ""}
       <p class="lbl">${esc(t("scan.sources"))}</p>
       <div class="chips-s">${(lastScan.sources || []).map((s) => `<span class="chip-s">${esc(s)}</span>`).join("")}</div>
       <p class="lbl">${esc(t("scan.new"))}</p>
-      ${fresh.length ? `<ul class="fresh">${fresh.map((j) => `<li><button type="button" class="link" data-id="${esc(j.id)}">${esc(j.company)} · ${esc(j.title)}</button><span class="fit-s">${esc(j.fit ?? "")}</span></li>`).join("")}</ul>` : `<p class="muted">${esc(t("scan.none_new"))}</p>`}
+      ${fresh.length ? `<ul class="fresh">${fresh.slice(0, FRESH_MAX).map(freshItem).join("")}</ul>${fresh.length > FRESH_MAX ? `<details class="fresh-more"><summary>${esc(t("scan.more", { n: fresh.length - FRESH_MAX }))}</summary><ul class="fresh">${fresh.slice(FRESH_MAX).map(freshItem).join("")}</ul></details>` : ""}` : `<p class="muted">${esc(t("scan.none_new"))}</p>`}
       ${older.length ? `<details><summary>${esc(t("scan.history"))}</summary><ul class="history">${older.map((s) => `<li><b>${esc(fmtDay(s.date))}</b> ${esc(s.summary || "")}</li>`).join("")}</ul></details>` : ""}`;
+    fitScan();
   }
+  /* The scan block follows the page only while it fits on screen; a taller one would hide its own end. */
+  const fitScan = () => $("scan").classList.toggle("stick", $("scan").offsetHeight < innerHeight - 40);
+  addEventListener("resize", fitScan);
+  $("scan").addEventListener("toggle", fitScan, true);
   $("scan").addEventListener("click", (e) => {
     const b = e.target.closest("[data-id]");
     if (!b) return;

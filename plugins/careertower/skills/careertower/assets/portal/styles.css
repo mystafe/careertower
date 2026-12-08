@@ -252,7 +252,7 @@ select {
 .drawer-title { min-width: 0; }
 .drawer h1 { font: 700 clamp(1.45rem, 3.2vw, 1.85rem)/1.1 var(--f-display); letter-spacing: .01em; margin-top: 2px; overflow-wrap: anywhere; }
 .drawer-meta { margin-top: 6px; display: flex; flex-wrap: wrap; color: var(--muted); font-size: .9rem; line-height: 1.35; }
-.drawer-meta span + span::before { content: "·"; margin: 0 8px; }
+.drawer-meta span:not(:last-child)::after { content: "·"; margin: 0 8px; }
 .drawer-tools { display: flex; align-items: center; gap: 8px; flex: none; }
 .drawer-nav { display: flex; align-items: center; gap: 2px; }
 .drawer-nav[hidden] { display: none; }
@@ -304,7 +304,8 @@ select {
   #departures { grid-area: board; }
   #passport { grid-area: pass; }
   /* the radar follows the page while the longer column scrolls, so no empty space opens under it */
-  #scan { grid-area: scan; position: sticky; top: max(16px, env(safe-area-inset-top, 0px)); }
+  #scan { grid-area: scan; }
+  #scan.stick { position: sticky; top: max(16px, env(safe-area-inset-top, 0px)); }
   .field .row { grid-template-columns: 12px minmax(0, 1.35fr) minmax(0, 1fr) 58px 96px; gap: 10px; }
 }
 
@@ -351,6 +352,7 @@ button.app-row:hover { background: var(--surface-2); border-color: var(--line); 
 .app-next::before { content: "→ "; }
 .app-side { display: grid; justify-items: end; gap: 4px; }
 .app-side .chip-s { font-size: .74rem; padding: 1px 8px; white-space: nowrap; }
+.pager[hidden] { display: none; }
 .pager { display: flex; justify-content: center; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); font: 600 .78rem/1 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .when { font: 400 .72rem var(--f-mono); letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
 .when.late { color: var(--bad); font-weight: 700; }
@@ -374,6 +376,7 @@ button.app-row:hover { background: var(--surface-2); border-color: var(--line); 
 .fit-s { font: 700 .8rem var(--f-mono); color: var(--muted); }
 details summary { cursor: pointer; font: 400 .74rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .history { margin-top: 8px; }
+.fresh-more .fresh { margin-top: 8px; }
 
 /* ---------- documents ---------- */
 :root { --paper: #ffffff; --paper-ink: #1a1f2e; --paper-muted: #5b647a; --paper-line: #dfe3ec; }
@@ -427,6 +430,9 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; back
   background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-weight: 600; transition: opacity .2s, translate .2s; z-index: 50;
 }
 .toast.on { opacity: 1; translate: -50% 0; }
+.toast { width: max-content; max-width: calc(100vw - 32px); text-align: center; }
+/* inside the open drawer the toast sits above the fixed action bar */
+.drawer .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
 
 /* ---------- ambience (background) ---------- */
 .ambience { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; --a1: #2f80e4; --a2: #77b8f6; --a3: #dcecf6; --night: 0; }
@@ -515,7 +521,7 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; back
 @media (prefers-reduced-motion: reduce) { .amb-shoot, .amb-flock, .sky-plane { display: none; } }
 :root.paused *, :root.paused *::before, :root.paused *::after { animation-play-state: paused !important; }
 :root.paused .amb-wish { display: none; }
-:root.paused .amb-night, :root.paused .amb-bloom, :root.paused .ticket, :root.paused .gauge, :root.paused .block { animation: none !important; }
+:root.paused .amb-night, :root.paused .amb-bloom, :root.paused .ticket, :root.paused .gauge, :root.paused .block, :root.paused .drawer, :root.paused .drawer::backdrop { animation: none !important; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 900px) {

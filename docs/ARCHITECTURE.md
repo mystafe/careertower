@@ -53,7 +53,7 @@ which ships inside the skill so Claude always has it.
 |---|---|
 | Sky | Target city's live sky and local time, a procedural skyline, the boarding pass (home → target, name, target role, next action) |
 | Gauges | Open jobs, applications this week against the weekly goal, interviews, offers |
-| Departures | Jobs as a split-flap board, sortable and filterable; selecting one opens its detail. On wide screens the board and the last scan sit on the left, the passport on the right |
+| Departures | Jobs as a split-flap board, sortable and filterable, ten to a page; selecting one opens its detail. On wide screens the board and the last scan sit on the left, the passport on the right |
 | Job detail | A modal side drawer (native `<dialog>`): fit, salary, applied and follow-up dates, the cover letter; actions fixed at the bottom; ‹ › and the arrow keys walk the list it was opened from |
 | Passport | The latest applications as stamps, coloured by stage; every application grouped by follow-up day, ten to a page, with its priority |
 | Last scan | When, which sources, what was new; the radar's dots are the new jobs and open their detail |
