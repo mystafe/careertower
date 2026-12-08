@@ -153,7 +153,7 @@ def load_workspace(ws: pathlib.Path, problems: Problems) -> dict:
 
     # The whole profile goes in: the portal shows it as a printable CV. It never leaves this computer.
     public_profile = {k: v for k, v in profile.items() if k != "schema_version"}
-    public_prefs = {k: prefs.get(k) for k in ("roles", "work_mode", "weekly_goal", "salary_floor", "start", "platforms")}
+    public_prefs = {k: prefs.get(k) for k in ("roles", "cities", "work_mode", "weekly_goal", "salary_floor", "start", "platforms")}
     return {
         "schema_version": SCHEMA_VERSION,
         "settings": settings,

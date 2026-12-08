@@ -132,8 +132,8 @@ You don't have to use commands. Plain requests like "help me start my job search
 | **Gauges** | Open jobs, applications this week against your weekly goal, interviews, and offers. |
 | **Departures** | Matching jobs on a sortable, filterable split-flap board, ten to a page. |
 | **Job detail** | A side drawer: fit score and reason, salary (posted or estimate), when you applied and when to follow up, the cover letter draft, and the posting link and status at the bottom. ‹ › (or the arrow keys) step through the list you opened it from. |
-| **Passport** | Your latest applications as stamps coloured by stage, then every application grouped by its follow-up day, ten to a page, with its priority. |
-| **Radar** | Your latest job scan: when it ran, which sources were checked, and what was new. Each new job is a dot (closer to the middle = better fit) that opens its detail. |
+| **Passport** | Your latest applications as stamps coloured by stage, then every application grouped by its follow-up day, with its priority. Ten to a page; on a wide screen the page grows until the list is as tall as the column beside it. **Rescan** asks Claude for a new scan. |
+| **Radar** | Your latest job scan: when it ran, which sources were checked, and what was new. Each new job is a dot (closer to the middle = better fit) that opens its detail. **Rescan** opens a short form: places, roles and sources from your own preferences (all ticked), whether to recheck the jobs you applied to, and a free-text box. The request leaves with your exported changes. |
 | **Logbook** | Free notes you keep directly in the portal. |
 
 The portal uses a light theme for day and a dark theme for night. Motion can be paused in the page and respects your system reduced-motion setting.

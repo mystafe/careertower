@@ -27,7 +27,7 @@
   /* ---------- state kept in this browser ---------- */
   const KEY = "careertower:" + D.workspace_id;
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } })();
-  const state = Object.assign({ marks: {}, notes: "", exportedSnap: "", theme: "auto", paused: false, filter: "open", sort: "fit", selected: null, doc: "cv" }, saved);
+  const state = Object.assign({ marks: {}, notes: "", rescan: null, exportedSnap: "", theme: "auto", paused: false, filter: "open", sort: "fit", selected: null, doc: "cv" }, saved);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) { /* private mode: page still works */ } };
 
   /* ---------- formatting ---------- */
@@ -63,6 +63,8 @@
   /* A mark is "merged" once the workspace itself says the same thing; then the browser copy is dropped. */
   const merged = (id, m) => (m === "applied" && appByJob[id]) || (m === "skip" && jobById[id] && jobById[id].status === "skipped");
   for (const [id, m] of Object.entries(state.marks)) if (merged(id, m) || !jobById[id]) delete state.marks[id];
+  /* A rescan request is answered once scans.json names it, or once a scan dated after it is in the workspace. */
+  if (state.rescan && scans.some((s) => s.request === state.rescan.requested || (s.date || "") > String(state.rescan.requested).slice(0, 10))) state.rescan = null;
 
   function jobState(j) {
     const a = appByJob[j.id], mark = state.marks[j.id];
@@ -79,8 +81,8 @@
   let toastTimer = 0;
   function toast(msg) {
     const el = $("toast");
-    // the open drawer sits in the top layer, so the toast moves into it to stay visible
-    const host = dlg.open ? dlg : document.body;
+    // an open dialog sits in the top layer, so the toast moves into it to stay visible
+    const host = document.querySelector("dialog[open]") || document.body;
     if (el.parentNode !== host) host.append(el);
     el.textContent = msg;
     el.classList.add("on");
@@ -374,15 +376,19 @@
     navStep(e.key === "ArrowLeft" ? -1 : 1);
   });
   /* Click outside closes it: closedby="any" where supported, this where not (press and release both outside). */
-  if (!("closedBy" in HTMLDialogElement.prototype)) {
-    const outside = (e) => { const r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  /* closedby="any" closes a dialog on a click outside it; where the browser lacks it, a press and release
+     both outside the panel do the same. */
+  function lightDismiss(d) {
+    if ("closedBy" in HTMLDialogElement.prototype) return;
+    const outside = (e) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
     let pressedOutside = false;
-    dlg.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
-    dlg.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) dlg.close(); });
+    d.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+    d.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) d.close(); });
   }
-  /* ---------- passport: stamps, then every application grouped by its follow-up day, ten to a page ---------- */
+  lightDismiss(dlg);
+  /* ---------- passport: stamps, then every application grouped by its follow-up day, ten or more to a page ---------- */
   const STAMP_MAX = 6;
-  let appPage = 0, appKeys = [];
+  let appPage = 0, appKeys = [], appSize = PAGE, appTotal = 0;
   const isDone = (e) => e.stage === "rejected" || e.stage === "withdrawn";
   function appEntries() {
     const list = apps.map((a) => {
@@ -415,9 +421,10 @@
 
     const entries = appEntries();
     appKeys = entries.filter((e) => e.id).map((e) => e.id);
-    const pages = Math.max(1, Math.ceil(entries.length / PAGE));
+    appTotal = entries.length;
+    const pages = Math.max(1, Math.ceil(entries.length / appSize));
     appPage = Math.min(Math.max(0, appPage), pages - 1);
-    const from = appPage * PAGE, shown = entries.slice(from, from + PAGE);
+    const from = appPage * appSize, shown = entries.slice(from, from + appSize);
     const counts = {};
     for (const e of entries) { const [k] = groupOf(e); counts[k] = (counts[k] || 0) + 1; }
     const row = (e) => {
@@ -438,7 +445,7 @@
       <div class="block-head"><p class="eyebrow">${esc(t("passport.eyebrow"))}</p><h2 class="flip" id="passport-title">${esc(t("passport.title"))}</h2></div>
       ${all.length ? `<div class="stamps">${all.slice(0, STAMP_MAX).join("")}${more > 0 ? `<span class="stamp-more">${esc(t("passport.more", { n: more }))}</span>` : ""}</div>`
         : `<p class="muted">${esc(t("passport.empty"))}</p>`}
-      ${entries.length ? `<h3>${esc(t("apps.title"))}</h3>
+      ${entries.length ? `<div class="apps-head"><h3>${esc(t("apps.title"))}</h3>${rescanBtn}</div>
       <ul class="apps">${list}</ul>
       ${pages > 1 ? `<div class="pager"><button type="button" class="icon-btn" data-page="-1" aria-label="${esc(t("apps.prev_page"))}"${appPage === 0 ? " disabled" : ""}>‹</button><span aria-live="polite">${esc(t("apps.range", { from: from + 1, to: from + shown.length, n: entries.length }))}</span><button type="button" class="icon-btn" data-page="1" aria-label="${esc(t("apps.next_page"))}"${appPage >= pages - 1 ? " disabled" : ""}>›</button></div>` : ""}` : ""}`;
   }
@@ -454,11 +461,45 @@
     const b = e.target.closest(".app-row[data-id]");
     if (b) openDetail(b.dataset.id, appKeys);
   });
+  /* On a wide screen the list sits beside the board and the radar. Ten rows would leave the right column
+     short, so the page grows (never below ten) until the list is as tall as the left column; a narrow screen
+     keeps ten. Page turns never refit, so the ranges do not shift while someone pages through. */
+  const wide = matchMedia("(min-width: 901px)");
+  function fitApps() {
+    const pass = $("passport"), dep = $("departures"), scan = $("scan");
+    const beside = wide.matches && scan.offsetHeight > 0 && pass.getBoundingClientRect().left >= dep.getBoundingClientRect().right - 1;
+    const first = appPage * appSize;
+    const keep = document.activeElement && pass.contains(document.activeElement) ? document.activeElement.dataset.id || document.activeElement.dataset.page : null;
+    const set = (n) => { appSize = n; appPage = Math.floor(first / n); renderPassport(); };
+    const before = appSize;
+    if (!beside) { if (appSize !== PAGE) set(PAGE); }
+    else if (pass.querySelector(".apps")) {
+      // heights, not positions: the radar block may be stuck to the top of the screen
+      const gap = parseFloat(getComputedStyle(pass.parentElement).rowGap) || 0;
+      const leftH = dep.offsetHeight + gap + scan.offsetHeight;
+      const rowH = () => pass.querySelector(".app-row")?.offsetHeight || 48;
+      const full = () => pass.querySelectorAll(".apps .app-row").length === appSize;
+      let guard = 0;
+      while (guard++ < 60 && appSize < appTotal && full() && pass.offsetHeight + rowH() + 4 <= leftH) set(appSize + 1);
+      while (guard++ < 120 && appSize > PAGE && pass.offsetHeight > leftH + 2) set(appSize - 1);
+    }
+    if (appSize !== before && keep) (pass.querySelector(`[data-id="${CSS.escape(keep)}"], [data-page="${CSS.escape(keep)}"]`) || pass.querySelector(".app-row"))?.focus();
+  }
+  {
+    let timer = 0;
+    const soon = () => { clearTimeout(timer); timer = setTimeout(fitApps, 120); };
+    addEventListener("resize", soon);
+    wide.addEventListener?.("change", soon);
+    // the left column changes height with the board's filter and page, marks and the radar's folded list
+    if ("ResizeObserver" in window) { const ro = new ResizeObserver(soon); ro.observe($("departures")); ro.observe($("scan")); }
+    document.fonts?.ready.then(soon);
+  }
 
   /* ---------- last scan: the radar's dots are the new jobs; closer to the middle means a better fit ---------- */
   function renderScan() {
-    const head = `<div class="block-head"><p class="eyebrow">${esc(t("scan.eyebrow"))}</p><h2 class="flip" id="scan-title">${esc(t("scan.title"))}</h2></div>`;
-    if (!lastScan) { $("scan").innerHTML = head + `<p class="muted">${esc(t("scan.never"))}</p>`; return; }
+    const head = `<div class="block-head with-tool"><div><p class="eyebrow">${esc(t("scan.eyebrow"))}</p><h2 class="flip" id="scan-title">${esc(t("scan.title"))}</h2></div>${rescanBtn}</div>`;
+    const req = state.rescan ? `<p class="rescan-pending"><span>${esc(t("rescan.pending", { date: fmtDay(state.rescan.requested.slice(0, 10)) }))}</span><button type="button" class="link" id="rescan-withdraw">${esc(t("rescan.withdraw"))}</button></p>` : "";
+    if (!lastScan) { $("scan").innerHTML = head + req + `<p class="muted">${esc(t("scan.never"))}</p>`; fitScan(); return; }
     const fresh = (lastScan.new || []).map((id) => jobById[id]).filter(Boolean);
     const older = scans.slice(0, -1).reverse();
     const FRESH_MAX = 6;
@@ -469,7 +510,7 @@
     $("scan").innerHTML = `
       <div class="scan-top">${head}
         <div class="radar"${fresh.length ? ` role="group" aria-label="${esc(t("scan.radar"))}"` : ` aria-hidden="true"`}><i class="sweep" aria-hidden="true"></i>${dots.map((j, i) => `<button type="button" class="blip" data-id="${esc(j.id)}" style="--a:${(i * 137) % 360}deg;--d:${dist(j.fit)}" title="${esc(j.company)} · ${esc(j.title)}" aria-label="${esc(t("scan.blip", { company: j.company, role: j.title, fit: j.fit ?? "--" }))}"></button>`).join("")}</div>
-      </div>
+      </div>${req}
       <p class="scan-when"><b>${esc(fmtDay(lastScan.date))}</b> · ${esc(ago(lastScan.date))}</p>
       ${lastScan.summary ? `<p>${esc(lastScan.summary)}</p>` : ""}
       <p class="lbl">${esc(t("scan.sources"))}</p>
@@ -488,9 +529,90 @@
     if (!b) return;
     openDetail(b.dataset.id, (lastScan.new || []).filter((id) => jobById[id]));
   });
+  /* ---------- rescan: ask Claude to scan again, limited to places, roles and sources from the person's own
+     preferences (all ticked at first). The request waits in this browser and leaves with the exported changes. ---------- */
+  const rdlg = $("rescan");
+  let rescanFrom = "#scan [data-rescan]";
+  $("rescan-close").setAttribute("aria-label", t("detail.close"));
+  lightDismiss(rdlg);
+  function rescanGroups() {
+    const uniq = (a) => [...new Set(a.map((s) => String(s ?? "").trim()).filter(Boolean))];
+    const list = (v) => (Array.isArray(v) ? v : []);
+    let country = "";
+    try { if (target.country) country = new Intl.DisplayNames([lang], { type: "region" }).of(String(target.country).toUpperCase()) || ""; } catch (_) { country = ""; }
+    const places = uniq([...list(prefs.cities), target.city, country && t("rescan.anywhere_in", { country })]);
+    const roles = uniq(list(prefs.roles));
+    const sources = uniq(list(prefs.platforms).filter((p) => p && p.access !== "skip").map((p) => p.name));
+    return [["locations", t("rescan.where"), places], ["roles", t("rescan.roles"), roles], ["sources", t("rescan.sources"), sources]].filter((g) => g[2].length);
+  }
+  function rescanForm() {
+    const prev = state.rescan;
+    const on = (g, v) => !prev || (prev[g] || []).includes(v);
+    $("rescan-form").innerHTML = rescanGroups().map(([g, label, opts]) => `
+      <fieldset class="rescan-group" data-g="${g}"><legend>${esc(label)}</legend>
+        <div class="rescan-all"><button type="button" class="link" data-all="1">${esc(t("rescan.all"))}</button><button type="button" class="link" data-all="0">${esc(t("rescan.none"))}</button></div>
+        <div class="rescan-opts">${opts.map((v) => `<label class="opt"><input type="checkbox" name="${g}" value="${esc(v)}"${on(g, v) ? " checked" : ""}><span>${esc(v)}</span></label>`).join("")}</div>
+      </fieldset>`).join("")
+      + (apps.length ? `<label class="opt solo"><input type="checkbox" name="recheck"${!prev || prev.recheck_applied ? " checked" : ""}><span>${esc(t("rescan.recheck"))}</span></label>` : "")
+      + `<div class="rescan-extra"><label for="rescan-extra">${esc(t("rescan.extra"))}</label>
+        <textarea id="rescan-extra" name="extra" rows="3" maxlength="500" aria-describedby="rescan-extra-hint">${esc(prev ? prev.extra : "")}</textarea>
+        <p class="muted small" id="rescan-extra-hint">${esc(t("rescan.extra_hint"))}</p></div>`;
+    $("rescan-msg").textContent = "";
+  }
+  function openRescan(btn) {
+    rescanFrom = btn.closest("#passport") ? "#passport [data-rescan]" : "#scan [data-rescan]";
+    rescanForm();
+    try { rdlg.showModal(); } catch (_) { rdlg.setAttribute("open", ""); }
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-rescan]");
+    if (b) { openRescan(b); return; }
+    if (e.target.closest("#rescan-withdraw")) {
+      state.rescan = null; save(); renderScan(); updatePending(); toast(t("rescan.withdrawn"));
+      document.querySelector("#scan [data-rescan]")?.focus();
+    }
+  });
+  $("rescan-cancel").addEventListener("click", () => rdlg.close());
+  $("rescan-close").addEventListener("click", () => rdlg.close());
+  // the opener may have been drawn again while the dialog was open; give focus back to its replacement
+  rdlg.addEventListener("close", () => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) document.querySelector(rescanFrom)?.focus(); }));
+  $("rescan-form").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-all]");
+    if (!b) return;
+    const fs = b.closest("fieldset");
+    for (const c of fs.querySelectorAll("input[type=checkbox]")) c.checked = b.dataset.all === "1";
+    fs.classList.remove("bad");
+  });
+  $("rescan-form").addEventListener("change", (e) => { const fs = e.target.closest("fieldset"); if (fs && fs.classList.contains("bad")) { fs.classList.remove("bad"); $("rescan-msg").textContent = ""; } });
+  $("rescan-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = $("rescan-form");
+    const pick = (g) => [...f.querySelectorAll(`input[name="${g}"]:checked`)].map((c) => c.value);
+    const extra = f.elements.extra.value.trim().slice(0, 500);
+    // a scan needs somewhere and something to look for, unless the free text says it
+    const empty = ["locations", "roles"].filter((g) => f.querySelector(`input[name="${g}"]`) && !pick(g).length);
+    if (empty.length && !extra) {
+      for (const g of empty) f.querySelector(`fieldset[data-g="${g}"]`).classList.add("bad");
+      $("rescan-msg").textContent = t("rescan.need");
+      f.querySelector(`input[name="${empty[0]}"]`).focus();
+      return;
+    }
+    const now = new Date();
+    state.rescan = {
+      requested: new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 19),
+      locations: pick("locations"), roles: pick("roles"), sources: pick("sources"),
+      recheck_applied: !!(f.elements.recheck && f.elements.recheck.checked), extra,
+    };
+    save();
+    rdlg.close();
+    renderScan(); updatePending();
+    toast(t("rescan.saved"));
+  });
+  const rescanBtn = `<button type="button" class="btn small" data-rescan><span aria-hidden="true">↻</span> ${esc(t("rescan.button"))}</button>`;
+
   /* ---------- notes and export ---------- */
-  const snapshot = () => JSON.stringify({ marks: state.marks, notes: state.notes });
-  const pendingCount = () => Object.keys(state.marks).length + (state.notes.trim() ? 1 : 0);
+  const snapshot = () => JSON.stringify({ marks: state.marks, notes: state.notes, rescan: state.rescan });
+  const pendingCount = () => Object.keys(state.marks).length + (state.notes.trim() ? 1 : 0) + (state.rescan ? 1 : 0);
   function renderNotes() {
     $("notes").innerHTML = `
       <div class="block-head"><p class="eyebrow">${esc(t("notes.eyebrow"))}</p><h2 class="flip" id="notes-title">${esc(t("notes.title"))}</h2></div>
@@ -520,7 +642,7 @@
     el.textContent = n ? t(S["notes.pending." + form] ? "notes.pending." + form : "notes.pending.other", { n }) : t("notes.clean");
     el.classList.toggle("on", !!n);
   }
-  const changesJson = () => JSON.stringify({ careertower_changes: 1, workspace_id: D.workspace_id, exported: new Date().toISOString(), marks: state.marks, notes: state.notes }, null, 2);
+  const changesJson = () => JSON.stringify(Object.assign({ careertower_changes: 1, workspace_id: D.workspace_id, exported: new Date().toISOString(), marks: state.marks, notes: state.notes }, state.rescan ? { scan_request: state.rescan } : {}), null, 2);
   function markExported() { state.exportedSnap = snapshot(); save(); updatePending(); }
   function exportChanges() {
     const blob = new Blob([changesJson()], { type: "application/json" });
@@ -641,6 +763,7 @@
     renderTicket(); renderGauges(); renderBoard(); renderPassport(); renderScan(); renderDocuments();
     if (dlg.open) renderDetail();
     if (first) renderNotes(); else updatePending();
+    fitApps();
   }
   // The last job looked at stays highlighted on the board; the drawer opens only when someone picks a job.
   if (state.selected && !jobById[state.selected]) state.selected = null;

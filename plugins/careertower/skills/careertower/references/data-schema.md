@@ -130,3 +130,9 @@ Salary is stored as `min`, `max`, `currency`, `period` everywhere. It never leav
 { "schema_version": 1,
   "scans": [{ "date": "2026-12-02", "sources": ["StepStone", "Greenhouse"], "new": ["job-id"], "summary": "…" }] }
 ```
+
+`request` is optional: when a scan answers the portal's **Rescan** request, it holds that request's `requested`
+value (`"request": "2026-12-08T10:37:19"`), and the page stops showing the request as waiting.
+
+The **Rescan** form offers the person's own `preferences.cities` (plus `settings.target.city` and its country),
+`preferences.roles` and the names of `preferences.platforms` whose `access` is not `skip`.

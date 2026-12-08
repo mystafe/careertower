@@ -291,6 +291,32 @@ select {
   margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 .95rem/1.6 var(--f-body);
   background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
 }
+/* rescan: the same side panel, holding a short form */
+.btn.small { min-height: 32px; padding: 4px 12px; font-size: .84rem; }
+.block-head.with-tool, .apps-head { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.block-head.with-tool > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.apps-head h3 { margin: 0; }
+.rescan-pending { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; padding: 8px 12px; border: 1px dashed var(--accent); border-radius: 12px; font-size: .9rem; }
+.rescan-form { gap: 20px; }
+/* a scrolling column: its parts keep their own height instead of shrinking to fit */
+.rescan-form > * { flex-shrink: 0; }
+.rescan-group { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
+.rescan-group legend { padding: 0; margin-bottom: 4px; font: 600 .72rem/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.rescan-group.bad legend { color: var(--bad); }
+.rescan-all { display: flex; gap: 14px; font-size: .86rem; }
+.rescan-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.opt { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; line-height: 1.25; overflow-wrap: anywhere; }
+.opt:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt input { margin: 0; flex: none; accent-color: var(--accent); }
+.opt.solo { border-radius: 12px; align-items: flex-start; }
+.opt.solo input { margin-top: 2px; }
+.rescan-group.bad .opt { border-color: var(--bad); }
+.rescan-extra { display: grid; gap: 6px; }
+.rescan-extra label { font-weight: 600; }
+.rescan-extra textarea { width: 100%; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; resize: vertical; }
+.rescan-msg { margin: 0; flex: 1 1 100%; color: var(--bad); font-weight: 600; font-size: .9rem; }
+.rescan-msg:empty { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .drawer[open] { animation: drawer-in .28s cubic-bezier(.2,.8,.2,1); }
   .drawer[open]::backdrop { animation: amb-in .28s ease-out; }

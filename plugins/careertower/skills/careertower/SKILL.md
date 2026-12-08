@@ -68,14 +68,19 @@ Status changes and notes made in the page stay in the browser until the person e
 named `careertower-changes-YYYY-MM-DD.json` (usually in their downloads folder; ask if you cannot find it):
 
 ```json
-{ "careertower_changes": 1, "workspace_id": "…", "exported": "…", "marks": { "<job_id>": "applied" | "skip" }, "notes": "…" }
+{ "careertower_changes": 1, "workspace_id": "…", "exported": "…", "marks": { "<job_id>": "applied" | "skip" }, "notes": "…",
+  "scan_request": { "requested": "2026-12-08T10:37:19", "locations": ["…"], "roles": ["…"], "sources": ["…"],
+                    "recheck_applied": true, "extra": "…" } }
 ```
 
 - `applied` → add a row to `applications.csv` (ask for the date if unknown).
 - `skip` → set that job's `status` to `skipped` in `jobs.csv`.
 - `notes` → save as `notes.md` in the workspace.
+- `scan_request` (only present when the person pressed **Rescan** in the page) → run a job scan limited to that
+  request, as `references/job-scan.md` describes under "Scan requested from the portal".
 
-Rebuild. Marks that the workspace now reflects disappear from the page on its own.
+Rebuild. Marks that the workspace now reflects disappear from the page on its own; so does the scan request, once
+`scans.json` has an entry whose `request` is its `requested` value (or any scan dated after it).
 
 ## Short commands
 

@@ -108,6 +108,24 @@
   <footer class="drawer-foot" id="detail-foot"></footer>
 </dialog>
 
+<dialog class="drawer rescan" id="rescan" closedby="any" aria-labelledby="rescan-title">
+  <header class="drawer-head">
+    <div class="drawer-title">
+      <p class="eyebrow" data-i18n="rescan.eyebrow"></p>
+      <h1 id="rescan-title" data-i18n="rescan.title"></h1>
+      <p class="drawer-meta" data-i18n="rescan.lead"></p>
+    </div>
+    <div class="drawer-tools"><button type="button" class="icon-btn" id="rescan-close">✕</button></div>
+  </header>
+  <form class="drawer-body rescan-form" id="rescan-form" tabindex="-1" autofocus></form>
+  <footer class="drawer-foot">
+    <p class="rescan-msg" id="rescan-msg" role="status"></p>
+    <span class="grow"></span>
+    <button type="button" class="btn" id="rescan-cancel" data-i18n="rescan.cancel"></button>
+    <button type="submit" class="btn primary" form="rescan-form" data-i18n="rescan.submit"></button>
+  </footer>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
