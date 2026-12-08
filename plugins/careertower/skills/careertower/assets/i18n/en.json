@@ -180,5 +180,8 @@
   "rescan.saved": "Scan request saved. Export your changes and tell Claude.",
   "rescan.pending": "Scan requested on {date}. It goes to Claude with your exported changes.",
   "rescan.withdraw": "Withdraw",
-  "rescan.withdrawn": "Scan request withdrawn"
+  "rescan.withdrawn": "Scan request withdrawn",
+  "footer.version": "Version {version}",
+  "footer.published": "published {date}",
+  "footer.published_in": "published {date} ({zone} time)"
 }

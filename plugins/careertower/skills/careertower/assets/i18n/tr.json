@@ -180,5 +180,8 @@
   "rescan.saved": "Tarama isteği kaydedildi. Değişiklikleri dışa aktar ve Claude'a söyle.",
   "rescan.pending": "{date} tarihinde tarama istendi. Dışa aktardığın değişikliklerle Claude'a gider.",
   "rescan.withdraw": "Geri al",
-  "rescan.withdrawn": "Tarama isteği geri alındı"
+  "rescan.withdrawn": "Tarama isteği geri alındı",
+  "footer.version": "Sürüm {version}",
+  "footer.published": "yayın {date}",
+  "footer.published_in": "yayın {date} ({zone} saatiyle)"
 }

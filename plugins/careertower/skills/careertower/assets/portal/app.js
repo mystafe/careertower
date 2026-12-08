@@ -761,7 +761,14 @@
   }
 
   /* ---------- footer ---------- */
-  $("foot").innerHTML = `<span>${esc(t("footer.built", { date: fmtDay(D.built) }))}</span><span>${esc(t("footer.private"))}</span><span>${esc(t("footer.refresh"))}</span>`;
+  const published = !D.published ? "" : D.published_zone ? t("footer.published_in", { date: D.published, zone: D.published_zone }) : t("footer.published", { date: D.published });
+  if (D.version) {
+    const v = $("version");
+    v.textContent = "v" + D.version;
+    v.title = published;
+    v.hidden = false;
+  }
+  $("foot").innerHTML = `<span>${esc(D.version ? t("footer.version", { version: D.version }) + " · " + published : t("footer.built", { date: fmtDay(D.built) }))}</span><span>${esc(t("footer.private"))}</span><span>${esc(t("footer.refresh"))}</span>`;
 
   /* ---------- go ---------- */
   function renderAll(first) {

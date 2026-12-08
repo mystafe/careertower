@@ -109,6 +109,9 @@ select {
 .brand { display: flex; align-items: baseline; gap: 10px; }
 .brand b { font: 700 1.6rem/1 var(--f-display); letter-spacing: .03em; }
 .brand span { font: 400 .74rem var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+/* the portal's version beside the name; the footer carries the full line, so phones drop the tag */
+.brand .ver { align-self: center; font: 400 .7rem/1 var(--f-mono); font-style: normal; letter-spacing: .02em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .brand .ver { display: none; } }
 .tools { display: flex; gap: 6px; }
 .tool {
   border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) var(--glass), transparent); border-radius: 999px;

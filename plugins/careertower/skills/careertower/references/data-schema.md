@@ -47,6 +47,17 @@ It is shown in the page header, the browser tab (`<name> · <portal_name>`) and,
 ideally 40 characters or fewer. Without it (or when it is empty) the portal is called `CareerTower`. The name is for
 display only: the export file `careertower-changes-YYYY-MM-DD.json` and its `careertower_changes` key stay the same.
 
+`version_format` is optional. Every build gives the portal a version from this pattern and shows it as a small
+tag beside the name (hidden on phones) and in the footer: `Version 0.26.1208 · published 2026-12-08 11:40 (Berlin time)`.
+
+```json
+"version_format": "0.<YY>.<MMDD>"
+```
+
+The default is `0.<YY>.<MMDD>` (8 December 2026 → `0.26.1208`). Tokens: `<YYYY>`, `<YY>`, `<MM>`, `<DD>`, `<MMDD>`,
+`<HH>`, `<MIN>`; other text stays as written (40 characters at most). The date and time are the target city's local
+time from `target.timezone`. This is the portal's own build version, not the version of the CareerTower skill.
+
 ### profile.json
 
 ```json
