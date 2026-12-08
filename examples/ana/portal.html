@@ -267,7 +267,9 @@ select {
 .drawer-nav[hidden] { display: none; }
 .drawer-pos { font: 600 .78rem/1 var(--f-mono); color: var(--muted); min-width: 52px; padding-inline: 4px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .drawer-body { overflow: auto; overscroll-behavior: contain; padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 18px; }
-.drawer-body:focus-visible { outline-offset: -3px; }
+/* the body takes focus on open (arrow keys, scrolling); a thin bar instead of a frame round the whole panel */
+.drawer-body:focus { outline: none; }
+.drawer-body:focus-visible { box-shadow: inset 3px 0 0 var(--accent); }
 .drawer-body section { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
 .drawer-body section p { max-width: 62ch; }
 .drawer-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
