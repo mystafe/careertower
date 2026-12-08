@@ -294,6 +294,16 @@ select {
   margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 .95rem/1.6 var(--f-body);
   background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
 }
+/* skill update: a thin strip above the header, and the same side panel with the steps */
+.update { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; padding: 8px 8px 8px 14px; border: 1px solid var(--accent); border-radius: 14px; background: var(--accent-soft); font-size: .9rem; }
+.update[hidden] { display: none; }
+.update-text { margin: 0; min-width: 0; }
+.update-text b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.update-tools { display: flex; align-items: center; gap: 6px; }
+.update-tools .icon-btn { width: 32px; height: 32px; }
+.update-h { font: 600 .72rem/1.3 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.update-cmd { margin: 4px 0 0; overflow-x: auto; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font: 400 .86rem/1.6 var(--f-mono); }
+.update-note { color: var(--muted); font-size: .86rem; }
 /* rescan: the same side panel, holding a short form */
 .btn.small { min-height: 32px; padding: 4px 12px; font-size: .84rem; }
 .block-head.with-tool, .apps-head { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }

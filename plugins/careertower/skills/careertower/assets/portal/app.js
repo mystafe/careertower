@@ -5,8 +5,16 @@
   const D = PORTAL_DATA, S = PORTAL_STRINGS, root = document.documentElement;
   if (!D) return;
   const $ = (id) => document.getElementById(id);
+  /* {assistant} in a string is the assistant running the skill (settings.assistant: Claude, Codex, ...); without it,
+     the language's generic word. A sentence that starts with it gets a capital letter. */
+  const ASSISTANT = (typeof D.assistant === "string" && /^[\p{L}\p{N}_][\p{L}\p{N}_ .-]{0,29}$/u.test(D.assistant) && D.assistant) || S["assistant.default"] || "";
   const t = (key, vars) => {
     let s = S[key] ?? key;
+    if (s.includes("{assistant}")) {
+      const lead = s.startsWith("{assistant}");
+      s = s.split("{assistant}").join(ASSISTANT);
+      if (lead) s = s.charAt(0).toLocaleUpperCase(D.lang || "en") + s.slice(1);
+    }
     if (vars) for (const k of Object.keys(vars)) s = s.split("{" + k + "}").join(vars[k]);
     return s;
   };
@@ -529,7 +537,7 @@
     if (!b) return;
     openDetail(b.dataset.id, (lastScan.new || []).filter((id) => jobById[id]));
   });
-  /* ---------- rescan: ask Claude to scan again, limited to places, roles and sources from the person's own
+  /* ---------- rescan: ask the assistant to scan again, limited to places, roles and sources from the person's own
      preferences (all ticked at first). The request waits in this browser and leaves with the exported changes. ---------- */
   const rdlg = $("rescan");
   let rescanFrom = "#scan [data-rescan]";
@@ -769,6 +777,84 @@
     v.hidden = false;
   }
   $("foot").innerHTML = `<span>${esc(D.version ? t("footer.version", { version: D.version }) + " · " + published : t("footer.built", { date: fmtDay(D.built) }))}</span><span>${esc(t("footer.private"))}</span><span>${esc(t("footer.refresh"))}</span>`;
+
+  /* ---------- skill update: once a day the page reads one line (the newest version number) from the repository.
+     Nothing about the person is sent. settings.update_check: false turns it off (no check_url in the data).
+     A pinned build (--today) never asks; it only shows what this browser already knows. ---------- */
+  const SKILL = D.skill || {};
+  const UPD_KEY = "careertower:update";
+  const VER_RULE = /^\d+(\.\d+){1,3}$/;
+  const newer = (a, b) => {
+    const pa = a.split(".").map(Number), pb = b.split(".").map(Number);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d > 0; }
+    return false;
+  };
+  const updLoad = () => { try { return JSON.parse(localStorage.getItem(UPD_KEY)) || {}; } catch (_) { return {}; } };
+  const updSave = (c) => { try { localStorage.setItem(UPD_KEY, JSON.stringify(c)); } catch (_) { /* private mode */ } };
+  const udlg = $("update-dlg");
+  let updLatest = "";
+  $("update-hide").setAttribute("aria-label", t("update.hide"));
+  $("update-hide").title = t("update.hide");
+  $("update-close").setAttribute("aria-label", t("detail.close"));
+  lightDismiss(udlg);
+  function updSteps() {
+    const kind = ["plugin", "git", "copy"].includes(SKILL.install) ? SKILL.install : "other";
+    const cmds = {
+      plugin: ["claude plugin marketplace update careertower", "claude plugin update careertower@careertower"],
+      git: ["git pull"],
+      copy: ["git pull", "python3 tools/install_skill.py --copy --force"],
+      other: [],
+    }[kind];
+    const readme = safeUrl((SKILL.repo_url || "") + "#quick-start");
+    const code = cmds.length ? `<pre class="update-cmd"><code>${esc(cmds.join("\n"))}</code></pre>
+      <div class="actions"><button type="button" class="btn small" id="update-copy">${esc(t("update.copy"))}</button></div>` : "";
+    const more = kind === "other" && readme ? `<p><a href="${esc(readme)}" target="_blank" rel="noopener">${esc(t("update.readme"))}</a></p>` : "";
+    return `<section><h2 class="update-h">${esc(t("update.step1"))}</h2><p>${esc(t("update.kind." + kind))}</p>${code}${more}<p class="update-note">${esc(t("update.rebuild"))}</p></section>
+      <section><h2 class="update-h">${esc(t("update.step2"))}</h2><p>${esc(t("update.ask"))}</p></section>
+      <section><h2 class="update-h">${esc(t("update.safe_h"))}</h2><p>${esc(t("update.safe"))}</p><p class="update-note">${esc(t("update.privacy"))}</p></section>`;
+  }
+  function openUpdate() {
+    $("update-title").textContent = t("update.title", { version: updLatest });
+    $("update-meta").textContent = t("update.have", { version: SKILL.version });
+    $("update-body").innerHTML = updSteps();
+    const news = safeUrl((SKILL.repo_url || "") + "/commits/main");
+    $("update-news").hidden = !news;
+    if (news) $("update-news").href = news;
+    $("update-copy")?.addEventListener("click", () => {
+      const text = $("update-body").querySelector("code").textContent;
+      try { navigator.clipboard.writeText(text).then(() => toast(t("detail.copied")), () => toast(t("detail.copy_failed"))); } catch (_) { toast(t("detail.copy_failed")); }
+    });
+    try { udlg.showModal(); } catch (_) { udlg.setAttribute("open", ""); }
+  }
+  function showUpdate() {
+    const c = updLoad();
+    updLatest = c.latest || "";
+    const on = !!(SKILL.version && VER_RULE.test(updLatest) && newer(updLatest, SKILL.version) && c.dismissed !== updLatest);
+    $("update").hidden = !on;
+    if (on) $("update-text").innerHTML = esc(t("update.banner", { version: "\u0000" })).replace("\u0000", `<b>${esc(updLatest)}</b>`);
+  }
+  function hideUpdate() {
+    const c = updLoad(); c.dismissed = updLatest; updSave(c);
+    $("update").hidden = true;
+    toast(t("update.hidden"));
+  }
+  async function checkUpdate() {
+    const c = updLoad();
+    if (!SKILL.check_url || D.pinned_today || (c.at && Date.now() - c.at < 864e5)) return;
+    try {
+      const r = await fetch(SKILL.check_url, { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
+      const v = r.ok ? (await r.text()).trim() : "";
+      updSave(Object.assign(updLoad(), { at: Date.now() }, VER_RULE.test(v) ? { latest: v } : {}));
+      showUpdate();
+    } catch (_) { /* offline or blocked: try again next time the page opens */ }
+  }
+  $("update-how").addEventListener("click", openUpdate);
+  $("update-hide").addEventListener("click", hideUpdate);
+  $("update-close").addEventListener("click", () => udlg.close());
+  $("update-done").addEventListener("click", () => udlg.close());
+  udlg.addEventListener("close", () => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) ($("update").hidden ? $("theme") : $("update-how")).focus(); }));
+  showUpdate();
+  checkUpdate();
 
   /* ---------- go ---------- */
   function renderAll(first) {

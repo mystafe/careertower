@@ -32,7 +32,10 @@ dynamic = {
     "time.overdue.": ["one", "other"],
     "apps.count.": ["one", "other"],
     "cv.": ["summary", "experience", "skills", "languages", "education", "present"],
+    "update.kind.": ["plugin", "git", "copy", "other"],
 }
+# read directly as S["..."], not through t()
+used |= {"assistant.default"}
 for prefix, values in dynamic.items():
     used |= {prefix + v for v in values}
 
@@ -51,7 +54,9 @@ for path in langs:
         continue
     other = json.loads(path.read_text(encoding="utf-8"))
     gaps = sorted(k for k in base if k not in other)
-    wrong = sorted(k for k in base if k in other and set(re.findall(r"\{\w+\}", base[k])) != set(re.findall(r"\{\w+\}", other[k])))
+    # {assistant} is filled in for every string, so a language may word a sentence without it
+    marks = lambda v: set(re.findall(r"\{\w+\}", v)) - {"{assistant}"}
+    wrong = sorted(k for k in base if k in other and marks(base[k]) != marks(other[k]))
     if gaps or wrong:
         ok = False
         print(f"{path.name}: missing {gaps or 'none'}; placeholder mismatch {wrong or 'none'}")

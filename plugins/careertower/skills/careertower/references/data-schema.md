@@ -58,6 +58,17 @@ The default is `0.<YY>.<MMDD>` (8 December 2026 → `0.26.1208`). Tokens: `<YYYY
 `<HH>`, `<MIN>`; other text stays as written (40 characters at most). The date and time are the target city's local
 time from `target.timezone`. This is the portal's own build version, not the version of the CareerTower skill.
 
+`assistant` is the name of the assistant running the skill, as people know it. The portal puts it into its hints
+("Ask Codex: “scan for new jobs”"). Plain name, 30 characters at most. Without it the portal says "your assistant".
+
+```json
+"assistant": "Claude"
+```
+
+`update_check` is optional (default `true`). Once a day the portal reads the newest CareerTower version number
+from GitHub and, when it is newer than the installed `VERSION`, shows a short note with update steps for the way
+the skill is installed. Nothing about the person is sent. `false` turns the check off.
+
 ### profile.json
 
 ```json

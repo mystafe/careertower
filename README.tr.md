@@ -152,6 +152,7 @@ Bu kurallar CareerTower'ın parçasıdır ve kapatılamaz:
 - **Verilerin bilgisayarında kalır.** CV'n, taban maaş beklentin, iletişim bilgilerin ve çalışma klasöründeki dosyalar yerel klasöründe kalır. Web aramalarına, URL'lere ya da üçüncü taraf formlara gönderilmez.
 - **Kısıtlı sitelerden veri kazımaz.** CareerTower yalnızca herkese açık ilan sayfalarını okur. Otomatik erişimi yasaklayan sitelerden (LinkedIn dahil) veri kazımaz. Giriş gerektiren siteler için e-posta ilan uyarılarını kullanabilir, oturumu kendin açıp Claude'un yalnızca ilanları okumasını sağlayabilir ya da o siteyi atlayıp şirketlerin kendi kariyer sayfalarına bakabilirsin.
 - **Yazı tipleri.** `portal.html` dosyasını açtığında tarayıcın yazı tiplerini Google Fonts üzerinden yükler. Bu istekte çalışma klasöründeki hiçbir veri gönderilmez.
+- **Güncelleme denetimi.** Portal günde bir kez GitHub'dan CareerTower'ın en yeni sürüm numarasını okur; daha yeni bir sürüm varsa nasıl güncelleyeceğini gösterir. Seninle ilgili hiçbir şey gönderilmez. Kapatmak için asistanından iste (`settings.json` içinde `update_check: false`).
 
 ## Diller ve şehirler
 

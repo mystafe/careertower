@@ -2,6 +2,7 @@
   "schema_version": 1,
   "portal_language": "en",
   "application_language": "en",
+  "assistant": "Claude",
   "home": { "city": "Lisbon", "iata": "LIS" },
   "target": {
     "city": "Berlin", "country": "DE", "iata": "BER",

@@ -32,6 +32,13 @@
 <a class="skip" href="#departures" data-i18n="nav.skip"></a>
 
 <div class="wrap">
+  <aside class="update" id="update" hidden>
+    <p class="update-text" id="update-text"></p>
+    <div class="update-tools">
+      <button type="button" class="btn small primary" id="update-how" data-i18n="update.how"></button>
+      <button type="button" class="icon-btn" id="update-hide">✕</button>
+    </div>
+  </aside>
   <header class="topbar">
     <div class="brand"><b>{{BRAND}}</b><span data-i18n="brand.tagline"></span><i class="ver" id="version" hidden></i></div>
     <div class="tools">
@@ -123,6 +130,23 @@
     <span class="grow"></span>
     <button type="button" class="btn" id="rescan-cancel" data-i18n="rescan.cancel"></button>
     <button type="submit" class="btn primary" form="rescan-form" data-i18n="rescan.submit"></button>
+  </footer>
+</dialog>
+
+<dialog class="drawer update-dlg" id="update-dlg" closedby="any" aria-labelledby="update-title">
+  <header class="drawer-head">
+    <div class="drawer-title">
+      <p class="eyebrow" data-i18n="update.eyebrow"></p>
+      <h1 id="update-title"></h1>
+      <p class="drawer-meta" id="update-meta"></p>
+    </div>
+    <div class="drawer-tools"><button type="button" class="icon-btn" id="update-close">✕</button></div>
+  </header>
+  <div class="drawer-body" id="update-body" tabindex="-1" autofocus></div>
+  <footer class="drawer-foot">
+    <a class="btn" id="update-news" target="_blank" rel="noopener" data-i18n="update.news"></a>
+    <span class="grow"></span>
+    <button type="button" class="btn primary" id="update-done" data-i18n="update.done"></button>
   </footer>
 </dialog>
 

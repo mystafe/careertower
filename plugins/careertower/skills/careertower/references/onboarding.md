@@ -131,6 +131,8 @@ Write `voice.md`:
 3. Optional, in its own short message: "Your portal is called CareerTower. Would you like to give it your own
    name?" Accept any short name (it shows in the page header, the browser tab and the boarding pass). Save it as
    `settings.portal_name`; if they skip or keep the default, leave the field out.
+   Also set `settings.assistant` to your own name as people know it (`Claude`, `Codex`, `Gemini`, …); the
+   portal uses it in its hints ("Ask Claude: scan for new jobs").
 4. Build: `python3 "<skill-dir>/scripts/build_portal.py" <workspace>` (`<skill-dir>` is the folder that holds
    `SKILL.md`). Fix any error it prints.
 5. Tell them where `portal.html` is and suggest opening it in their browser.

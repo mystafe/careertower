@@ -33,6 +33,8 @@ and turns it into a portal they open in any browser. There is no server and no a
 | "Show my portal", "open CareerTower" | Rebuild and give the path |
 | "Where is my CV / my letters?" | The portal's Documents section: the CV built from the profile and every letter, to copy or print as PDF |
 | "Change my city / language / roles / portal name" | Update `settings.json` or `preferences.json`, rebuild |
+| "Update CareerTower", the portal says a new version is out | Update the skill (below) |
+| "Turn off update checks" | Set `settings.update_check` to `false`, rebuild |
 
 If there is no workspace yet, start with onboarding whatever they asked.
 
@@ -48,6 +50,23 @@ python3 "<skill-dir>/scripts/build_portal.py" ~/CareerTower
 - Warnings point at odd fields; an error means required data is missing. Fix and run again.
 - `--lang <code>` overrides the portal language; `--today YYYY-MM-DD` pins the date (screenshots, tests).
 - Output: `<workspace>/portal.html`. Suggest opening it in the browser. It follows the real date when opened.
+
+## Updating CareerTower
+
+The installed version is in `<skill-dir>/VERSION`; the portal compares it once a day with the newest one on GitHub
+and shows how to update. When the person asks you to update, update only the skill, never the workspace:
+
+- Path contains `.claude/plugins` (Claude Code plugin): run `claude plugin marketplace update careertower`, then
+  `claude plugin update careertower@careertower`, and tell them to restart Claude Code.
+- `<skill-dir>` is inside a git clone (also when it is a link made by `tools/install_skill.py`): `git pull` in that
+  clone. If it has local changes, show them and ask before pulling.
+- `<skill-dir>` holds `.careertower-install` (a copy): `git pull` in the clone it came from, then
+  `python3 tools/install_skill.py --copy --force` there. Ask where the clone is if you cannot find it.
+- Anything else: install again the way it was installed (the README's install section), after the person agrees.
+
+Then rebuild the portal. `settings.assistant` holds your own name as people know it (`Claude`, `Codex`, `Gemini`,
+…); the portal uses it in sentences such as "Ask Claude: …". If it is missing or names another assistant, set it
+when you next change `settings.json`.
 
 ## Application news
 
@@ -103,6 +122,7 @@ the table above decides.
 | `references/safety.md` | Fixed rules |
 | `references/data-schema.md` | Workspace file formats |
 | `references/countries.json` | Starting hints per country and city (currency, airport, job sites) |
+| `VERSION` | The installed CareerTower version (the portal checks it for updates) |
 | `scripts/build_portal.py` | Builds the portal (Python standard library only) |
 | `scripts/check_i18n.py` | For contributors: checks UI strings in every language |
 | `assets/portal/`, `assets/i18n/` | The portal template and its UI strings |

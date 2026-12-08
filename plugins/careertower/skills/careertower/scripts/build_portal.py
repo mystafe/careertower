@@ -15,6 +15,7 @@ import datetime as dt
 import hashlib
 import json
 import pathlib
+import re
 import sys
 
 SKILL = pathlib.Path(__file__).resolve().parent.parent
@@ -133,6 +134,61 @@ def portal_version(settings: dict, today: str | None, problems: Problems) -> dic
     return {"version": version, "published": now.strftime("%Y-%m-%d %H:%M"), "published_zone": zone_label}
 
 
+# Where the newest skill version is published. The portal reads this one line once a day (settings.update_check).
+REPO_URL = "https://github.com/mystafe/careertower"
+UPDATE_URL = "https://raw.githubusercontent.com/mystafe/careertower/main/plugins/careertower/skills/careertower/VERSION"
+SKILL_VERSION_RULE = re.compile(r"^\d+(\.\d+){1,3}$")
+# The assistant's name is put into UI sentences, so only plain name characters are allowed.
+ASSISTANT_RULE = re.compile(r"^[\w][\w .\-]{0,29}$")
+
+
+def install_kind() -> str:
+    """How this skill folder was installed, so the portal can show the matching update steps.
+
+    plugin: Claude Code plugin cache · git: inside a clone (also a link made by tools/install_skill.py)
+    copy: a copy made by tools/install_skill.py --copy · other: an agent's own installer, claude.ai, ...
+    """
+    parts = SKILL.parts
+    if any(a == ".claude" and b == "plugins" for a, b in zip(parts, parts[1:])):
+        return "plugin"
+    if (SKILL / ".careertower-install").is_file():
+        return "copy"
+    # the clone's root is three levels up (<root>/plugins/careertower/skills/careertower); a .git higher up
+    # (a home folder kept in git, say) does not make this a CareerTower clone
+    root = SKILL.parents[3] if len(SKILL.parents) > 3 else SKILL
+    if (root / ".git").exists() and (root / "tools" / "install_skill.py").is_file():
+        return "git"
+    return "other"
+
+
+def skill_info(settings: dict, problems: Problems) -> dict:
+    """The installed skill's version and install kind; check_url only when update checks are on."""
+    path = SKILL / "VERSION"
+    version = path.read_text(encoding="utf-8").strip() if path.is_file() else ""
+    if not SKILL_VERSION_RULE.match(version):
+        problems.warn("the skill's VERSION file is missing or not like 0.26.1205; the portal will not check for updates")
+        version = ""
+    info = {"version": version, "install": install_kind(), "repo_url": REPO_URL}
+    check = settings.get("update_check", True)
+    if check not in (True, False):
+        problems.warn("settings.json: update_check should be true or false, using true")
+        check = True
+    if check and version:
+        info["check_url"] = UPDATE_URL
+    return info
+
+
+def assistant_name(settings: dict, problems: Problems) -> str:
+    """settings.assistant: the name of the assistant running the skill (Claude, Codex, ...). Empty = generic wording."""
+    name = settings.get("assistant")
+    if name in (None, ""):
+        return ""
+    if not isinstance(name, str) or not ASSISTANT_RULE.match(name.strip()):
+        problems.warn("settings.json: assistant should be a plain name of 30 characters or fewer (letters, digits, spaces, . -), ignored")
+        return ""
+    return name.strip()
+
+
 def load_workspace(ws: pathlib.Path, problems: Problems) -> dict:
     settings = read_json(ws / "settings.json", problems)
     profile = read_json(ws / "profile.json", problems)
@@ -244,6 +300,8 @@ def build(ws: pathlib.Path, out: pathlib.Path, lang: str | None, today: str | No
     data["workspace_id"] = hashlib.sha1(seed.encode("utf-8")).hexdigest()[:10]
     name = portal_name(data["settings"], problems)
     data["portal_name"] = name
+    data["skill"] = skill_info(data["settings"], problems)
+    data["assistant"] = assistant_name(data["settings"], problems)
 
     portal = ASSETS / "portal"
     html = (portal / "template.html").read_text(encoding="utf-8")

@@ -18,6 +18,7 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import pathlib
 import re
@@ -75,6 +76,15 @@ def check(skill: pathlib.Path) -> list[str]:
     extra = sorted(set(fields) - SPEC_FIELDS)
     if extra:
         problems.append(f"frontmatter fields outside the Agent Skills spec: {', '.join(extra)}")
+    version_file = skill / "VERSION"
+    version = version_file.read_text(encoding="utf-8").strip() if version_file.is_file() else ""
+    manifest = skill.parent.parent / ".claude-plugin" / "plugin.json"
+    if not re.match(r"^\d+(\.\d+){1,3}$", version):
+        problems.append("VERSION is missing or not a version like 0.26.1205")
+    elif manifest.is_file():
+        listed = json.loads(manifest.read_text(encoding="utf-8")).get("version")
+        if listed != version:
+            problems.append(f"VERSION says {version} but .claude-plugin/plugin.json says {listed}; keep them the same")
     for path in sorted(skill.rglob("*.md")):
         text = path.read_text(encoding="utf-8")
         for pattern, label in CLAUDE_ONLY:
