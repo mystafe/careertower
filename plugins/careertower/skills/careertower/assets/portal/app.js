@@ -63,8 +63,8 @@
   /* A mark is "merged" once the workspace itself says the same thing; then the browser copy is dropped. */
   const merged = (id, m) => (m === "applied" && appByJob[id]) || (m === "skip" && jobById[id] && jobById[id].status === "skipped");
   for (const [id, m] of Object.entries(state.marks)) if (merged(id, m) || !jobById[id]) delete state.marks[id];
-  /* A rescan request is answered once scans.json names it, or once a scan dated after it is in the workspace. */
-  if (state.rescan && scans.some((s) => s.request === state.rescan.requested || (s.date || "") > String(state.rescan.requested).slice(0, 10))) state.rescan = null;
+  /* A rescan request is answered once a scan in scans.json names it. */
+  if (state.rescan && scans.some((s) => s.request === state.rescan.requested)) state.rescan = null;
 
   function jobState(j) {
     const a = appByJob[j.id], mark = state.marks[j.id];
@@ -470,8 +470,8 @@
     const beside = wide.matches && scan.offsetHeight > 0 && pass.getBoundingClientRect().left >= dep.getBoundingClientRect().right - 1;
     const first = appPage * appSize;
     const keep = document.activeElement && pass.contains(document.activeElement) ? document.activeElement.dataset.id || document.activeElement.dataset.page : null;
-    const set = (n) => { appSize = n; appPage = Math.floor(first / n); renderPassport(); };
-    const before = appSize;
+    let redrawn = false;
+    const set = (n) => { appSize = n; appPage = Math.floor(first / n); renderPassport(); redrawn = true; };
     if (!beside) { if (appSize !== PAGE) set(PAGE); }
     else if (pass.querySelector(".apps")) {
       // heights, not positions: the radar block may be stuck to the top of the screen
@@ -483,7 +483,7 @@
       while (guard++ < 60 && appSize < appTotal && full() && pass.offsetHeight + rowH() + 4 <= leftH) set(appSize + 1);
       while (guard++ < 120 && appSize > PAGE && pass.offsetHeight > leftH + 2) set(appSize - 1);
     }
-    if (appSize !== before && keep) (pass.querySelector(`[data-id="${CSS.escape(keep)}"], [data-page="${CSS.escape(keep)}"]`) || pass.querySelector(".app-row"))?.focus();
+    if (redrawn && keep) (pass.querySelector(`[data-id="${CSS.escape(keep)}"], [data-page="${CSS.escape(keep)}"]`) || pass.querySelector(".app-row"))?.focus();
   }
   {
     let timer = 0;
@@ -581,9 +581,14 @@
     if (!b) return;
     const fs = b.closest("fieldset");
     for (const c of fs.querySelectorAll("input[type=checkbox]")) c.checked = b.dataset.all === "1";
-    fs.classList.remove("bad");
+    if (b.dataset.all === "1") clearBad(fs);
   });
-  $("rescan-form").addEventListener("change", (e) => { const fs = e.target.closest("fieldset"); if (fs && fs.classList.contains("bad")) { fs.classList.remove("bad"); $("rescan-msg").textContent = ""; } });
+  const clearBad = (fs) => {
+    if (!fs.classList.contains("bad")) return;
+    fs.classList.remove("bad"); fs.removeAttribute("aria-describedby");
+    if (!$("rescan-form").querySelector(".bad")) $("rescan-msg").textContent = "";
+  };
+  $("rescan-form").addEventListener("change", (e) => { const fs = e.target.closest("fieldset"); if (fs && e.target.checked) clearBad(fs); });
   $("rescan-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const f = $("rescan-form");
@@ -592,7 +597,7 @@
     // a scan needs somewhere and something to look for, unless the free text says it
     const empty = ["locations", "roles"].filter((g) => f.querySelector(`input[name="${g}"]`) && !pick(g).length);
     if (empty.length && !extra) {
-      for (const g of empty) f.querySelector(`fieldset[data-g="${g}"]`).classList.add("bad");
+      for (const g of empty) { const fs = f.querySelector(`fieldset[data-g="${g}"]`); fs.classList.add("bad"); fs.setAttribute("aria-describedby", "rescan-msg"); }
       $("rescan-msg").textContent = t("rescan.need");
       f.querySelector(`input[name="${empty[0]}"]`).focus();
       return;

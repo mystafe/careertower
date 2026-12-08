@@ -317,7 +317,7 @@ select {
 .opt { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; line-height: 1.25; overflow-wrap: anywhere; }
 .opt:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 .opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.opt input { margin: 0; flex: none; accent-color: var(--accent); }
+.opt input { margin: 0; flex: none; }
 .opt.solo { border-radius: 12px; align-items: flex-start; }
 .opt.solo input { margin-top: 2px; }
 .rescan-group.bad .opt { border-color: var(--bad); }
@@ -325,7 +325,8 @@ select {
 .rescan-extra label { font-weight: 600; }
 .rescan-extra textarea { width: 100%; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; resize: vertical; }
 .rescan-msg { margin: 0; flex: 1 1 100%; color: var(--bad); font-weight: 600; font-size: .9rem; }
-.rescan-msg:empty { display: none; }
+/* stays in the accessibility tree while empty, so the message is announced when it arrives */
+.rescan-msg:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (prefers-reduced-motion: no-preference) {
   .drawer[open] { animation: drawer-in .28s cubic-bezier(.2,.8,.2,1); }
   .drawer[open]::backdrop { animation: amb-in .28s ease-out; }
@@ -1131,8 +1132,8 @@ const Ambience = (() => {
   /* A mark is "merged" once the workspace itself says the same thing; then the browser copy is dropped. */
   const merged = (id, m) => (m === "applied" && appByJob[id]) || (m === "skip" && jobById[id] && jobById[id].status === "skipped");
   for (const [id, m] of Object.entries(state.marks)) if (merged(id, m) || !jobById[id]) delete state.marks[id];
-  /* A rescan request is answered once scans.json names it, or once a scan dated after it is in the workspace. */
-  if (state.rescan && scans.some((s) => s.request === state.rescan.requested || (s.date || "") > String(state.rescan.requested).slice(0, 10))) state.rescan = null;
+  /* A rescan request is answered once a scan in scans.json names it. */
+  if (state.rescan && scans.some((s) => s.request === state.rescan.requested)) state.rescan = null;
 
   function jobState(j) {
     const a = appByJob[j.id], mark = state.marks[j.id];
@@ -1538,8 +1539,8 @@ const Ambience = (() => {
     const beside = wide.matches && scan.offsetHeight > 0 && pass.getBoundingClientRect().left >= dep.getBoundingClientRect().right - 1;
     const first = appPage * appSize;
     const keep = document.activeElement && pass.contains(document.activeElement) ? document.activeElement.dataset.id || document.activeElement.dataset.page : null;
-    const set = (n) => { appSize = n; appPage = Math.floor(first / n); renderPassport(); };
-    const before = appSize;
+    let redrawn = false;
+    const set = (n) => { appSize = n; appPage = Math.floor(first / n); renderPassport(); redrawn = true; };
     if (!beside) { if (appSize !== PAGE) set(PAGE); }
     else if (pass.querySelector(".apps")) {
       // heights, not positions: the radar block may be stuck to the top of the screen
@@ -1551,7 +1552,7 @@ const Ambience = (() => {
       while (guard++ < 60 && appSize < appTotal && full() && pass.offsetHeight + rowH() + 4 <= leftH) set(appSize + 1);
       while (guard++ < 120 && appSize > PAGE && pass.offsetHeight > leftH + 2) set(appSize - 1);
     }
-    if (appSize !== before && keep) (pass.querySelector(`[data-id="${CSS.escape(keep)}"], [data-page="${CSS.escape(keep)}"]`) || pass.querySelector(".app-row"))?.focus();
+    if (redrawn && keep) (pass.querySelector(`[data-id="${CSS.escape(keep)}"], [data-page="${CSS.escape(keep)}"]`) || pass.querySelector(".app-row"))?.focus();
   }
   {
     let timer = 0;
@@ -1649,9 +1650,14 @@ const Ambience = (() => {
     if (!b) return;
     const fs = b.closest("fieldset");
     for (const c of fs.querySelectorAll("input[type=checkbox]")) c.checked = b.dataset.all === "1";
-    fs.classList.remove("bad");
+    if (b.dataset.all === "1") clearBad(fs);
   });
-  $("rescan-form").addEventListener("change", (e) => { const fs = e.target.closest("fieldset"); if (fs && fs.classList.contains("bad")) { fs.classList.remove("bad"); $("rescan-msg").textContent = ""; } });
+  const clearBad = (fs) => {
+    if (!fs.classList.contains("bad")) return;
+    fs.classList.remove("bad"); fs.removeAttribute("aria-describedby");
+    if (!$("rescan-form").querySelector(".bad")) $("rescan-msg").textContent = "";
+  };
+  $("rescan-form").addEventListener("change", (e) => { const fs = e.target.closest("fieldset"); if (fs && e.target.checked) clearBad(fs); });
   $("rescan-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const f = $("rescan-form");
@@ -1660,7 +1666,7 @@ const Ambience = (() => {
     // a scan needs somewhere and something to look for, unless the free text says it
     const empty = ["locations", "roles"].filter((g) => f.querySelector(`input[name="${g}"]`) && !pick(g).length);
     if (empty.length && !extra) {
-      for (const g of empty) f.querySelector(`fieldset[data-g="${g}"]`).classList.add("bad");
+      for (const g of empty) { const fs = f.querySelector(`fieldset[data-g="${g}"]`); fs.classList.add("bad"); fs.setAttribute("aria-describedby", "rescan-msg"); }
       $("rescan-msg").textContent = t("rescan.need");
       f.querySelector(`input[name="${empty[0]}"]`).focus();
       return;

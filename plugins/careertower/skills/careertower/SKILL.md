@@ -80,7 +80,7 @@ named `careertower-changes-YYYY-MM-DD.json` (usually in their downloads folder; 
   request, as `references/job-scan.md` describes under "Scan requested from the portal".
 
 Rebuild. Marks that the workspace now reflects disappear from the page on its own; so does the scan request, once
-`scans.json` has an entry whose `request` is its `requested` value (or any scan dated after it).
+`scans.json` has an entry whose `request` is its `requested` value.
 
 ## Short commands
 

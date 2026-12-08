@@ -308,7 +308,7 @@ select {
 .opt { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; line-height: 1.25; overflow-wrap: anywhere; }
 .opt:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 .opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.opt input { margin: 0; flex: none; accent-color: var(--accent); }
+.opt input { margin: 0; flex: none; }
 .opt.solo { border-radius: 12px; align-items: flex-start; }
 .opt.solo input { margin-top: 2px; }
 .rescan-group.bad .opt { border-color: var(--bad); }
@@ -316,7 +316,8 @@ select {
 .rescan-extra label { font-weight: 600; }
 .rescan-extra textarea { width: 100%; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; resize: vertical; }
 .rescan-msg { margin: 0; flex: 1 1 100%; color: var(--bad); font-weight: 600; font-size: .9rem; }
-.rescan-msg:empty { display: none; }
+/* stays in the accessibility tree while empty, so the message is announced when it arrives */
+.rescan-msg:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (prefers-reduced-motion: no-preference) {
   .drawer[open] { animation: drawer-in .28s cubic-bezier(.2,.8,.2,1); }
   .drawer[open]::backdrop { animation: amb-in .28s ease-out; }
