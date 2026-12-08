@@ -6,16 +6,17 @@
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CHROME=${CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
-OUT="$ROOT/docs/screenshots"
+OUT=${OUT:-"$ROOT/docs/screenshots"}
 TMP=$(mktemp -d)
 python3 "$ROOT/plugins/careertower/skills/careertower/scripts/build_portal.py" "$ROOT/examples/ana" --today 2026-12-02 >/dev/null
 PAGE="$ROOT/examples/ana/portal.html"
 
-# Departures view: hide everything above the board and select a job with a cover letter.
+# Departures view: only the board, with the job drawer open on a job that has a cover letter.
 python3 - "$PAGE" "$TMP/board.html" <<'PY'
 import sys, pathlib
 s = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
-inject = ("<style>.topbar,#sky,#ticket,#gauges,.duo,#notes,.foot{display:none!important}</style>"
+inject = ("<style>.topbar,#sky,#ticket,#gauges,#passport,#scan,#documents,#notes,.foot{display:none!important}"
+          ".field{display:block!important}</style>"
           "<script>document.querySelector('[data-f=all]').click();"
           "document.querySelector('.row[data-id=\"tidewell-pay-senior-product-designer\"]').click();scrollTo(0,0)</script>")
 pathlib.Path(sys.argv[2]).write_text(s.replace("</body>", inject + "</body>", 1), encoding="utf-8")

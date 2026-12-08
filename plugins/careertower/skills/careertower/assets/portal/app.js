@@ -37,6 +37,17 @@
   const fmtDay = (iso) => (iso ? dayFmt.format(asDate(iso)) : "");
   const daysFrom = (iso) => Math.round((asDate(iso) - today) / 864e5);
   const ago = (iso) => { const n = -daysFrom(iso); return n <= 0 ? t("scan.today") : n === 1 ? t("scan.yesterday") : t("scan.days_ago", { n }); };
+  /* Full dates ("Oct 30, 2026" / "30 Eki 2026") and relative days ("in 3 days" / "3 gün sonra") come from Intl,
+     so every language gets its own order and month names without a table in this file. */
+  const fullFmt = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", year: "numeric" });
+  const wdayFmt = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short" });
+  const fmtFull = (iso) => (iso ? fullFmt.format(asDate(iso)) : "");
+  const relFmt = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+  const plural = (base, n) => {
+    const form = (() => { try { return new Intl.PluralRules(lang).select(n); } catch (_) { return "other"; } })();
+    return t(S[base + "." + form] ? base + "." + form : base + ".other", { n });
+  };
+  const relDay = (iso) => { const n = daysFrom(iso); return n < 0 ? plural("time.overdue", -n) : relFmt.format(n, "day"); };
   const money = (v, cur) => { try { return new Intl.NumberFormat(lang, { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(v); } catch (_) { return v + " " + cur; } };
 
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
@@ -228,21 +239,49 @@
   $("board").addEventListener("click", (e) => {
     const r = e.target.closest(".row[data-id]");
     if (!r) return;
-    select(r.dataset.id, true);
+    openDetail(r.dataset.id, visibleJobs().map((j) => j.id));
   });
 
-  function select(id, scroll) {
+  /* Highlights the job on the board and, if the drawer is open, shows it there. */
+  function select(id) {
     state.selected = id; save();
     $("board").querySelectorAll(".row[data-id]").forEach((r) => { const on = r.dataset.id === id; r.classList.toggle("on", on); r.setAttribute("aria-pressed", on); });
-    renderDetail();
-    if (scroll) $("detail").scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+    if (dlg.open) renderDetail();
   }
 
-  /* ---------- job detail ---------- */
+  /* ---------- job detail: a drawer (native modal dialog) with ‹ › through the list it was opened from ---------- */
+  const dlg = $("detail");
+  let navList = [];
+  function openDetail(id, list) {
+    if (!jobById[id]) return;
+    navList = [...new Set(list || [])].filter((x) => jobById[x]);
+    state.selected = id;
+    select(id);
+    renderDetail();
+    if (!dlg.open) { try { dlg.showModal(); } catch (_) { dlg.setAttribute("open", ""); } }
+    $("detail-body").scrollTop = 0;
+  }
+  function navStep(d) {
+    const i = navList.indexOf(state.selected), n = i + d;
+    if (i < 0 || n < 0 || n >= navList.length) return;
+    select(navList[n]);
+    $("detail-body").scrollTop = 0;
+  }
+  const activeStage = (s) => STAGES.includes(s) || s === "no-reply";
+
   function renderDetail() {
     const j = jobById[state.selected];
-    if (!j) { $("detail").innerHTML = `<p class="eyebrow">${esc(t("detail.eyebrow"))}</p><p class="muted">${esc(t("detail.pick"))}</p>`; return; }
+    if (!j) return;
     const s = jobState(j), app = appByJob[j.id], url = safeUrl(j.url), letter = letters[j.id];
+    const i = navList.indexOf(j.id), n = navList.length;
+    $("detail-nav").hidden = n < 2 || i < 0;
+    $("detail-pos").textContent = i < 0 ? "" : `${i + 1} / ${n}`;
+    $("detail-prev").disabled = i <= 0;
+    $("detail-next").disabled = i < 0 || i >= n - 1;
+    $("detail-company").textContent = upper(j.company);
+    $("detail-title").textContent = j.title || "";
+    $("detail-meta").innerHTML = [j.location, j.work_mode && t("mode." + j.work_mode), j.source].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("");
+
     const floor = prefs.salary_floor;
     let salary = `<span class="chip-s">${esc(t("detail.salary.none"))}</span>`;
     if (j.salary_min || j.salary_max) {
@@ -252,79 +291,162 @@
       const low = floor && floor.currency === j.salary_currency && floor.period === j.salary_period && (j.salary_max || j.salary_min) < floor.min;
       salary = `<span class="chip-s${low ? " warn" : ""}">${esc(range + per + src)}${low ? ` · ${esc(t("detail.below_floor"))}` : ""}</span>`;
     }
+    const cards = [];
+    if (app && app.applied) cards.push(`<div class="card"><span class="eyebrow">${esc(t("detail.applied"))}</span><b><time datetime="${esc(app.applied)}">${esc(fmtFull(app.applied))}</time></b><span class="small muted">${esc(relFmt.format(daysFrom(app.applied), "day"))}</span></div>`);
+    if (app && app.due && activeStage(app.stage || "applied")) {
+      const late = daysFrom(app.due) < 0;
+      cards.push(`<div class="card"><span class="eyebrow">${esc(t("detail.followup"))}</span><b><time datetime="${esc(app.due)}">${esc(fmtFull(app.due))}</time></b><span class="small${late ? " late" : " muted"}">${esc(relDay(app.due))}</span>${app.next_step ? `<span class="small muted clamp" title="${esc(app.next_step)}">${esc(app.next_step)}</span>` : ""}</div>`);
+    }
+    const dates = [[t("detail.first_seen"), j.first_seen], [t("detail.last_checked"), j.last_checked]].filter(([, v]) => v);
+    $("detail-body").innerHTML = `
+      <div class="drawer-top">
+        <div class="chips-s">
+          <span class="chip-s s-${esc(s)}">${esc(stateLabel(s))}</span>
+          ${j.priority ? `<span class="chip-s">${esc(t("detail.priority", { n: j.priority }))}</span>` : ""}
+          ${salary}
+        </div>
+        <div class="fit-dial" style="--fit:${j.fit ?? 0}" role="img" aria-label="${esc(t("detail.fit"))} ${esc(j.fit ?? "")}"><b>${esc(j.fit ?? "--")}</b><span>${esc(t("detail.fit"))}</span></div>
+      </div>
+      ${cards.length ? `<div class="cards">${cards.join("")}</div>` : ""}
+      ${j.fit_reason ? `<section><h3>${esc(t("detail.why"))}</h3><p>${esc(j.fit_reason)}</p></section>` : ""}
+      ${j.company_note ? `<section><h3>${esc(t("detail.company"))}</h3><p>${esc(j.company_note)}</p></section>` : ""}
+      ${j.notes || (app && app.notes) ? `<section><h3>${esc(t("detail.notes"))}</h3><p>${esc([j.notes, app && app.notes].filter(Boolean).join(" · "))}</p></section>` : ""}
+      <section class="letter">
+        <h3>${esc(t("detail.letter"))}</h3>
+        ${letter ? `<pre id="letter-text" tabindex="0">${esc(letter)}</pre>` : `<p class="muted">${esc(t("detail.no_letter", { company: j.company }))}</p>`}
+      </section>
+      ${dates.length ? `<dl class="dates">${dates.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd><time datetime="${esc(v)}">${esc(fmtFull(v))}</time></dd></div>`).join("")}</dl>` : ""}`;
     const markSel = app ? "" : `
       <label class="mark"><span>${esc(t("detail.mark"))}</span>
         <select id="mark">${["none", "applied", "skip"].map((m) => `<option value="${m}"${(state.marks[j.id] || "none") === m ? " selected" : ""}>${esc(t("detail.mark." + m))}</option>`).join("")}</select>
       </label>`;
-    $("detail").innerHTML = `
-      <div class="detail-head">
-        <div>
-          <p class="eyebrow">${esc(t("detail.eyebrow"))}</p>
-          <h2>${esc(j.title)}</h2>
-          <p class="company">${esc(j.company)}${j.location ? ` · ${esc(j.location)}` : ""}</p>
-        </div>
-        <div class="fit-dial" style="--fit:${j.fit ?? 0}" role="img" aria-label="${esc(t("detail.fit"))} ${esc(j.fit ?? "")}"><b>${esc(j.fit ?? "--")}</b><span>${esc(t("detail.fit"))}</span></div>
-      </div>
-      <div class="chips-s">
-        <span class="chip-s s-${esc(s)}">${esc(stateLabel(s))}</span>
-        ${j.work_mode ? `<span class="chip-s">${esc(t("mode." + j.work_mode))}</span>` : ""}
-        ${j.priority ? `<span class="chip-s">${esc(t("detail.priority", { n: j.priority }))}</span>` : ""}
-        ${salary}
-        ${j.first_seen ? `<span class="chip-s">${esc(t("detail.seen", { date: fmtDay(j.first_seen) }))}</span>` : ""}
-      </div>
-      <div class="detail-grid">
-        <div class="detail-text">
-          ${j.fit_reason ? `<h3>${esc(t("detail.why"))}</h3><p>${esc(j.fit_reason)}</p>` : ""}
-          ${j.company_note ? `<h3>${esc(t("detail.company"))}</h3><p>${esc(j.company_note)}</p>` : ""}
-          ${j.notes || (app && app.notes) ? `<h3>${esc(t("detail.notes"))}</h3><p>${esc([j.notes, app && app.notes].filter(Boolean).join(" · "))}</p>` : ""}
-          <div class="actions">
-            ${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t("detail.open"))} ↗</a>` : ""}
-            ${markSel}
-          </div>
-        </div>
-        <div class="letter">
-          <div class="letter-head"><h3>${esc(t("detail.letter"))}</h3>${letter ? `<button type="button" class="btn" id="copy-letter">${esc(t("detail.copy"))}</button>` : ""}</div>
-          ${letter ? `<pre id="letter-text" tabindex="0">${esc(letter)}</pre>` : `<p class="muted">${esc(t("detail.no_letter", { company: j.company }))}</p>`}
-        </div>
-      </div>`;
-    const mark = $("mark");
-    if (mark) mark.addEventListener("change", () => {
-      if (mark.value === "none") delete state.marks[j.id]; else state.marks[j.id] = mark.value;
-      save(); renderAll(false); toast(t("notes.saved"));
-    });
-    const copy = $("copy-letter");
-    if (copy) copy.addEventListener("click", () => {
-      const done = () => { copy.textContent = t("detail.copied"); setTimeout(() => { copy.textContent = t("detail.copy"); }, 1600); };
-      const fallback = () => { const r = document.createRange(); r.selectNodeContents($("letter-text")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast(t("detail.copy_failed")); };
-      try { navigator.clipboard.writeText(letter).then(done, fallback); } catch (_) { fallback(); }
-    });
+    $("detail-foot").innerHTML = `
+      ${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t("detail.open"))} ↗</a>` : ""}
+      ${markSel}
+      <span class="grow"></span>
+      ${letter ? `<button type="button" class="btn" id="copy-letter">${esc(t("detail.copy_letter"))}</button>` : ""}`;
   }
 
-  /* ---------- passport ---------- */
+  $("detail-close").setAttribute("aria-label", t("detail.close"));
+  $("detail-prev").setAttribute("aria-label", t("detail.prev"));
+  $("detail-next").setAttribute("aria-label", t("detail.next"));
+  dlg.addEventListener("click", (e) => {
+    if (e.target.closest("#detail-close")) { dlg.close(); return; }
+    if (e.target.closest("#detail-prev")) { navStep(-1); return; }
+    if (e.target.closest("#detail-next")) { navStep(1); return; }
+    const copy = e.target.closest("#copy-letter");
+    if (!copy) return;
+    const letter = letters[state.selected];
+    const done = () => { copy.textContent = t("detail.copied"); setTimeout(() => { copy.textContent = t("detail.copy_letter"); }, 1600); };
+    const fallback = () => { const pre = $("letter-text"); if (!pre) return; const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast(t("detail.copy_failed")); };
+    try { navigator.clipboard.writeText(letter).then(done, fallback); } catch (_) { fallback(); }
+  });
+  dlg.addEventListener("change", (e) => {
+    if (e.target.id !== "mark") return;
+    const id = state.selected;
+    if (e.target.value === "none") delete state.marks[id]; else state.marks[id] = e.target.value;
+    save(); renderAll(false); toast(t("notes.saved"));
+    const again = $("mark"); if (again) again.focus();
+  });
+  dlg.addEventListener("keydown", (e) => {
+    if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (e.target.closest("input, select, textarea") || $("detail-nav").hidden) return;
+    e.preventDefault();
+    navStep(e.key === "ArrowLeft" ? -1 : 1);
+  });
+  /* Click outside closes it: closedby="any" where supported, this where not (press and release both outside). */
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    const outside = (e) => { const r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    let pressedOutside = false;
+    dlg.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+    dlg.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) dlg.close(); });
+  }
+  /* ---------- passport: stamps, then every application grouped by its follow-up day, ten to a page ---------- */
+  const STAMP_MAX = 6, PAGE = 10;
+  let appPage = 0, appKeys = [];
+  const isDone = (e) => e.stage === "rejected" || e.stage === "withdrawn";
+  function appEntries() {
+    const list = apps.map((a) => {
+      const j = jobById[a.job_id];
+      return { id: j ? j.id : null, company: a.company || (j && j.company) || "", title: a.title || (j && j.title) || "", stage: a.stage || "applied", due: a.due, next: a.next_step, applied: a.applied, pr: j && j.priority };
+    });
+    for (const [id, m] of Object.entries(state.marks)) {
+      if (m !== "applied" || appByJob[id] || !jobById[id]) continue;
+      const j = jobById[id];
+      list.push({ id, company: j.company, title: j.title, stage: "applied", pending: true, pr: j.priority });
+    }
+    // overdue, then dated (soonest first), then no date, then closed (newest first)
+    const rank = (e) => (isDone(e) ? 3 : !e.due ? 2 : daysFrom(e.due) < 0 ? 0 : 1);
+    return list.sort((a, b) => rank(a) - rank(b)
+      || (rank(a) < 2 ? a.due.localeCompare(b.due) : (b.applied || "").localeCompare(a.applied || ""))
+      || a.company.localeCompare(b.company));
+  }
+  const groupOf = (e) => (isDone(e) ? ["closed", t("apps.group.closed")]
+    : !e.due ? ["none", t("apps.group.none")]
+    : daysFrom(e.due) < 0 ? ["late", t("apps.group.overdue")]
+    : [e.due, wdayFmt.format(asDate(e.due)) + " · " + relDay(e.due)]);
+
   function renderPassport() {
     const stamps = apps.slice().sort((a, b) => (b.applied || "").localeCompare(a.applied || ""));
     const pending = Object.entries(state.marks).filter(([id, m]) => m === "applied" && !appByJob[id] && jobById[id]);
     const r = Sky.seeded(D.workspace_id + "stamps");
     const stamp = (company, stage, date, extra = "") => `<div class="stamp s-${esc(stage)}${extra}" style="--r:${(r() * 16 - 8).toFixed(1)}deg"><b>${esc(upper(company))}</b><span>${esc(t("stage." + stage))}</span><em>${esc(date)}</em></div>`;
-    const due = apps.filter((a) => STAGES.includes(a.stage) && a.due && a.next_step && daysFrom(a.due) <= 3).sort((a, b) => a.due.localeCompare(b.due));
+    const all = [...pending.map(([id]) => stamp(jobById[id].company, "applied", "· · ·", " pending")), ...stamps.map((a) => stamp(a.company, a.stage || "applied", fmtDay(a.applied)))];
+    const more = all.length - STAMP_MAX;
+
+    const entries = appEntries();
+    appKeys = entries.filter((e) => e.id).map((e) => e.id);
+    const pages = Math.max(1, Math.ceil(entries.length / PAGE));
+    appPage = Math.min(Math.max(0, appPage), pages - 1);
+    const from = appPage * PAGE, shown = entries.slice(from, from + PAGE);
+    const counts = {};
+    for (const e of entries) { const [k] = groupOf(e); counts[k] = (counts[k] || 0) + 1; }
+    const row = (e) => {
+      const late = e.due && !isDone(e) && daysFrom(e.due) < 0;
+      const inner = `
+        <span class="pr${e.pr ? " pr-" + esc(e.pr) : ""}" ${e.pr ? `title="${esc(t("detail.priority", { n: e.pr }))}"` : "aria-hidden=\"true\""}>${e.pr ? `<span class="sr">${esc(t("detail.priority", { n: e.pr }))}: </span>${esc(e.pr)}` : ""}</span>
+        <span class="app-name"><b>${esc(e.company)}</b><span class="muted">${esc(e.title)}</span>${e.next && !isDone(e) ? `<span class="app-next">${esc(e.next)}</span>` : ""}</span>
+        <span class="app-side"><span class="chip-s s-${esc(e.stage)}">${esc(t("stage." + e.stage))}</span>${late ? `<span class="when late">${esc(fmtDay(e.due))}</span>` : e.pending ? `<span class="when">${esc(t("apps.pending"))}</span>` : ""}</span>`;
+      return `<li>${e.id ? `<button type="button" class="app-row" data-id="${esc(e.id)}">${inner}</button>` : `<div class="app-row">${inner}</div>`}</li>`;
+    };
+    let list = "", last = null;
+    for (const e of shown) {
+      const [k, label] = groupOf(e);
+      if (k !== last) { list += `<li class="app-group${k === "late" ? " late" : k === "none" || k === "closed" ? " quiet" : ""}"><span>${esc(label)}</span><span>${esc(plural("apps.count", counts[k]))}</span></li>`; last = k; }
+      list += row(e);
+    }
     $("passport").innerHTML = `
       <div class="block-head"><p class="eyebrow">${esc(t("passport.eyebrow"))}</p><h2 class="flip" id="passport-title">${esc(t("passport.title"))}</h2></div>
-      ${stamps.length || pending.length
-        ? `<div class="stamps">${stamps.map((a) => stamp(a.company, a.stage || "applied", fmtDay(a.applied))).join("")}${pending.map(([id]) => stamp(jobById[id].company, "applied", "· · ·", " pending")).join("")}</div>`
+      ${all.length ? `<div class="stamps">${all.slice(0, STAMP_MAX).join("")}${more > 0 ? `<span class="stamp-more">${esc(t("passport.more", { n: more }))}</span>` : ""}</div>`
         : `<p class="muted">${esc(t("passport.empty"))}</p>`}
-      <h3>${esc(t("passport.followups"))}</h3>
-      ${due.length ? `<ul class="followups">${due.map((a) => { const n = daysFrom(a.due); return `<li><span class="when${n < 0 ? " late" : ""}">${esc(n < 0 ? t("passport.overdue") : t("passport.due", { date: fmtDay(a.due) }))}</span><span>${esc(a.next_step)}</span><b>${esc(a.company)}</b></li>`; }).join("")}</ul>`
-                   : `<p class="muted">${esc(t("passport.none_due"))}</p>`}`;
+      ${entries.length ? `<h3>${esc(t("apps.title"))}</h3>
+      <ul class="apps">${list}</ul>
+      ${pages > 1 ? `<div class="pager"><button type="button" class="icon-btn" data-page="-1" aria-label="${esc(t("apps.prev_page"))}"${appPage === 0 ? " disabled" : ""}>‹</button><span aria-live="polite">${esc(t("apps.range", { from: from + 1, to: from + shown.length, n: entries.length }))}</span><button type="button" class="icon-btn" data-page="1" aria-label="${esc(t("apps.next_page"))}"${appPage >= pages - 1 ? " disabled" : ""}>›</button></div>` : ""}` : ""}`;
   }
+  $("passport").addEventListener("click", (e) => {
+    const p = e.target.closest("[data-page]");
+    if (p) {
+      appPage += Number(p.dataset.page);
+      renderPassport();
+      const again = $("passport").querySelector(`[data-page="${p.dataset.page}"]`);
+      (again && !again.disabled ? again : $("passport").querySelector(".app-row"))?.focus();
+      return;
+    }
+    const b = e.target.closest(".app-row[data-id]");
+    if (b) openDetail(b.dataset.id, appKeys);
+  });
 
-  /* ---------- last scan ---------- */
+  /* ---------- last scan: the radar's dots are the new jobs; closer to the middle means a better fit ---------- */
   function renderScan() {
     const head = `<div class="block-head"><p class="eyebrow">${esc(t("scan.eyebrow"))}</p><h2 class="flip" id="scan-title">${esc(t("scan.title"))}</h2></div>`;
     if (!lastScan) { $("scan").innerHTML = head + `<p class="muted">${esc(t("scan.never"))}</p>`; return; }
     const fresh = (lastScan.new || []).map((id) => jobById[id]).filter(Boolean);
     const older = scans.slice(0, -1).reverse();
-    $("scan").innerHTML = head + `
-      <div class="radar" aria-hidden="true"><i class="sweep"></i>${fresh.map((_, i) => `<b style="--a:${(i * 137) % 360}deg;--d:${0.35 + ((i * 29) % 50) / 100}"></b>`).join("")}</div>
+    const dist = (fit) => Math.min(0.9, Math.max(0.18, (100 - (fit ?? 40)) / 45)).toFixed(2);
+    $("scan").innerHTML = `
+      <div class="scan-top">${head}
+        <div class="radar"${fresh.length ? ` role="group" aria-label="${esc(t("scan.radar"))}"` : ` aria-hidden="true"`}><i class="sweep" aria-hidden="true"></i>${fresh.map((j, i) => `<button type="button" class="blip" data-id="${esc(j.id)}" style="--a:${(i * 137) % 360}deg;--d:${dist(j.fit)}" title="${esc(j.company)} · ${esc(j.title)}" aria-label="${esc(t("scan.blip", { company: j.company, role: j.title, fit: j.fit ?? "--" }))}"></button>`).join("")}</div>
+      </div>
       <p class="scan-when"><b>${esc(fmtDay(lastScan.date))}</b> · ${esc(ago(lastScan.date))}</p>
       ${lastScan.summary ? `<p>${esc(lastScan.summary)}</p>` : ""}
       <p class="lbl">${esc(t("scan.sources"))}</p>
@@ -333,8 +455,11 @@
       ${fresh.length ? `<ul class="fresh">${fresh.map((j) => `<li><button type="button" class="link" data-id="${esc(j.id)}">${esc(j.company)} · ${esc(j.title)}</button><span class="fit-s">${esc(j.fit ?? "")}</span></li>`).join("")}</ul>` : `<p class="muted">${esc(t("scan.none_new"))}</p>`}
       ${older.length ? `<details><summary>${esc(t("scan.history"))}</summary><ul class="history">${older.map((s) => `<li><b>${esc(fmtDay(s.date))}</b> ${esc(s.summary || "")}</li>`).join("")}</ul></details>` : ""}`;
   }
-  $("scan").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (!b) return; state.filter = "all"; renderFilters(); renderBoard(); select(b.dataset.id, true); });
-
+  $("scan").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-id]");
+    if (!b) return;
+    openDetail(b.dataset.id, (lastScan.new || []).filter((id) => jobById[id]));
+  });
   /* ---------- notes and export ---------- */
   const snapshot = () => JSON.stringify({ marks: state.marks, notes: state.notes });
   const pendingCount = () => Object.keys(state.marks).length + (state.notes.trim() ? 1 : 0);
@@ -416,30 +541,54 @@
     if ((p.skills || []).length) out.push(cvT("cv.skills").toUpperCase(), p.skills.join(" · "), "");
     return out.filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n").trim();
   }
-  function docItems() {
-    const items = [{ id: "cv", kind: "cv", title: profile.name || t("docs.kind.cv"), sub: t("docs.kind.cv") }];
+  /* Letters in three groups: drafts still waiting to be sent, letters already sent (with the stage they reached)
+     and parked ones (the job was skipped or closed, with the reason from the notes). The CV stays on top. */
+  function docGroups() {
+    const cv = { id: "cv", kind: "cv", title: profile.name || t("docs.kind.cv"), sub: t("docs.kind.cv") };
+    const g = { draft: [], sent: [], parked: [] };
     for (const j of jobs) {
-      if (letters[j.id]) items.push({ id: "letter:" + j.id, kind: "letter", title: j.company, sub: t("docs.letter_for", { role: j.title }), text: letters[j.id] });
-      if (followups[j.id]) items.push({ id: "followup:" + j.id, kind: "followup", title: j.company, sub: t("docs.kind.followup"), text: followups[j.id] });
+      if (!letters[j.id] && !followups[j.id]) continue;
+      const s = jobState(j), app = appByJob[j.id];
+      const where = app || isApplied(s) ? "sent" : s === "skipped" || s === "closed" ? "parked" : "draft";
+      const base = { job: j, state: s, applied: app && app.applied, reason: j.notes || "" };
+      if (letters[j.id]) g[where].push({ ...base, id: "letter:" + j.id, kind: "letter", title: j.company, sub: t("docs.letter_for", { role: j.title }), text: letters[j.id] });
+      if (followups[j.id]) g[where].push({ ...base, id: "followup:" + j.id, kind: "followup", title: j.company, sub: t("docs.kind.followup"), text: followups[j.id] });
     }
-    return items;
+    g.draft.sort((a, b) => (b.job.fit ?? 0) - (a.job.fit ?? 0));
+    g.sent.sort((a, b) => (b.applied || "").localeCompare(a.applied || ""));
+    return { cv, ...g, all: [cv, ...g.draft, ...g.sent, ...g.parked] };
   }
+  const docOpen = new Set();
   function renderDocuments() {
-    const items = docItems();
+    const G = docGroups(), items = G.all;
     if (!items.some((d) => d.id === state.doc)) state.doc = "cv";
     const cur = items.find((d) => d.id === state.doc);
+    for (const k of ["sent", "parked"]) if (G[k].some((d) => d.id === state.doc)) docOpen.add(k);
+    const item = (d, extra = "") => `<li><button type="button" data-doc="${esc(d.id)}" aria-pressed="${d.id === state.doc}"><span class="doc-kind">${esc(t("docs.kind." + d.kind))}</span><b>${esc(d.title)}</b>${d.kind === "cv" ? "" : `<span class="muted">${esc(d.sub)}</span>`}${extra}</button></li>`;
+    const sentExtra = (d) => `<span class="doc-meta"><span class="chip-s s-${esc(d.state)}">${esc(stateLabel(d.state))}</span>${d.applied ? `<time datetime="${esc(d.applied)}">${esc(fmtDay(d.applied))}</time>` : ""}</span>`;
+    const parkedExtra = (d) => `<span class="doc-reason" title="${esc(d.reason)}">${esc(d.reason || stateLabel(d.state))}</span>`;
+    const group = (k, list, extra) => (list.length ? `<li class="doc-group"><details data-group="${k}"${docOpen.has(k) ? " open" : ""}><summary>${esc(t("docs.group." + k, { n: list.length }))}</summary><ul>${list.map((d) => item(d, extra(d))).join("")}</ul></details></li>` : "");
+    const letterCount = items.length - 1;
+    let list = item(G.cv);
+    if (!letterCount) list += `<li class="muted small">${esc(t("docs.no_letters"))}</li>`;
+    else {
+      list += `<li class="doc-label">${esc(t("docs.group.draft", { n: G.draft.length }))}</li>`;
+      list += G.draft.length ? G.draft.map((d) => item(d)).join("") : `<li class="muted small">${esc(t("docs.no_drafts"))}</li>`;
+      list += group("sent", G.sent, sentExtra) + group("parked", G.parked, parkedExtra);
+    }
     $("documents").innerHTML = `
       <div class="block-head"><p class="eyebrow">${esc(t("docs.eyebrow"))}</p><h2 class="flip" id="documents-title">${esc(t("docs.title"))}</h2></div>
       <div class="docs">
-        <ul class="doc-list">${items.map((d) => `<li><button type="button" data-doc="${esc(d.id)}" aria-pressed="${d.id === state.doc}"><span class="doc-kind">${esc(t("docs.kind." + d.kind))}</span><b>${esc(d.title)}</b>${d.kind === "cv" ? "" : `<span class="muted">${esc(d.sub)}</span>`}</button></li>`).join("")}
-          ${items.length === 1 ? `<li class="muted small">${esc(t("docs.no_letters"))}</li>` : ""}</ul>
+        <ul class="doc-list">${list}</ul>
         <div class="doc-preview">
           <div class="doc-head"><p class="muted small">${esc(cur.kind === "cv" ? t("docs.cv_hint") : cur.sub)}</p>
             <div class="actions"><button type="button" class="btn" id="doc-copy">${esc(t("detail.copy"))}</button><button type="button" class="btn primary" id="doc-print">${esc(t("docs.print"))}</button></div></div>
           <div class="paper" id="doc-paper" tabindex="0">${cur.kind === "cv" ? cvHtml() : `<pre class="letter-text">${esc(cur.text)}</pre>`}</div>
         </div>
       </div>`;
-    $("documents").querySelector(".doc-list").addEventListener("click", (e) => { const b = e.target.closest("[data-doc]"); if (!b) return; state.doc = b.dataset.doc; save(); renderDocuments(); });
+    const docList = $("documents").querySelector(".doc-list");
+    docList.addEventListener("click", (e) => { const b = e.target.closest("[data-doc]"); if (!b) return; state.doc = b.dataset.doc; save(); renderDocuments(); const again = $("documents").querySelector(`[data-doc="${CSS.escape(state.doc)}"]`); if (again) again.focus(); });
+    docList.addEventListener("toggle", (e) => { const d = e.target; if (d.dataset && d.dataset.group) { if (d.open) docOpen.add(d.dataset.group); else docOpen.delete(d.dataset.group); } }, true);
     const copyBtn = $("doc-copy");
     copyBtn.addEventListener("click", () => {
       const text = cur.kind === "cv" ? cvText() : cur.text;
@@ -461,13 +610,12 @@
 
   /* ---------- go ---------- */
   function renderAll(first) {
-    renderTicket(); renderGauges(); renderBoard(); renderDetail(); renderPassport(); renderScan();
-    if (first) { renderNotes(); renderDocuments(); } else updatePending();
+    renderTicket(); renderGauges(); renderBoard(); renderPassport(); renderScan(); renderDocuments();
+    if (dlg.open) renderDetail();
+    if (first) renderNotes(); else updatePending();
   }
-  if (!state.selected || !jobById[state.selected]) {
-    const top = jobs.filter((j) => jobState(j) === "open").sort((a, b) => (b.fit ?? 0) - (a.fit ?? 0))[0];
-    state.selected = top ? top.id : null;
-  }
+  // The last job looked at stays highlighted on the board; the drawer opens only when someone picks a job.
+  if (state.selected && !jobById[state.selected]) state.selected = null;
   renderFilters();
   renderAll(true);
   document.querySelectorAll(".flip").forEach((el, i) => flip(el, 200 + i * 140));

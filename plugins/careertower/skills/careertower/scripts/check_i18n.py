@@ -28,6 +28,9 @@ dynamic = {
     "sky.phase.": ["day", "sunrise", "sunset", "dawn", "dusk", "night"],
     "notes.pending.": ["one", "other"],
     "docs.kind.": ["cv", "letter", "followup"],
+    "docs.group.": ["draft", "sent", "parked"],
+    "time.overdue.": ["one", "other"],
+    "apps.count.": ["one", "other"],
     "cv.": ["summary", "experience", "skills", "languages", "education", "present"],
 }
 for prefix, values in dynamic.items():

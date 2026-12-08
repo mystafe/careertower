@@ -53,11 +53,11 @@ which ships inside the skill so Claude always has it.
 |---|---|
 | Sky | Target city's live sky and local time, a procedural skyline, the boarding pass (home → target, name, target role, next action) |
 | Gauges | Open jobs, applications this week against the weekly goal, interviews, offers |
-| Departures | Jobs as a split-flap board, sortable and filterable; selecting one opens its detail |
-| Job detail | Fit score and reason, salary, links, status, the cover letter draft with a copy button |
-| Passport | Each application as a stamp, coloured by stage; follow-ups that are due |
-| Last scan | When, which sources, what was new |
-| Documents | The CV built from the profile (headings in the application language) and every cover letter and follow-up, to copy or print as PDF |
+| Departures | Jobs as a split-flap board, sortable and filterable; selecting one opens its detail. On wide screens the board and the last scan sit on the left, the passport on the right |
+| Job detail | A modal side drawer (native `<dialog>`): fit, salary, applied and follow-up dates, the cover letter; actions fixed at the bottom; ‹ › and the arrow keys walk the list it was opened from |
+| Passport | The latest applications as stamps, coloured by stage; every application grouped by follow-up day, ten to a page, with its priority |
+| Last scan | When, which sources, what was new; the radar's dots are the new jobs and open their detail |
+| Documents | The CV built from the profile (headings in the application language) and every cover letter and follow-up, grouped as waiting to send, sent (with the stage reached) and parked (with the reason), to copy or print as PDF |
 | Notes | Free notes the person keeps in the portal |
 
 ## Writing back

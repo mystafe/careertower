@@ -61,6 +61,7 @@
 
   <section class="gauges" id="gauges" aria-label=""></section>
 
+  <div class="field">
   <section class="block" id="departures" aria-labelledby="departures-title">
     <div class="block-head">
       <p class="eyebrow" data-i18n="board.eyebrow"></p>
@@ -75,11 +76,8 @@
     <div class="board" id="board"></div>
   </section>
 
-  <section class="block detail" id="detail" aria-live="polite"></section>
-
-  <div class="duo">
-    <section class="block" id="passport" aria-labelledby="passport-title"></section>
-    <section class="block" id="scan" aria-labelledby="scan-title"></section>
+  <section class="block" id="passport" aria-labelledby="passport-title"></section>
+  <section class="block" id="scan" aria-labelledby="scan-title"></section>
   </div>
 
   <section class="block" id="documents" aria-labelledby="documents-title"></section>
@@ -88,6 +86,26 @@
 
   <footer class="foot" id="foot"></footer>
 </div>
+
+<dialog class="drawer" id="detail" closedby="any" aria-labelledby="detail-title">
+  <header class="drawer-head">
+    <div class="drawer-title">
+      <p class="eyebrow" id="detail-company"></p>
+      <h1 id="detail-title"></h1>
+      <p class="drawer-meta" id="detail-meta"></p>
+    </div>
+    <div class="drawer-tools">
+      <div class="drawer-nav" id="detail-nav" hidden>
+        <button type="button" class="icon-btn" id="detail-prev" aria-keyshortcuts="ArrowLeft">‹</button>
+        <span class="drawer-pos" id="detail-pos"></span>
+        <button type="button" class="icon-btn" id="detail-next" aria-keyshortcuts="ArrowRight">›</button>
+      </div>
+      <button type="button" class="icon-btn" id="detail-close">✕</button>
+    </div>
+  </header>
+  <div class="drawer-body" id="detail-body" tabindex="0" autofocus></div>
+  <footer class="drawer-foot" id="detail-foot"></footer>
+</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

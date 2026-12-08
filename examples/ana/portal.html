@@ -73,14 +73,14 @@ button, select, textarea { font: inherit; color: inherit; }
 .skip { position: absolute; left: 12px; top: -60px; background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 8px; z-index: 100; }
 .skip:focus { top: 12px; }
 
-.block, .ticket, .gauge, .detail {
+.block, .ticket, .gauge {
   background: color-mix(in srgb, var(--surface) var(--glass), transparent);
   border: 1px solid var(--line); border-radius: var(--radius);
 }
 .block { padding: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .block-head { display: flex; flex-direction: column; gap: 4px; }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .block, .ticket, .gauge, .detail { -webkit-backdrop-filter: blur(18px) saturate(var(--sat)); backdrop-filter: blur(18px) saturate(var(--sat)); }
+  .block, .ticket, .gauge { -webkit-backdrop-filter: blur(18px) saturate(var(--sat)); backdrop-filter: blur(18px) saturate(var(--sat)); }
 }
 
 .btn {
@@ -239,32 +239,83 @@ select {
 .c-status { font: 700 .74rem/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--sc); }
 .board .empty { padding: 18px 12px; color: var(--i-muted); }
 
-/* ---------- job detail ---------- */
-.detail { padding: 22px; display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 16px; }
-.detail-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
-.detail-head h2 { text-transform: none; letter-spacing: .01em; }
-.company { color: var(--muted); margin-top: 4px; }
+/* ---------- job detail: a drawer from the right (full screen on phones) ---------- */
+.icon-btn {
+  width: 38px; height: 38px; display: inline-grid; place-items: center; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); cursor: pointer; font: 600 1.15rem/1 var(--f-body); flex: none;
+}
+.icon-btn:hover:not(:disabled) { border-color: var(--accent); }
+.icon-btn:disabled { opacity: .35; cursor: default; }
+.drawer {
+  margin: 0 0 0 auto; padding: 0; width: min(560px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh;
+  border: 0; border-left: 1px solid var(--line); background: var(--surface); color: var(--fg);
+  box-shadow: -24px 0 60px -30px rgba(0,0,0,.6);
+}
+.drawer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.drawer:modal { overscroll-behavior: contain; }
+.drawer::backdrop { background: rgb(6 10 24 / .45); overflow: hidden; overscroll-behavior: contain; }
+.drawer-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  padding: max(18px, env(safe-area-inset-top, 0px)) 20px 14px; border-bottom: 1px solid var(--line);
+}
+.drawer-title { min-width: 0; }
+.drawer h1 { font: 700 clamp(1.45rem, 3.2vw, 1.85rem)/1.1 var(--f-display); letter-spacing: .01em; margin-top: 2px; overflow-wrap: anywhere; }
+.drawer-meta { margin-top: 6px; display: flex; flex-wrap: wrap; color: var(--muted); font-size: .9rem; line-height: 1.35; }
+.drawer-meta span + span::before { content: "·"; margin: 0 8px; }
+.drawer-tools { display: flex; align-items: center; gap: 8px; flex: none; }
+.drawer-nav { display: flex; align-items: center; gap: 2px; }
+.drawer-nav[hidden] { display: none; }
+.drawer-pos { font: 600 .78rem/1 var(--f-mono); color: var(--muted); min-width: 52px; padding-inline: 4px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.drawer-body { overflow: auto; overscroll-behavior: contain; padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 18px; }
+.drawer-body:focus-visible { outline-offset: -3px; }
+.drawer-body section { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+.drawer-body section p { max-width: 62ch; }
+.drawer-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.drawer-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px solid var(--line); background: var(--surface);
+  padding: 12px 20px max(12px, env(safe-area-inset-bottom, 0px));
+}
+.drawer-foot .grow { flex: 1 1 0; }
+/* the footer has room for the select alone; its label stays for screen readers */
+.drawer-foot .mark > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.card { display: grid; gap: 2px; align-content: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); min-width: 0; }
+.card b { font: 600 1.1rem/1.25 var(--f-display); letter-spacing: .02em; }
+.card .late { color: var(--warn); }
+.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.dates { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.dates dt { font: 400 .66rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.dates dd { margin: 2px 0 0; font-weight: 600; }
 .fit-dial {
-  --fit: 0; flex: none; width: 84px; height: 84px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  --fit: 0; flex: none; width: 76px; height: 76px; border-radius: 50%; display: grid; place-content: center; text-align: center;
   background: radial-gradient(closest-side, var(--surface) 76%, transparent 77% 100%), conic-gradient(var(--accent) calc(var(--fit) * 1%), var(--line) 0);
 }
-.fit-dial b { font: 700 1.7rem/1 var(--f-display); }
+.fit-dial b { font: 700 1.6rem/1 var(--f-display); }
 .fit-dial span { font: 400 .62rem var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 22px; }
-.detail-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.detail-text h3 { margin-top: 6px; }
-.detail-text p { max-width: 62ch; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
 .mark { display: inline-flex; align-items: center; gap: 8px; font: 400 .74rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.letter { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.letter-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .letter pre {
-  margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 .95rem/1.6 var(--f-body); max-height: 380px; overflow: auto;
+  margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 .95rem/1.6 var(--f-body);
   background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[open] { animation: drawer-in .28s cubic-bezier(.2,.8,.2,1); }
+  .drawer[open]::backdrop { animation: amb-in .28s ease-out; }
+}
+@keyframes drawer-in { from { translate: 40px 0; opacity: 0; } }
+
+/* ---------- the field: board and radar on the left, every application on the right ---------- */
+.field { display: grid; gap: 22px; }
+@media (min-width: 901px) {
+  .field { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: "board pass" "scan pass"; grid-template-rows: auto 1fr; align-items: start; }
+  #departures { grid-area: board; }
+  #passport { grid-area: pass; }
+  /* the radar follows the page while the longer column scrolls, so no empty space opens under it */
+  #scan { grid-area: scan; position: sticky; top: max(16px, env(safe-area-inset-top, 0px)); }
+  .field .row { grid-template-columns: 12px minmax(0, 1.35fr) minmax(0, 1fr) 58px 96px; gap: 10px; }
 }
 
 /* ---------- passport and scan ---------- */
-.duo { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; align-items: start; }
 .stamps { display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 2px 4px; }
 .stamp {
   color: var(--sc, var(--accent)); border: 2px solid var(--sc, var(--accent)); border-radius: 14px; padding: 8px 12px; min-width: 120px; max-width: 180px;
@@ -276,19 +327,53 @@ select {
 .stamp span { font-size: .66rem; }
 .stamp em { font-style: normal; font-size: .66rem; opacity: .8; }
 .stamp.pending { border-style: dashed; opacity: .75; }
-.followups { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.followups li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px dashed var(--line); }
-.followups li:last-child { border-bottom: 0; }
+.stamp-more { align-self: center; font: 400 .76rem var(--f-mono); letter-spacing: .06em; color: var(--muted); }
+.apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.app-group {
+  display: flex; justify-content: space-between; gap: 10px; padding: 12px 4px 4px; margin-top: 4px; border-top: 1px solid var(--line);
+  font: 600 .72rem/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent);
+}
+.app-group:first-child { border-top: 0; margin-top: 0; padding-top: 2px; }
+.app-group span:last-child { color: var(--muted); font-weight: 400; letter-spacing: .02em; text-transform: none; white-space: nowrap; }
+.app-group.late { color: var(--bad); }
+.app-group.quiet { color: var(--muted); }
+.app-row {
+  width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; text-align: left;
+  padding: 8px 6px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--fg);
+}
+button.app-row { cursor: pointer; }
+button.app-row:hover { background: var(--surface-2); border-color: var(--line); }
+.pr {
+  width: 20px; height: 20px; margin-top: 2px; border-radius: 6px; display: grid; place-items: center;
+  font: 700 .7rem/1 var(--f-mono); border: 1px solid transparent;
+}
+.pr-1 { background: var(--accent); color: var(--accent-ink); }
+.pr-2 { background: var(--accent-soft); color: var(--accent); }
+.pr-3 { border-color: var(--line); color: var(--muted); }
+.app-name { display: grid; min-width: 0; line-height: 1.3; }
+.app-name b, .app-name .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-name b { font: 600 1rem/1.3 var(--f-display); letter-spacing: .03em; }
+.app-name .muted { font-size: .88rem; }
+.app-next { font-size: .82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-next::before { content: "→ "; }
+.app-side { display: grid; justify-items: end; gap: 4px; }
+.app-side .chip-s { font-size: .74rem; padding: 1px 8px; white-space: nowrap; }
+.pager { display: flex; justify-content: center; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); font: 600 .78rem/1 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .when { font: 400 .72rem var(--f-mono); letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
 .when.late { color: var(--bad); font-weight: 700; }
-#scan { position: relative; }
+.scan-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
 .radar {
-  position: absolute; right: 18px; top: 18px; width: 86px; height: 86px; border-radius: 50%; border: 1px solid var(--line);
-  background: repeating-radial-gradient(circle, transparent 0 13px, color-mix(in srgb, var(--accent) 22%, transparent) 13px 14px), color-mix(in srgb, var(--accent) 6%, transparent);
-  overflow: hidden;
+  --size: 128px; position: relative; flex: none; width: var(--size); height: var(--size); border-radius: 50%; border: 1px solid var(--line);
+  background: repeating-radial-gradient(circle, transparent 0 15px, color-mix(in srgb, var(--accent) 22%, transparent) 15px 16px), color-mix(in srgb, var(--accent) 6%, transparent);
 }
-.radar .sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70deg); }
-.radar b { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 6px var(--warn); transform: rotate(var(--a)) translateY(calc(var(--d) * -40px)); }
+.radar .sweep { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(from 0deg, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70deg); }
+/* each dot is a 24px button: closer to the middle = better fit */
+.blip {
+  position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  transform: rotate(var(--a)) translateY(calc(var(--d) * (var(--size) / -2 + 8px))) rotate(calc(var(--a) * -1));
+}
+.blip::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 8px var(--warn); transition: scale .15s; }
+.blip:hover::before, .blip:focus-visible::before { scale: 1.4; }
 .scan-when b { font: 600 1.1rem var(--f-display); letter-spacing: .04em; }
 .fresh, .history { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .fresh li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
@@ -309,6 +394,13 @@ details summary { cursor: pointer; font: 400 .74rem var(--f-mono); letter-spacin
 .doc-list button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .doc-list b { font: 600 1rem/1.25 var(--f-display); letter-spacing: .03em; }
 .doc-list .muted { font-size: .85rem; }
+.doc-list ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.doc-label { font: 400 .66rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding: 8px 2px 0; }
+.doc-group { padding-top: 6px; }
+.doc-group summary { padding: 6px 2px; }
+.doc-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font: 400 .74rem var(--f-mono); color: var(--muted); }
+.doc-meta .chip-s { font-size: .72rem; padding: 0 8px; }
+.doc-reason { margin-top: 2px; font-size: .84rem; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .doc-kind { font: 400 .64rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .doc-preview { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .doc-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -411,7 +503,7 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; back
   .amb-flock { animation: amb-flock 32s linear 6s infinite; }
   .amb-flock svg { animation: amb-wing .42s ease-in-out calc(var(--i) * -.13s) infinite alternate; }
   .amb-night, .amb-bloom { animation: amb-in 1.6s ease-out .15s both; }
-  .ticket, .gauge, .block, .detail { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
+  .ticket, .gauge, .block { animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }
   .gauge:nth-child(2) { animation-delay: .06s; } .gauge:nth-child(3) { animation-delay: .12s; } .gauge:nth-child(4) { animation-delay: .18s; }
   .ticket-main::after { animation: shine 8s ease-in-out infinite; }
   .barcode::after { animation: scan-line 4.6s ease-in-out infinite; }
@@ -430,15 +522,13 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; back
 @media (prefers-reduced-motion: reduce) { .amb-shoot, .amb-flock, .sky-plane { display: none; } }
 :root.paused *, :root.paused *::before, :root.paused *::after { animation-play-state: paused !important; }
 :root.paused .amb-wish { display: none; }
-:root.paused .amb-night, :root.paused .amb-bloom, :root.paused .ticket, :root.paused .gauge, :root.paused .block, :root.paused .detail { animation: none !important; }
+:root.paused .amb-night, :root.paused .amb-bloom, :root.paused .ticket, :root.paused .gauge, :root.paused .block { animation: none !important; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 900px) {
-  .duo { grid-template-columns: 1fr; }
   .docs { grid-template-columns: 1fr; }
-  .doc-list { grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); overflow-x: auto; max-height: none; padding-bottom: 4px; }
+  .doc-list { max-height: none; }
   .paper { padding: 22px 20px; }
-  .detail-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
   .ticket { grid-template-columns: 1fr; }
@@ -454,14 +544,16 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; back
   .row .c-fit { grid-area: fit; justify-self: end; }
   .row .c-status { grid-area: status; justify-self: end; }
   .row.head { display: none; }
-  .block, .detail { padding: 18px 16px; }
+  .block { padding: 18px 16px; }
+  .drawer-head, .drawer-body, .drawer-foot { padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)); }
+  .drawer { border-left: 0; }
   .ticket-main { padding: 18px 16px; }
-  .radar { width: 64px; height: 64px; right: 14px; top: 14px; }
+  .radar { --size: 108px; }
   .amb-bloom i { width: 84vmax; height: 84vmax; }
   .amb-clouds svg { width: calc(var(--w) * .62); }
   .amb-flock { top: 8%; }
 }
-@media print { .ambience, .tools, .sky-play { display: none !important; } }
+@media print { .ambience, .tools, .sky-play, .drawer { display: none !important; } }
 /* "Print or save as PDF" on a document prints only that page */
 @media print {
   :root.print-doc body { background: #fff; padding: 0; }
@@ -526,6 +618,7 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; back
 
   <section class="gauges" id="gauges" aria-label=""></section>
 
+  <div class="field">
   <section class="block" id="departures" aria-labelledby="departures-title">
     <div class="block-head">
       <p class="eyebrow" data-i18n="board.eyebrow"></p>
@@ -540,11 +633,8 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; back
     <div class="board" id="board"></div>
   </section>
 
-  <section class="block detail" id="detail" aria-live="polite"></section>
-
-  <div class="duo">
-    <section class="block" id="passport" aria-labelledby="passport-title"></section>
-    <section class="block" id="scan" aria-labelledby="scan-title"></section>
+  <section class="block" id="passport" aria-labelledby="passport-title"></section>
+  <section class="block" id="scan" aria-labelledby="scan-title"></section>
   </div>
 
   <section class="block" id="documents" aria-labelledby="documents-title"></section>
@@ -554,11 +644,31 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; back
   <footer class="foot" id="foot"></footer>
 </div>
 
+<dialog class="drawer" id="detail" closedby="any" aria-labelledby="detail-title">
+  <header class="drawer-head">
+    <div class="drawer-title">
+      <p class="eyebrow" id="detail-company"></p>
+      <h1 id="detail-title"></h1>
+      <p class="drawer-meta" id="detail-meta"></p>
+    </div>
+    <div class="drawer-tools">
+      <div class="drawer-nav" id="detail-nav" hidden>
+        <button type="button" class="icon-btn" id="detail-prev" aria-keyshortcuts="ArrowLeft">‹</button>
+        <span class="drawer-pos" id="detail-pos"></span>
+        <button type="button" class="icon-btn" id="detail-next" aria-keyshortcuts="ArrowRight">›</button>
+      </div>
+      <button type="button" class="icon-btn" id="detail-close">✕</button>
+    </div>
+  </header>
+  <div class="drawer-body" id="detail-body" tabindex="0" autofocus></div>
+  <footer class="drawer-foot" id="detail-foot"></footer>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const PORTAL_DATA = {"schema_version":1,"settings":{"schema_version":1,"portal_language":"en","application_language":"en","home":{"city":"Lisbon","iata":"LIS"},"target":{"city":"Berlin","country":"DE","iata":"BER","lat":52.52,"lon":13.405,"timezone":"Europe/Berlin","currency":"EUR"}},"profile":{"name":"Ana Ferreira","headline":"Product designer · 6 years · fintech and health apps","summary":"Product designer who turns messy money and health flows into calm, clear apps. Built and ran a design system used by four product teams.","location":"Lisbon, Portugal","contact":{"email":"ana.ferreira@example.com","phone":""},"links":[{"label":"Portfolio","url":"https://example.com/ana"}],"experience":[{"company":"Coralbank","title":"Senior Product Designer","start":"2022-02","end":null,"highlights":["Led the redesign of card onboarding; completion went from 61% to 78%","Built the Coral design system, now used by four teams","Mentored two junior designers"]},{"company":"Vitamar Clinics","title":"Product Designer","start":"2019-05","end":"2022-01","highlights":["Designed the patient booking app (iOS and Android)","Ran 40+ usability sessions with patients over 60"]},{"company":"Studio Ondas","title":"UI Designer","start":"2018-01","end":"2019-04","highlights":["Web and brand work for 12 small businesses"]}],"skills":["Figma","Design systems","User research","Prototyping","Accessibility (WCAG 2.2)","Fintech flows"],"languages":[{"name":"Portuguese","level":"native"},{"name":"English","level":"C1"},{"name":"German","level":"A2"}],"education":[{"school":"University of Lisbon","degree":"BA Communication Design","year":2017}]},"preferences":{"roles":["Senior Product Designer","Design Systems Designer","Lead Product Designer"],"work_mode":"hybrid","weekly_goal":4,"salary_floor":{"min":70000,"currency":"EUR","period":"year"},"start":"2027-03","platforms":[{"name":"Company career pages","url":"","access":"public"},{"name":"StepStone","url":"https://www.stepstone.de","access":"public"},{"name":"LinkedIn","url":"https://www.linkedin.com/jobs","access":"email-alerts"}]},"jobs":[{"id":"tidewell-pay-senior-product-designer","company":"Tidewell Pay","title":"Senior Product Designer","location":"Berlin","work_mode":"hybrid","url":"https://example.com/jobs/tidewell-1","source":"Company career page","first_seen":"2026-11-18","last_checked":"2026-12-02","status":"open","fit":88,"fit_reason":"Six years of fintech design and a design system you built match the core of this role. They ask for Figma variables, which you use daily.","priority":1,"salary_min":75000,"salary_max":90000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Payments app for small shops across the EU","notes":""},{"id":"kestrava-health-product-designer","company":"Kestrava Health","title":"Product Designer (Patient App)","location":"Berlin","work_mode":"hybrid","url":"https://example.com/jobs/kestrava-7","source":"StepStone","first_seen":"2026-11-20","last_checked":"2026-12-02","status":"open","fit":82,"fit_reason":"Your patient booking app and research with older users are exactly what this team lacks.","priority":1,"salary_min":68000,"salary_max":80000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Digital clinic for chronic conditions","notes":""},{"id":"quillstone-design-systems-designer","company":"Quillstone","title":"Design Systems Designer","location":"Remote (EU)","work_mode":"remote","url":"https://example.com/jobs/quillstone-3","source":"Company career page","first_seen":"2026-11-18","last_checked":"2026-12-02","status":"open","fit":79,"fit_reason":"Strong match on design systems; they work async across six time zones, so written communication matters.","priority":2,"salary_min":70000,"salary_max":85000,"salary_currency":"EUR","salary_period":"year","salary_source":"estimate","company_note":"Document editor for legal teams","notes":""},{"id":"lumenfield-energy-ux-lead","company":"Lumenfield Energy","title":"UX Lead","location":"Berlin","work_mode":"onsite","url":"https://example.com/jobs/lumenfield-2","source":"StepStone","first_seen":"2026-11-25","last_checked":"2026-12-02","status":"open","fit":71,"fit_reason":"They want team lead experience; you mentored two designers but have not managed a team yet.","priority":2,"salary_min":85000,"salary_max":100000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Software for home solar and batteries","notes":"Onsite four days a week"},{"id":"fernwind-travel-lead-product-designer","company":"Fernwind Travel","title":"Lead Product Designer","location":"Berlin","work_mode":"hybrid","url":"https://example.com/jobs/fernwind-9","source":"LinkedIn alert","first_seen":"2026-12-02","last_checked":"2026-12-02","status":"open","fit":74,"fit_reason":"Lead role on a booking flow, close to your clinic booking work. Travel is a new domain for you.","priority":2,"salary_min":80000,"salary_max":95000,"salary_currency":"EUR","salary_period":"year","salary_source":"estimate","company_note":"Train and ferry trips across Europe","notes":"New this week"},{"id":"haldenway-mobility-senior-ux-designer","company":"Haldenway Mobility","title":"Senior UX Designer","location":"Berlin","work_mode":"hybrid","url":"https://example.com/jobs/haldenway-4","source":"Company career page","first_seen":"2026-12-02","last_checked":"2026-12-02","status":"open","fit":66,"fit_reason":"Good craft match, but the role leans on in-car interfaces, which you have not designed.","priority":3,"salary_min":null,"salary_max":null,"salary_currency":"","salary_period":"","salary_source":"","company_note":"E-scooter and car sharing","notes":""},{"id":"pebbleway-learning-product-designer","company":"Pebbleway Learning","title":"Product Designer","location":"Remote (EU)","work_mode":"remote","url":"https://example.com/jobs/pebbleway-5","source":"StepStone","first_seen":"2026-11-04","last_checked":"2026-11-25","status":"closed","fit":58,"fit_reason":"Mid-level role, below your experience.","priority":3,"salary_min":55000,"salary_max":65000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Language lessons for kids","notes":"Posting closed"},{"id":"northfold-bank-ux-designer","company":"Northfold Bank","title":"UX Designer","location":"Berlin","work_mode":"onsite","url":"https://example.com/jobs/northfold-6","source":"StepStone","first_seen":"2026-11-25","last_checked":"2026-11-25","status":"skipped","fit":49,"fit_reason":"Requires German C1 for customer research.","priority":3,"salary_min":62000,"salary_max":72000,"salary_currency":"EUR","salary_period":"year","salary_source":"posted","company_note":"Retail bank","notes":"Skipped: German C1 required"}],"applications":[{"job_id":"tidewell-pay-senior-product-designer","company":"Tidewell Pay","title":"Senior Product Designer","applied":"2026-11-20","stage":"interview","next_step":"Portfolio review with the design lead","due":"2026-12-05","contact":"","notes":"Bring the card onboarding case study"},{"job_id":"kestrava-health-product-designer","company":"Kestrava Health","title":"Product Designer (Patient App)","applied":"2026-11-27","stage":"screening","next_step":"Recruiter call","due":"2026-12-04","contact":"","notes":""},{"job_id":"quillstone-design-systems-designer","company":"Quillstone","title":"Design Systems Designer","applied":"2026-11-18","stage":"applied","next_step":"Send a short follow-up","due":"2026-11-28","contact":"","notes":"No reply yet"},{"job_id":"pebbleway-learning-product-designer","company":"Pebbleway Learning","title":"Product Designer","applied":"2026-11-05","stage":"rejected","next_step":"","due":null,"contact":"","notes":"Role was filled internally"},{"job_id":"lumenfield-energy-ux-lead","company":"Lumenfield Energy","title":"UX Lead","applied":"2026-12-01","stage":"applied","next_step":"Wait for a reply","due":"2026-12-11","contact":"","notes":"Sent with the design systems case study"}],"scans":[{"date":"2026-11-25","sources":["Company career pages","StepStone"],"new":["lumenfield-energy-ux-lead","northfold-bank-ux-designer"],"summary":"Two new roles. Lumenfield is a stretch on leadership; Northfold needs German C1."},{"date":"2026-12-02","sources":["Company career pages","StepStone","LinkedIn alerts"],"new":["fernwind-travel-lead-product-designer","haldenway-mobility-senior-ux-designer"],"summary":"Two new Berlin roles. Fernwind is the stronger match: a lead role on a booking flow."}],"letters":{"kestrava-health-product-designer":"Hello Kestrava team,\n\nAt Vitamar Clinics I designed a patient booking app and ran more than forty usability sessions with patients over sixty. The biggest lesson: every extra tap is a reason to give up and call the clinic instead.\n\nYour patient app serves people managing a chronic condition every single day. I would like to help make it the calmest part of their routine.\n\nI am moving to Berlin in March. I would be glad to walk you through the booking app research.\n\nBest regards,\nAna Ferreira","tidewell-pay-senior-product-designer":"Hello Tidewell team,\n\nSmall shops deserve payment tools that feel calm, not scary. That is the work I have been doing for the last three years at Coralbank, where I led the redesign of card onboarding and saw completion go from 61% to 78%.\n\nI also built Coral's design system from scratch. Four product teams use it today, and I keep it alive with Figma variables, documentation people actually read, and a weekly office hour.\n\nTidewell's merchant app is the kind of product I want to spend my next years on: a real problem, real users, and a team that ships. I am moving to Berlin in March and would love to show you the onboarding case study.\n\nBest regards,\nAna Ferreira"},"followups":{"quillstone-design-systems-designer":"Hello Quillstone team,\n\nI applied for the Design Systems Designer role on 18 November and wanted to check in. I am still very interested, especially in how you keep one system working across six time zones.\n\nIs there an update on the timeline? Happy to share more examples if useful.\n\nBest regards,\nAna Ferreira"},"built":"2026-12-02","pinned_today":"2026-12-02","lang":"en","cv_lang":"en","cv_strings":{"cv.summary":"Summary","cv.experience":"Experience","cv.skills":"Skills","cv.languages":"Languages","cv.education":"Education","cv.present":"Present"},"workspace_id":"262031bd3b","portal_name":"CareerTower"};
-const PORTAL_STRINGS = {"nav.skip":"Skip to jobs","brand.tagline":"Job search control tower","tools.motion.pause":"Pause motion","tools.motion.play":"Play motion","tools.theme":"Change theme","theme.auto":"Auto","theme.dark":"Dark","theme.light":"Light","sky.label":"Live sky over {city}","sky.play":"Play the day","sky.stop":"Back to now","sky.phase.day":"Daylight","sky.phase.sunrise":"Sunrise","sky.phase.sunset":"Sunset","sky.phase.dawn":"Dawn","sky.phase.dusk":"Dusk","sky.phase.night":"Night","ticket.eyebrow":"Boarding pass","ticket.from":"From","ticket.to":"To","ticket.passenger":"Passenger","ticket.flight":"Flight","ticket.boarding":"Boarding","ticket.status":"Status","ticket.next":"Next action","ticket.none":"No next step yet","ticket.progress":"Journey {p}%","ticket.flexible":"Flexible","stage.none":"Preparing","stage.applied":"Applied","stage.screening":"Screening","stage.interview":"Interview","stage.offer":"Offer","stage.accepted":"Accepted","stage.rejected":"Not this time","stage.withdrawn":"Withdrawn","stage.no-reply":"No reply","gauge.open":"Open matches","gauge.open_hint":"fit 60 or more","gauge.week":"This week","gauge.week_hint":"{n} of {goal} applications","gauge.interviews":"Interviews","gauge.interviews_hint":"in progress","gauge.offers":"Offers","gauge.offers_hint":"so far","board.eyebrow":"Jobs found for you","board.title":"Departures","board.filter":"Show","board.filter.all":"All","board.filter.open":"Open","board.filter.applied":"Applied","board.filter.closed":"Closed","board.sort":"Sort","board.sort.fit":"Best fit","board.sort.new":"Newest","board.col.status":"Status","board.col.company":"Company","board.col.role":"Role","board.col.fit":"Fit","board.empty":"No jobs here yet. Ask Claude: “scan for new jobs”.","job.status.open":"Open","job.status.closed":"Closed","job.status.skipped":"Skipped","job.new":"New","mode.onsite":"On-site","mode.hybrid":"Hybrid","mode.remote":"Remote","detail.eyebrow":"Selected job","detail.pick":"Pick a job on the board to see the details.","detail.fit":"Fit","detail.why":"Why it fits","detail.company":"About the company","detail.priority":"Priority {n}","detail.salary.posted":"posted","detail.salary.estimate":"estimate","detail.salary.none":"Salary not listed","detail.below_floor":"Below your salary floor","detail.open":"Open the posting","detail.mark":"Your status","detail.mark.none":"Not started","detail.mark.applied":"I applied","detail.mark.skip":"Skip this one","detail.letter":"Cover letter draft","detail.copy":"Copy","detail.copied":"Copied","detail.copy_failed":"Select the text and copy it","detail.no_letter":"No draft yet. Ask Claude: “write a cover letter for {company}”.","detail.notes":"Notes","detail.seen":"Found {date}","salary.period.year":"per year","salary.period.month":"per month","salary.period.hour":"per hour","passport.eyebrow":"Applications","passport.title":"Passport","passport.empty":"No stamps yet. Your first application will appear here.","passport.followups":"Follow-ups","passport.overdue":"Overdue","passport.due":"Due {date}","passport.none_due":"Nothing due in the next few days.","scan.eyebrow":"Latest scan","scan.title":"Radar","scan.never":"No scans yet. Ask Claude: “scan for new jobs”.","scan.sources":"Sources","scan.new":"New this time","scan.none_new":"Nothing new.","scan.history":"Earlier scans","scan.today":"today","scan.yesterday":"yesterday","scan.days_ago":"{n} days ago","docs.eyebrow":"Your documents","docs.title":"Documents","docs.kind.cv":"CV","docs.kind.letter":"Cover letter","docs.kind.followup":"Follow-up","docs.letter_for":"for {role}","docs.print":"Print or save as PDF","docs.no_letters":"No letters yet. Ask Claude: “write a cover letter for …”.","docs.cv_hint":"Built from your profile. To change it, tell Claude what to fix.","cv.summary":"Summary","cv.experience":"Experience","cv.skills":"Skills","cv.languages":"Languages","cv.education":"Education","cv.present":"Present","notes.eyebrow":"Your notes","notes.title":"Logbook","notes.placeholder":"Anything you want to remember…","notes.label":"Notes","notes.export":"Export changes","notes.copy":"Copy changes","notes.hint":"Status changes and notes stay in this browser. Export them and tell Claude, so it can add them to your workspace.","notes.saved":"Saved in this browser","notes.exported":"Changes exported","notes.pending.one":"1 change not yet sent to Claude","notes.pending.other":"{n} changes not yet sent to Claude","notes.clean":"Everything is in your workspace","notes.waiting":"Exported. Now tell Claude: “add my portal changes”.","footer.built":"Built {date}","footer.private":"Your data stays on this computer.","footer.refresh":"To refresh, ask Claude: “scan for new jobs”."};
+const PORTAL_STRINGS = {"nav.skip":"Skip to jobs","brand.tagline":"Job search control tower","tools.motion.pause":"Pause motion","tools.motion.play":"Play motion","tools.theme":"Change theme","theme.auto":"Auto","theme.dark":"Dark","theme.light":"Light","sky.label":"Live sky over {city}","sky.play":"Play the day","sky.stop":"Back to now","sky.phase.day":"Daylight","sky.phase.sunrise":"Sunrise","sky.phase.sunset":"Sunset","sky.phase.dawn":"Dawn","sky.phase.dusk":"Dusk","sky.phase.night":"Night","ticket.eyebrow":"Boarding pass","ticket.from":"From","ticket.to":"To","ticket.passenger":"Passenger","ticket.flight":"Flight","ticket.boarding":"Boarding","ticket.status":"Status","ticket.next":"Next action","ticket.none":"No next step yet","ticket.progress":"Journey {p}%","ticket.flexible":"Flexible","stage.none":"Preparing","stage.applied":"Applied","stage.screening":"Screening","stage.interview":"Interview","stage.offer":"Offer","stage.accepted":"Accepted","stage.rejected":"Not this time","stage.withdrawn":"Withdrawn","stage.no-reply":"No reply","gauge.open":"Open matches","gauge.open_hint":"fit 60 or more","gauge.week":"This week","gauge.week_hint":"{n} of {goal} applications","gauge.interviews":"Interviews","gauge.interviews_hint":"in progress","gauge.offers":"Offers","gauge.offers_hint":"so far","board.eyebrow":"Jobs found for you","board.title":"Departures","board.filter":"Show","board.filter.all":"All","board.filter.open":"Open","board.filter.applied":"Applied","board.filter.closed":"Closed","board.sort":"Sort","board.sort.fit":"Best fit","board.sort.new":"Newest","board.col.status":"Status","board.col.company":"Company","board.col.role":"Role","board.col.fit":"Fit","board.empty":"No jobs here yet. Ask Claude: “scan for new jobs”.","job.status.open":"Open","job.status.closed":"Closed","job.status.skipped":"Skipped","job.new":"New","mode.onsite":"On-site","mode.hybrid":"Hybrid","mode.remote":"Remote","detail.fit":"Fit","detail.why":"Why it fits","detail.company":"About the company","detail.priority":"Priority {n}","detail.salary.posted":"posted","detail.salary.estimate":"estimate","detail.salary.none":"Salary not listed","detail.below_floor":"Below your salary floor","detail.open":"Open the posting","detail.mark":"Your status","detail.mark.none":"Not started","detail.mark.applied":"I applied","detail.mark.skip":"Skip this one","detail.letter":"Cover letter draft","detail.copy":"Copy","detail.copied":"Copied","detail.copy_failed":"Select the text and copy it","detail.no_letter":"No draft yet. Ask Claude: “write a cover letter for {company}”.","detail.notes":"Notes","salary.period.year":"per year","salary.period.month":"per month","salary.period.hour":"per hour","passport.eyebrow":"Applications","passport.title":"Passport","passport.empty":"No stamps yet. Your first application will appear here.","passport.overdue":"Overdue","scan.eyebrow":"Latest scan","scan.title":"Radar","scan.never":"No scans yet. Ask Claude: “scan for new jobs”.","scan.sources":"Sources","scan.new":"New this time","scan.none_new":"Nothing new.","scan.history":"Earlier scans","scan.today":"today","scan.yesterday":"yesterday","scan.days_ago":"{n} days ago","docs.eyebrow":"Your documents","docs.title":"Documents","docs.kind.cv":"CV","docs.kind.letter":"Cover letter","docs.kind.followup":"Follow-up","docs.letter_for":"for {role}","docs.print":"Print or save as PDF","docs.no_letters":"No letters yet. Ask Claude: “write a cover letter for …”.","docs.cv_hint":"Built from your profile. To change it, tell Claude what to fix.","cv.summary":"Summary","cv.experience":"Experience","cv.skills":"Skills","cv.languages":"Languages","cv.education":"Education","cv.present":"Present","notes.eyebrow":"Your notes","notes.title":"Logbook","notes.placeholder":"Anything you want to remember…","notes.label":"Notes","notes.export":"Export changes","notes.copy":"Copy changes","notes.hint":"Status changes and notes stay in this browser. Export them and tell Claude, so it can add them to your workspace.","notes.saved":"Saved in this browser","notes.exported":"Changes exported","notes.pending.one":"1 change not yet sent to Claude","notes.pending.other":"{n} changes not yet sent to Claude","notes.clean":"Everything is in your workspace","notes.waiting":"Exported. Now tell Claude: “add my portal changes”.","footer.built":"Built {date}","footer.private":"Your data stays on this computer.","footer.refresh":"To refresh, ask Claude: “scan for new jobs”.","time.overdue.one":"1 day overdue","time.overdue.other":"{n} days overdue","detail.applied":"Applied","detail.followup":"Follow-up","detail.first_seen":"First seen","detail.last_checked":"Last checked","detail.copy_letter":"Copy cover letter","detail.close":"Close","detail.prev":"Previous job","detail.next":"Next job","apps.title":"By follow-up date","apps.group.overdue":"Overdue","apps.group.none":"No follow-up date","apps.group.closed":"Closed","apps.count.one":"1 application","apps.count.other":"{n} applications","apps.pending":"not in workspace yet","apps.prev_page":"Previous page","apps.next_page":"Next page","apps.range":"{from}–{to} of {n}","passport.more":"+{n} more","scan.radar":"New jobs on the radar. Closer to the middle means a better fit.","scan.blip":"{company} · {role}, fit {fit}","docs.group.draft":"Waiting to send · {n}","docs.group.sent":"Sent · {n}","docs.group.parked":"Parked · {n}","docs.no_drafts":"No drafts waiting."};
 /* CareerTower · sky.js
    The target city's live sky: the sun's real position from latitude, longitude and the current time,
    sky colours that follow the sun, the moon's phase, and a procedural skyline seeded by the city name. */
@@ -942,6 +1052,17 @@ const Ambience = (() => {
   const fmtDay = (iso) => (iso ? dayFmt.format(asDate(iso)) : "");
   const daysFrom = (iso) => Math.round((asDate(iso) - today) / 864e5);
   const ago = (iso) => { const n = -daysFrom(iso); return n <= 0 ? t("scan.today") : n === 1 ? t("scan.yesterday") : t("scan.days_ago", { n }); };
+  /* Full dates ("Oct 30, 2026" / "30 Eki 2026") and relative days ("in 3 days" / "3 gün sonra") come from Intl,
+     so every language gets its own order and month names without a table in this file. */
+  const fullFmt = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", year: "numeric" });
+  const wdayFmt = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short" });
+  const fmtFull = (iso) => (iso ? fullFmt.format(asDate(iso)) : "");
+  const relFmt = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+  const plural = (base, n) => {
+    const form = (() => { try { return new Intl.PluralRules(lang).select(n); } catch (_) { return "other"; } })();
+    return t(S[base + "." + form] ? base + "." + form : base + ".other", { n });
+  };
+  const relDay = (iso) => { const n = daysFrom(iso); return n < 0 ? plural("time.overdue", -n) : relFmt.format(n, "day"); };
   const money = (v, cur) => { try { return new Intl.NumberFormat(lang, { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(v); } catch (_) { return v + " " + cur; } };
 
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
@@ -1133,21 +1254,49 @@ const Ambience = (() => {
   $("board").addEventListener("click", (e) => {
     const r = e.target.closest(".row[data-id]");
     if (!r) return;
-    select(r.dataset.id, true);
+    openDetail(r.dataset.id, visibleJobs().map((j) => j.id));
   });
 
-  function select(id, scroll) {
+  /* Highlights the job on the board and, if the drawer is open, shows it there. */
+  function select(id) {
     state.selected = id; save();
     $("board").querySelectorAll(".row[data-id]").forEach((r) => { const on = r.dataset.id === id; r.classList.toggle("on", on); r.setAttribute("aria-pressed", on); });
-    renderDetail();
-    if (scroll) $("detail").scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+    if (dlg.open) renderDetail();
   }
 
-  /* ---------- job detail ---------- */
+  /* ---------- job detail: a drawer (native modal dialog) with ‹ › through the list it was opened from ---------- */
+  const dlg = $("detail");
+  let navList = [];
+  function openDetail(id, list) {
+    if (!jobById[id]) return;
+    navList = [...new Set(list || [])].filter((x) => jobById[x]);
+    state.selected = id;
+    select(id);
+    renderDetail();
+    if (!dlg.open) { try { dlg.showModal(); } catch (_) { dlg.setAttribute("open", ""); } }
+    $("detail-body").scrollTop = 0;
+  }
+  function navStep(d) {
+    const i = navList.indexOf(state.selected), n = i + d;
+    if (i < 0 || n < 0 || n >= navList.length) return;
+    select(navList[n]);
+    $("detail-body").scrollTop = 0;
+  }
+  const activeStage = (s) => STAGES.includes(s) || s === "no-reply";
+
   function renderDetail() {
     const j = jobById[state.selected];
-    if (!j) { $("detail").innerHTML = `<p class="eyebrow">${esc(t("detail.eyebrow"))}</p><p class="muted">${esc(t("detail.pick"))}</p>`; return; }
+    if (!j) return;
     const s = jobState(j), app = appByJob[j.id], url = safeUrl(j.url), letter = letters[j.id];
+    const i = navList.indexOf(j.id), n = navList.length;
+    $("detail-nav").hidden = n < 2 || i < 0;
+    $("detail-pos").textContent = i < 0 ? "" : `${i + 1} / ${n}`;
+    $("detail-prev").disabled = i <= 0;
+    $("detail-next").disabled = i < 0 || i >= n - 1;
+    $("detail-company").textContent = upper(j.company);
+    $("detail-title").textContent = j.title || "";
+    $("detail-meta").innerHTML = [j.location, j.work_mode && t("mode." + j.work_mode), j.source].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("");
+
     const floor = prefs.salary_floor;
     let salary = `<span class="chip-s">${esc(t("detail.salary.none"))}</span>`;
     if (j.salary_min || j.salary_max) {
@@ -1157,79 +1306,162 @@ const Ambience = (() => {
       const low = floor && floor.currency === j.salary_currency && floor.period === j.salary_period && (j.salary_max || j.salary_min) < floor.min;
       salary = `<span class="chip-s${low ? " warn" : ""}">${esc(range + per + src)}${low ? ` · ${esc(t("detail.below_floor"))}` : ""}</span>`;
     }
+    const cards = [];
+    if (app && app.applied) cards.push(`<div class="card"><span class="eyebrow">${esc(t("detail.applied"))}</span><b><time datetime="${esc(app.applied)}">${esc(fmtFull(app.applied))}</time></b><span class="small muted">${esc(relFmt.format(daysFrom(app.applied), "day"))}</span></div>`);
+    if (app && app.due && activeStage(app.stage || "applied")) {
+      const late = daysFrom(app.due) < 0;
+      cards.push(`<div class="card"><span class="eyebrow">${esc(t("detail.followup"))}</span><b><time datetime="${esc(app.due)}">${esc(fmtFull(app.due))}</time></b><span class="small${late ? " late" : " muted"}">${esc(relDay(app.due))}</span>${app.next_step ? `<span class="small muted clamp" title="${esc(app.next_step)}">${esc(app.next_step)}</span>` : ""}</div>`);
+    }
+    const dates = [[t("detail.first_seen"), j.first_seen], [t("detail.last_checked"), j.last_checked]].filter(([, v]) => v);
+    $("detail-body").innerHTML = `
+      <div class="drawer-top">
+        <div class="chips-s">
+          <span class="chip-s s-${esc(s)}">${esc(stateLabel(s))}</span>
+          ${j.priority ? `<span class="chip-s">${esc(t("detail.priority", { n: j.priority }))}</span>` : ""}
+          ${salary}
+        </div>
+        <div class="fit-dial" style="--fit:${j.fit ?? 0}" role="img" aria-label="${esc(t("detail.fit"))} ${esc(j.fit ?? "")}"><b>${esc(j.fit ?? "--")}</b><span>${esc(t("detail.fit"))}</span></div>
+      </div>
+      ${cards.length ? `<div class="cards">${cards.join("")}</div>` : ""}
+      ${j.fit_reason ? `<section><h3>${esc(t("detail.why"))}</h3><p>${esc(j.fit_reason)}</p></section>` : ""}
+      ${j.company_note ? `<section><h3>${esc(t("detail.company"))}</h3><p>${esc(j.company_note)}</p></section>` : ""}
+      ${j.notes || (app && app.notes) ? `<section><h3>${esc(t("detail.notes"))}</h3><p>${esc([j.notes, app && app.notes].filter(Boolean).join(" · "))}</p></section>` : ""}
+      <section class="letter">
+        <h3>${esc(t("detail.letter"))}</h3>
+        ${letter ? `<pre id="letter-text" tabindex="0">${esc(letter)}</pre>` : `<p class="muted">${esc(t("detail.no_letter", { company: j.company }))}</p>`}
+      </section>
+      ${dates.length ? `<dl class="dates">${dates.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd><time datetime="${esc(v)}">${esc(fmtFull(v))}</time></dd></div>`).join("")}</dl>` : ""}`;
     const markSel = app ? "" : `
       <label class="mark"><span>${esc(t("detail.mark"))}</span>
         <select id="mark">${["none", "applied", "skip"].map((m) => `<option value="${m}"${(state.marks[j.id] || "none") === m ? " selected" : ""}>${esc(t("detail.mark." + m))}</option>`).join("")}</select>
       </label>`;
-    $("detail").innerHTML = `
-      <div class="detail-head">
-        <div>
-          <p class="eyebrow">${esc(t("detail.eyebrow"))}</p>
-          <h2>${esc(j.title)}</h2>
-          <p class="company">${esc(j.company)}${j.location ? ` · ${esc(j.location)}` : ""}</p>
-        </div>
-        <div class="fit-dial" style="--fit:${j.fit ?? 0}" role="img" aria-label="${esc(t("detail.fit"))} ${esc(j.fit ?? "")}"><b>${esc(j.fit ?? "--")}</b><span>${esc(t("detail.fit"))}</span></div>
-      </div>
-      <div class="chips-s">
-        <span class="chip-s s-${esc(s)}">${esc(stateLabel(s))}</span>
-        ${j.work_mode ? `<span class="chip-s">${esc(t("mode." + j.work_mode))}</span>` : ""}
-        ${j.priority ? `<span class="chip-s">${esc(t("detail.priority", { n: j.priority }))}</span>` : ""}
-        ${salary}
-        ${j.first_seen ? `<span class="chip-s">${esc(t("detail.seen", { date: fmtDay(j.first_seen) }))}</span>` : ""}
-      </div>
-      <div class="detail-grid">
-        <div class="detail-text">
-          ${j.fit_reason ? `<h3>${esc(t("detail.why"))}</h3><p>${esc(j.fit_reason)}</p>` : ""}
-          ${j.company_note ? `<h3>${esc(t("detail.company"))}</h3><p>${esc(j.company_note)}</p>` : ""}
-          ${j.notes || (app && app.notes) ? `<h3>${esc(t("detail.notes"))}</h3><p>${esc([j.notes, app && app.notes].filter(Boolean).join(" · "))}</p>` : ""}
-          <div class="actions">
-            ${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t("detail.open"))} ↗</a>` : ""}
-            ${markSel}
-          </div>
-        </div>
-        <div class="letter">
-          <div class="letter-head"><h3>${esc(t("detail.letter"))}</h3>${letter ? `<button type="button" class="btn" id="copy-letter">${esc(t("detail.copy"))}</button>` : ""}</div>
-          ${letter ? `<pre id="letter-text" tabindex="0">${esc(letter)}</pre>` : `<p class="muted">${esc(t("detail.no_letter", { company: j.company }))}</p>`}
-        </div>
-      </div>`;
-    const mark = $("mark");
-    if (mark) mark.addEventListener("change", () => {
-      if (mark.value === "none") delete state.marks[j.id]; else state.marks[j.id] = mark.value;
-      save(); renderAll(false); toast(t("notes.saved"));
-    });
-    const copy = $("copy-letter");
-    if (copy) copy.addEventListener("click", () => {
-      const done = () => { copy.textContent = t("detail.copied"); setTimeout(() => { copy.textContent = t("detail.copy"); }, 1600); };
-      const fallback = () => { const r = document.createRange(); r.selectNodeContents($("letter-text")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast(t("detail.copy_failed")); };
-      try { navigator.clipboard.writeText(letter).then(done, fallback); } catch (_) { fallback(); }
-    });
+    $("detail-foot").innerHTML = `
+      ${url ? `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t("detail.open"))} ↗</a>` : ""}
+      ${markSel}
+      <span class="grow"></span>
+      ${letter ? `<button type="button" class="btn" id="copy-letter">${esc(t("detail.copy_letter"))}</button>` : ""}`;
   }
 
-  /* ---------- passport ---------- */
+  $("detail-close").setAttribute("aria-label", t("detail.close"));
+  $("detail-prev").setAttribute("aria-label", t("detail.prev"));
+  $("detail-next").setAttribute("aria-label", t("detail.next"));
+  dlg.addEventListener("click", (e) => {
+    if (e.target.closest("#detail-close")) { dlg.close(); return; }
+    if (e.target.closest("#detail-prev")) { navStep(-1); return; }
+    if (e.target.closest("#detail-next")) { navStep(1); return; }
+    const copy = e.target.closest("#copy-letter");
+    if (!copy) return;
+    const letter = letters[state.selected];
+    const done = () => { copy.textContent = t("detail.copied"); setTimeout(() => { copy.textContent = t("detail.copy_letter"); }, 1600); };
+    const fallback = () => { const pre = $("letter-text"); if (!pre) return; const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast(t("detail.copy_failed")); };
+    try { navigator.clipboard.writeText(letter).then(done, fallback); } catch (_) { fallback(); }
+  });
+  dlg.addEventListener("change", (e) => {
+    if (e.target.id !== "mark") return;
+    const id = state.selected;
+    if (e.target.value === "none") delete state.marks[id]; else state.marks[id] = e.target.value;
+    save(); renderAll(false); toast(t("notes.saved"));
+    const again = $("mark"); if (again) again.focus();
+  });
+  dlg.addEventListener("keydown", (e) => {
+    if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (e.target.closest("input, select, textarea") || $("detail-nav").hidden) return;
+    e.preventDefault();
+    navStep(e.key === "ArrowLeft" ? -1 : 1);
+  });
+  /* Click outside closes it: closedby="any" where supported, this where not (press and release both outside). */
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    const outside = (e) => { const r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    let pressedOutside = false;
+    dlg.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+    dlg.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) dlg.close(); });
+  }
+  /* ---------- passport: stamps, then every application grouped by its follow-up day, ten to a page ---------- */
+  const STAMP_MAX = 6, PAGE = 10;
+  let appPage = 0, appKeys = [];
+  const isDone = (e) => e.stage === "rejected" || e.stage === "withdrawn";
+  function appEntries() {
+    const list = apps.map((a) => {
+      const j = jobById[a.job_id];
+      return { id: j ? j.id : null, company: a.company || (j && j.company) || "", title: a.title || (j && j.title) || "", stage: a.stage || "applied", due: a.due, next: a.next_step, applied: a.applied, pr: j && j.priority };
+    });
+    for (const [id, m] of Object.entries(state.marks)) {
+      if (m !== "applied" || appByJob[id] || !jobById[id]) continue;
+      const j = jobById[id];
+      list.push({ id, company: j.company, title: j.title, stage: "applied", pending: true, pr: j.priority });
+    }
+    // overdue, then dated (soonest first), then no date, then closed (newest first)
+    const rank = (e) => (isDone(e) ? 3 : !e.due ? 2 : daysFrom(e.due) < 0 ? 0 : 1);
+    return list.sort((a, b) => rank(a) - rank(b)
+      || (rank(a) < 2 ? a.due.localeCompare(b.due) : (b.applied || "").localeCompare(a.applied || ""))
+      || a.company.localeCompare(b.company));
+  }
+  const groupOf = (e) => (isDone(e) ? ["closed", t("apps.group.closed")]
+    : !e.due ? ["none", t("apps.group.none")]
+    : daysFrom(e.due) < 0 ? ["late", t("apps.group.overdue")]
+    : [e.due, wdayFmt.format(asDate(e.due)) + " · " + relDay(e.due)]);
+
   function renderPassport() {
     const stamps = apps.slice().sort((a, b) => (b.applied || "").localeCompare(a.applied || ""));
     const pending = Object.entries(state.marks).filter(([id, m]) => m === "applied" && !appByJob[id] && jobById[id]);
     const r = Sky.seeded(D.workspace_id + "stamps");
     const stamp = (company, stage, date, extra = "") => `<div class="stamp s-${esc(stage)}${extra}" style="--r:${(r() * 16 - 8).toFixed(1)}deg"><b>${esc(upper(company))}</b><span>${esc(t("stage." + stage))}</span><em>${esc(date)}</em></div>`;
-    const due = apps.filter((a) => STAGES.includes(a.stage) && a.due && a.next_step && daysFrom(a.due) <= 3).sort((a, b) => a.due.localeCompare(b.due));
+    const all = [...pending.map(([id]) => stamp(jobById[id].company, "applied", "· · ·", " pending")), ...stamps.map((a) => stamp(a.company, a.stage || "applied", fmtDay(a.applied)))];
+    const more = all.length - STAMP_MAX;
+
+    const entries = appEntries();
+    appKeys = entries.filter((e) => e.id).map((e) => e.id);
+    const pages = Math.max(1, Math.ceil(entries.length / PAGE));
+    appPage = Math.min(Math.max(0, appPage), pages - 1);
+    const from = appPage * PAGE, shown = entries.slice(from, from + PAGE);
+    const counts = {};
+    for (const e of entries) { const [k] = groupOf(e); counts[k] = (counts[k] || 0) + 1; }
+    const row = (e) => {
+      const late = e.due && !isDone(e) && daysFrom(e.due) < 0;
+      const inner = `
+        <span class="pr${e.pr ? " pr-" + esc(e.pr) : ""}" ${e.pr ? `title="${esc(t("detail.priority", { n: e.pr }))}"` : "aria-hidden=\"true\""}>${e.pr ? `<span class="sr">${esc(t("detail.priority", { n: e.pr }))}: </span>${esc(e.pr)}` : ""}</span>
+        <span class="app-name"><b>${esc(e.company)}</b><span class="muted">${esc(e.title)}</span>${e.next && !isDone(e) ? `<span class="app-next">${esc(e.next)}</span>` : ""}</span>
+        <span class="app-side"><span class="chip-s s-${esc(e.stage)}">${esc(t("stage." + e.stage))}</span>${late ? `<span class="when late">${esc(fmtDay(e.due))}</span>` : e.pending ? `<span class="when">${esc(t("apps.pending"))}</span>` : ""}</span>`;
+      return `<li>${e.id ? `<button type="button" class="app-row" data-id="${esc(e.id)}">${inner}</button>` : `<div class="app-row">${inner}</div>`}</li>`;
+    };
+    let list = "", last = null;
+    for (const e of shown) {
+      const [k, label] = groupOf(e);
+      if (k !== last) { list += `<li class="app-group${k === "late" ? " late" : k === "none" || k === "closed" ? " quiet" : ""}"><span>${esc(label)}</span><span>${esc(plural("apps.count", counts[k]))}</span></li>`; last = k; }
+      list += row(e);
+    }
     $("passport").innerHTML = `
       <div class="block-head"><p class="eyebrow">${esc(t("passport.eyebrow"))}</p><h2 class="flip" id="passport-title">${esc(t("passport.title"))}</h2></div>
-      ${stamps.length || pending.length
-        ? `<div class="stamps">${stamps.map((a) => stamp(a.company, a.stage || "applied", fmtDay(a.applied))).join("")}${pending.map(([id]) => stamp(jobById[id].company, "applied", "· · ·", " pending")).join("")}</div>`
+      ${all.length ? `<div class="stamps">${all.slice(0, STAMP_MAX).join("")}${more > 0 ? `<span class="stamp-more">${esc(t("passport.more", { n: more }))}</span>` : ""}</div>`
         : `<p class="muted">${esc(t("passport.empty"))}</p>`}
-      <h3>${esc(t("passport.followups"))}</h3>
-      ${due.length ? `<ul class="followups">${due.map((a) => { const n = daysFrom(a.due); return `<li><span class="when${n < 0 ? " late" : ""}">${esc(n < 0 ? t("passport.overdue") : t("passport.due", { date: fmtDay(a.due) }))}</span><span>${esc(a.next_step)}</span><b>${esc(a.company)}</b></li>`; }).join("")}</ul>`
-                   : `<p class="muted">${esc(t("passport.none_due"))}</p>`}`;
+      ${entries.length ? `<h3>${esc(t("apps.title"))}</h3>
+      <ul class="apps">${list}</ul>
+      ${pages > 1 ? `<div class="pager"><button type="button" class="icon-btn" data-page="-1" aria-label="${esc(t("apps.prev_page"))}"${appPage === 0 ? " disabled" : ""}>‹</button><span aria-live="polite">${esc(t("apps.range", { from: from + 1, to: from + shown.length, n: entries.length }))}</span><button type="button" class="icon-btn" data-page="1" aria-label="${esc(t("apps.next_page"))}"${appPage >= pages - 1 ? " disabled" : ""}>›</button></div>` : ""}` : ""}`;
   }
+  $("passport").addEventListener("click", (e) => {
+    const p = e.target.closest("[data-page]");
+    if (p) {
+      appPage += Number(p.dataset.page);
+      renderPassport();
+      const again = $("passport").querySelector(`[data-page="${p.dataset.page}"]`);
+      (again && !again.disabled ? again : $("passport").querySelector(".app-row"))?.focus();
+      return;
+    }
+    const b = e.target.closest(".app-row[data-id]");
+    if (b) openDetail(b.dataset.id, appKeys);
+  });
 
-  /* ---------- last scan ---------- */
+  /* ---------- last scan: the radar's dots are the new jobs; closer to the middle means a better fit ---------- */
   function renderScan() {
     const head = `<div class="block-head"><p class="eyebrow">${esc(t("scan.eyebrow"))}</p><h2 class="flip" id="scan-title">${esc(t("scan.title"))}</h2></div>`;
     if (!lastScan) { $("scan").innerHTML = head + `<p class="muted">${esc(t("scan.never"))}</p>`; return; }
     const fresh = (lastScan.new || []).map((id) => jobById[id]).filter(Boolean);
     const older = scans.slice(0, -1).reverse();
-    $("scan").innerHTML = head + `
-      <div class="radar" aria-hidden="true"><i class="sweep"></i>${fresh.map((_, i) => `<b style="--a:${(i * 137) % 360}deg;--d:${0.35 + ((i * 29) % 50) / 100}"></b>`).join("")}</div>
+    const dist = (fit) => Math.min(0.9, Math.max(0.18, (100 - (fit ?? 40)) / 45)).toFixed(2);
+    $("scan").innerHTML = `
+      <div class="scan-top">${head}
+        <div class="radar"${fresh.length ? ` role="group" aria-label="${esc(t("scan.radar"))}"` : ` aria-hidden="true"`}><i class="sweep" aria-hidden="true"></i>${fresh.map((j, i) => `<button type="button" class="blip" data-id="${esc(j.id)}" style="--a:${(i * 137) % 360}deg;--d:${dist(j.fit)}" title="${esc(j.company)} · ${esc(j.title)}" aria-label="${esc(t("scan.blip", { company: j.company, role: j.title, fit: j.fit ?? "--" }))}"></button>`).join("")}</div>
+      </div>
       <p class="scan-when"><b>${esc(fmtDay(lastScan.date))}</b> · ${esc(ago(lastScan.date))}</p>
       ${lastScan.summary ? `<p>${esc(lastScan.summary)}</p>` : ""}
       <p class="lbl">${esc(t("scan.sources"))}</p>
@@ -1238,8 +1470,11 @@ const Ambience = (() => {
       ${fresh.length ? `<ul class="fresh">${fresh.map((j) => `<li><button type="button" class="link" data-id="${esc(j.id)}">${esc(j.company)} · ${esc(j.title)}</button><span class="fit-s">${esc(j.fit ?? "")}</span></li>`).join("")}</ul>` : `<p class="muted">${esc(t("scan.none_new"))}</p>`}
       ${older.length ? `<details><summary>${esc(t("scan.history"))}</summary><ul class="history">${older.map((s) => `<li><b>${esc(fmtDay(s.date))}</b> ${esc(s.summary || "")}</li>`).join("")}</ul></details>` : ""}`;
   }
-  $("scan").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (!b) return; state.filter = "all"; renderFilters(); renderBoard(); select(b.dataset.id, true); });
-
+  $("scan").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-id]");
+    if (!b) return;
+    openDetail(b.dataset.id, (lastScan.new || []).filter((id) => jobById[id]));
+  });
   /* ---------- notes and export ---------- */
   const snapshot = () => JSON.stringify({ marks: state.marks, notes: state.notes });
   const pendingCount = () => Object.keys(state.marks).length + (state.notes.trim() ? 1 : 0);
@@ -1321,30 +1556,54 @@ const Ambience = (() => {
     if ((p.skills || []).length) out.push(cvT("cv.skills").toUpperCase(), p.skills.join(" · "), "");
     return out.filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n").trim();
   }
-  function docItems() {
-    const items = [{ id: "cv", kind: "cv", title: profile.name || t("docs.kind.cv"), sub: t("docs.kind.cv") }];
+  /* Letters in three groups: drafts still waiting to be sent, letters already sent (with the stage they reached)
+     and parked ones (the job was skipped or closed, with the reason from the notes). The CV stays on top. */
+  function docGroups() {
+    const cv = { id: "cv", kind: "cv", title: profile.name || t("docs.kind.cv"), sub: t("docs.kind.cv") };
+    const g = { draft: [], sent: [], parked: [] };
     for (const j of jobs) {
-      if (letters[j.id]) items.push({ id: "letter:" + j.id, kind: "letter", title: j.company, sub: t("docs.letter_for", { role: j.title }), text: letters[j.id] });
-      if (followups[j.id]) items.push({ id: "followup:" + j.id, kind: "followup", title: j.company, sub: t("docs.kind.followup"), text: followups[j.id] });
+      if (!letters[j.id] && !followups[j.id]) continue;
+      const s = jobState(j), app = appByJob[j.id];
+      const where = app || isApplied(s) ? "sent" : s === "skipped" || s === "closed" ? "parked" : "draft";
+      const base = { job: j, state: s, applied: app && app.applied, reason: j.notes || "" };
+      if (letters[j.id]) g[where].push({ ...base, id: "letter:" + j.id, kind: "letter", title: j.company, sub: t("docs.letter_for", { role: j.title }), text: letters[j.id] });
+      if (followups[j.id]) g[where].push({ ...base, id: "followup:" + j.id, kind: "followup", title: j.company, sub: t("docs.kind.followup"), text: followups[j.id] });
     }
-    return items;
+    g.draft.sort((a, b) => (b.job.fit ?? 0) - (a.job.fit ?? 0));
+    g.sent.sort((a, b) => (b.applied || "").localeCompare(a.applied || ""));
+    return { cv, ...g, all: [cv, ...g.draft, ...g.sent, ...g.parked] };
   }
+  const docOpen = new Set();
   function renderDocuments() {
-    const items = docItems();
+    const G = docGroups(), items = G.all;
     if (!items.some((d) => d.id === state.doc)) state.doc = "cv";
     const cur = items.find((d) => d.id === state.doc);
+    for (const k of ["sent", "parked"]) if (G[k].some((d) => d.id === state.doc)) docOpen.add(k);
+    const item = (d, extra = "") => `<li><button type="button" data-doc="${esc(d.id)}" aria-pressed="${d.id === state.doc}"><span class="doc-kind">${esc(t("docs.kind." + d.kind))}</span><b>${esc(d.title)}</b>${d.kind === "cv" ? "" : `<span class="muted">${esc(d.sub)}</span>`}${extra}</button></li>`;
+    const sentExtra = (d) => `<span class="doc-meta"><span class="chip-s s-${esc(d.state)}">${esc(stateLabel(d.state))}</span>${d.applied ? `<time datetime="${esc(d.applied)}">${esc(fmtDay(d.applied))}</time>` : ""}</span>`;
+    const parkedExtra = (d) => `<span class="doc-reason" title="${esc(d.reason)}">${esc(d.reason || stateLabel(d.state))}</span>`;
+    const group = (k, list, extra) => (list.length ? `<li class="doc-group"><details data-group="${k}"${docOpen.has(k) ? " open" : ""}><summary>${esc(t("docs.group." + k, { n: list.length }))}</summary><ul>${list.map((d) => item(d, extra(d))).join("")}</ul></details></li>` : "");
+    const letterCount = items.length - 1;
+    let list = item(G.cv);
+    if (!letterCount) list += `<li class="muted small">${esc(t("docs.no_letters"))}</li>`;
+    else {
+      list += `<li class="doc-label">${esc(t("docs.group.draft", { n: G.draft.length }))}</li>`;
+      list += G.draft.length ? G.draft.map((d) => item(d)).join("") : `<li class="muted small">${esc(t("docs.no_drafts"))}</li>`;
+      list += group("sent", G.sent, sentExtra) + group("parked", G.parked, parkedExtra);
+    }
     $("documents").innerHTML = `
       <div class="block-head"><p class="eyebrow">${esc(t("docs.eyebrow"))}</p><h2 class="flip" id="documents-title">${esc(t("docs.title"))}</h2></div>
       <div class="docs">
-        <ul class="doc-list">${items.map((d) => `<li><button type="button" data-doc="${esc(d.id)}" aria-pressed="${d.id === state.doc}"><span class="doc-kind">${esc(t("docs.kind." + d.kind))}</span><b>${esc(d.title)}</b>${d.kind === "cv" ? "" : `<span class="muted">${esc(d.sub)}</span>`}</button></li>`).join("")}
-          ${items.length === 1 ? `<li class="muted small">${esc(t("docs.no_letters"))}</li>` : ""}</ul>
+        <ul class="doc-list">${list}</ul>
         <div class="doc-preview">
           <div class="doc-head"><p class="muted small">${esc(cur.kind === "cv" ? t("docs.cv_hint") : cur.sub)}</p>
             <div class="actions"><button type="button" class="btn" id="doc-copy">${esc(t("detail.copy"))}</button><button type="button" class="btn primary" id="doc-print">${esc(t("docs.print"))}</button></div></div>
           <div class="paper" id="doc-paper" tabindex="0">${cur.kind === "cv" ? cvHtml() : `<pre class="letter-text">${esc(cur.text)}</pre>`}</div>
         </div>
       </div>`;
-    $("documents").querySelector(".doc-list").addEventListener("click", (e) => { const b = e.target.closest("[data-doc]"); if (!b) return; state.doc = b.dataset.doc; save(); renderDocuments(); });
+    const docList = $("documents").querySelector(".doc-list");
+    docList.addEventListener("click", (e) => { const b = e.target.closest("[data-doc]"); if (!b) return; state.doc = b.dataset.doc; save(); renderDocuments(); const again = $("documents").querySelector(`[data-doc="${CSS.escape(state.doc)}"]`); if (again) again.focus(); });
+    docList.addEventListener("toggle", (e) => { const d = e.target; if (d.dataset && d.dataset.group) { if (d.open) docOpen.add(d.dataset.group); else docOpen.delete(d.dataset.group); } }, true);
     const copyBtn = $("doc-copy");
     copyBtn.addEventListener("click", () => {
       const text = cur.kind === "cv" ? cvText() : cur.text;
@@ -1366,13 +1625,12 @@ const Ambience = (() => {
 
   /* ---------- go ---------- */
   function renderAll(first) {
-    renderTicket(); renderGauges(); renderBoard(); renderDetail(); renderPassport(); renderScan();
-    if (first) { renderNotes(); renderDocuments(); } else updatePending();
+    renderTicket(); renderGauges(); renderBoard(); renderPassport(); renderScan(); renderDocuments();
+    if (dlg.open) renderDetail();
+    if (first) renderNotes(); else updatePending();
   }
-  if (!state.selected || !jobById[state.selected]) {
-    const top = jobs.filter((j) => jobState(j) === "open").sort((a, b) => (b.fit ?? 0) - (a.fit ?? 0))[0];
-    state.selected = top ? top.id : null;
-  }
+  // The last job looked at stays highlighted on the board; the drawer opens only when someone picks a job.
+  if (state.selected && !jobById[state.selected]) state.selected = null;
   renderFilters();
   renderAll(true);
   document.querySelectorAll(".flip").forEach((el, i) => flip(el, 200 + i * 140));

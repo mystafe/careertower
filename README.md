@@ -131,9 +131,9 @@ You don't have to use commands. Plain requests like "help me start my job search
 | **Boarding pass** | Your route (home to target city), name, top target role, and next action. |
 | **Gauges** | Open jobs, applications this week against your weekly goal, interviews, and offers. |
 | **Departures** | Matching jobs on a sortable, filterable split-flap board. |
-| **Job detail** | Fit score and reason, salary (posted or estimate), links, status, and cover letter draft with a copy button. |
-| **Passport** | Each application as a stamp coloured by stage, plus follow-ups that are due. |
-| **Radar** | Your latest job scan: when it ran, which sources were checked, and what was new. |
+| **Job detail** | A side drawer: fit score and reason, salary (posted or estimate), when you applied and when to follow up, the cover letter draft, and the posting link and status at the bottom. ‹ › (or the arrow keys) step through the list you opened it from. |
+| **Passport** | Your latest applications as stamps coloured by stage, then every application grouped by its follow-up day, ten to a page, with its priority. |
+| **Radar** | Your latest job scan: when it ran, which sources were checked, and what was new. Each new job is a dot (closer to the middle = better fit) that opens its detail. |
 | **Logbook** | Free notes you keep directly in the portal. |
 
 The portal uses a light theme for day and a dark theme for night. Motion can be paused in the page and respects your system reduced-motion setting.
