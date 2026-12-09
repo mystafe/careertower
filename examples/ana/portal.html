@@ -1577,7 +1577,8 @@ const Ambience = (() => {
   });
   /* On a wide screen the list sits beside the board and the radar. Ten rows would leave the right column
      short, so the page grows (never below ten) until the list is as tall as the left column; a narrow screen
-     keeps ten. Page turns never refit, so the ranges do not shift while someone pages through. */
+     keeps ten. Only the first page is fitted; page turns and later pages never refit, so the ranges do not shift
+     while someone pages through. */
   const wide = matchMedia("(min-width: 901px)");
   function fitApps() {
     const pass = $("passport"), dep = $("departures"), scan = $("scan");
@@ -1587,7 +1588,9 @@ const Ambience = (() => {
     let redrawn = false;
     const set = (n) => { appSize = n; appPage = Math.floor(first / n); renderPassport(); redrawn = true; };
     if (!beside) { if (appSize !== PAGE) set(PAGE); }
-    else if (pass.querySelector(".apps")) {
+    // only the first page is measured: on a later page the list is short or the page is someone else's choice,
+    // and a new page size would move the range (or send them back to page one)
+    else if (appPage === 0 && pass.querySelector(".apps")) {
       // heights, not positions: the radar block may be stuck to the top of the screen
       const gap = parseFloat(getComputedStyle(pass.parentElement).rowGap) || 0;
       const leftH = dep.offsetHeight + gap + scan.offsetHeight;
