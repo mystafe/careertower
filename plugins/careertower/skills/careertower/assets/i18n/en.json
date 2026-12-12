@@ -203,7 +203,7 @@
   "update.ask": "Tell {assistant}: “update CareerTower”. It finds how CareerTower is installed, updates it and rebuilds this page.",
   "update.safe_h": "Your data",
   "update.safe": "Updating changes only the CareerTower skill. Your workspace (profile, jobs, applications, letters) stays as it is.",
-  "update.privacy": "To spot new versions, this page reads one version number from GitHub once a day. Nothing about you is sent. To turn this off, tell {assistant}: “turn off update checks”.",
+  "update.privacy": "This page never goes online to check for updates. {assistant} looks up the newest version number when it rebuilds your portal, and nothing about you is sent. To turn this off, tell {assistant}: “turn off update checks”.",
   "update.news": "What's new ↗",
   "update.done": "Done",
   "update.rebuild": "This note goes away once the portal is rebuilt with the new version."

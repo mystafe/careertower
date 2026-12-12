@@ -49,12 +49,17 @@ python3 "<skill-dir>/scripts/build_portal.py" ~/CareerTower
 
 - Warnings point at odd fields; an error means required data is missing. Fix and run again.
 - `--lang <code>` overrides the portal language; `--today YYYY-MM-DD` pins the date (screenshots, tests).
+- `--latest <version>` shows the update note in the portal. Unless `settings.update_check` is `false`, read the
+  newest version number before you build, at most once a day, with your web tool from
+  `https://raw.githubusercontent.com/mystafe/careertower/main/plugins/careertower/skills/careertower/VERSION` (one line, such as
+  `0.26.1212`) and pass it here. Send nothing with that request. If you cannot read it, build without `--latest`.
+  The portal itself never goes online for updates.
 - Output: `<workspace>/portal.html`. Suggest opening it in the browser. It follows the real date when opened.
 
 ## Updating CareerTower
 
-The installed version is in `<skill-dir>/VERSION`; the portal compares it once a day with the newest one on GitHub
-and shows how to update. When the person asks you to update, update only the skill, never the workspace:
+The installed version is in `<skill-dir>/VERSION`. When you pass the newest one with `--latest` (see "Build the
+portal") and it is newer, the portal shows how to update. When the person asks you to update, update only the skill, never the workspace:
 
 - Path contains `.claude/plugins` (Claude Code plugin): run `claude plugin marketplace update careertower`, then
   `claude plugin update careertower@careertower`, and tell them to restart Claude Code.
@@ -122,7 +127,7 @@ the table above decides.
 | `references/safety.md` | Fixed rules |
 | `references/data-schema.md` | Workspace file formats |
 | `references/countries.json` | Starting hints per country and city (currency, airport, job sites) |
-| `VERSION` | The installed CareerTower version (the portal checks it for updates) |
+| `VERSION` | The installed CareerTower version (compared with `--latest` for the update note) |
 | `scripts/build_portal.py` | Builds the portal (Python standard library only) |
 | `scripts/check_i18n.py` | For contributors: checks UI strings in every language |
 | `assets/portal/`, `assets/i18n/` | The portal template and its UI strings |

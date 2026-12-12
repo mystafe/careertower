@@ -203,7 +203,7 @@
   "update.ask": "{assistant} sohbetine şunu yaz: “CareerTower'ı güncelle”. Nasıl kurulduğunu bulur, günceller ve bu sayfayı yeniden oluşturur.",
   "update.safe_h": "Verilerin",
   "update.safe": "Güncelleme yalnızca CareerTower skill'ini değiştirir. Çalışma alanın (profil, ilanlar, başvurular, ön yazılar) olduğu gibi kalır.",
-  "update.privacy": "Yeni sürümü görmek için bu sayfa günde bir kez GitHub'dan tek bir sürüm numarası okur. Seninle ilgili hiçbir şey gönderilmez. Kapatmak için {assistant} sohbetine şunu yaz: “güncelleme denetimini kapat”.",
+  "update.privacy": "Bu sayfa güncelleme için internete çıkmaz. {assistant}, portalını yeniden oluştururken en yeni sürüm numarasına bakar; seninle ilgili hiçbir şey gönderilmez. Kapatmak için {assistant} sohbetine şunu yaz: “güncelleme denetimini kapat”.",
   "update.news": "Yenilikler ↗",
   "update.done": "Tamam",
   "update.rebuild": "Portal yeni sürümle yeniden oluşturulunca bu not kaybolur."

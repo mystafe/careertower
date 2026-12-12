@@ -32,8 +32,8 @@ The portal is one HTML file with a live sky over your target city, a departures 
 
 - **Runs:** `skills/careertower/scripts/build_portal.py`, with Python's standard library only, on your computer. It turns your workspace into `portal.html`. Nothing is installed.
 - **Reads and writes:** your workspace folder (`~/CareerTower` by default) and the CV file you give it. Nothing else.
-- **Fetches:** when you ask for a job scan, Claude searches the web and opens public job pages: employers' career pages and the job sites you choose. Searches contain roles, companies and places, never your personal data.
-- **Sends:** nothing. CareerTower never submits an application, sends a message, creates an account or asks for a password. When you open the portal in a browser, the page loads its fonts from Google Fonts; none of your data is sent with that request.
+- **Fetches:** when you ask for a job scan, Claude searches the web and opens public job pages: employers' career pages and the job sites you choose. Searches contain roles, companies and places, never your personal data. Before a rebuild, at most once a day, Claude also reads the newest CareerTower version number (one line) from GitHub, unless you turn update checks off.
+- **Sends:** nothing. CareerTower never submits an application, sends a message, creates an account or asks for a password. When you open the portal in a browser, the page loads its fonts from Google Fonts; none of your data is sent with that request. The page makes no other network request.
 
 ## Privacy and safety
 

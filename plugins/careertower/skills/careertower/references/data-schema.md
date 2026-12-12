@@ -65,9 +65,10 @@ time from `target.timezone`. This is the portal's own build version, not the ver
 "assistant": "Claude"
 ```
 
-`update_check` is optional (default `true`). Once a day the portal reads the newest CareerTower version number
-from GitHub and, when it is newer than the installed `VERSION`, shows a short note with update steps for the way
-the skill is installed. Nothing about the person is sent. `false` turns the check off.
+`update_check` is optional (default `true`). At most once a day, before a build, the assistant reads the newest
+CareerTower version number from GitHub and passes it to `build_portal.py --latest`; when it is newer than the
+installed `VERSION`, the portal shows a short note with update steps for the way the skill is installed. The
+portal itself never goes online for this, and nothing about the person is sent. `false` turns the check off.
 
 ### profile.json
 

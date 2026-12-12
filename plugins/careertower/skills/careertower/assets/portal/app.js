@@ -781,9 +781,9 @@
   }
   $("foot").innerHTML = `<span>${esc(D.version ? t("footer.version", { version: D.version }) + " · " + published : t("footer.built", { date: fmtDay(D.built) }))}</span><span>${esc(t("footer.private"))}</span><span>${esc(t("footer.refresh"))}</span>`;
 
-  /* ---------- skill update: once a day the page reads one line (the newest version number) from the repository.
-     Nothing about the person is sent. settings.update_check: false turns it off (no check_url in the data).
-     A pinned build (--today) never asks; it only shows what this browser already knows. ---------- */
+  /* ---------- skill update: the page never goes online for this. The assistant reads the newest version number
+     when it rebuilds the portal and puts it in the data (skill.latest); settings.update_check: false leaves it out.
+     Hiding the note is remembered in this browser for that version only. ---------- */
   const SKILL = D.skill || {};
   const UPD_KEY = "careertower:update";
   const VER_RULE = /^\d+(\.\d+){1,3}$/;
@@ -795,7 +795,7 @@
   const updLoad = () => { try { return JSON.parse(localStorage.getItem(UPD_KEY)) || {}; } catch (_) { return {}; } };
   const updSave = (c) => { try { localStorage.setItem(UPD_KEY, JSON.stringify(c)); } catch (_) { /* private mode */ } };
   const udlg = $("update-dlg");
-  let updLatest = "";
+  const updLatest = VER_RULE.test(SKILL.latest || "") ? SKILL.latest : "";
   $("update-hide").setAttribute("aria-label", t("update.hide"));
   $("update-hide").title = t("update.hide");
   $("update-close").setAttribute("aria-label", t("detail.close"));
@@ -831,7 +831,6 @@
   }
   function showUpdate() {
     const c = updLoad();
-    updLatest = c.latest || "";
     const on = !!(SKILL.version && VER_RULE.test(updLatest) && newer(updLatest, SKILL.version) && c.dismissed !== updLatest);
     $("update").hidden = !on;
     if (on) $("update-text").innerHTML = esc(t("update.banner", { version: "\u0000" })).replace("\u0000", `<b>${esc(updLatest)}</b>`);
@@ -841,23 +840,12 @@
     $("update").hidden = true;
     toast(t("update.hidden"));
   }
-  async function checkUpdate() {
-    const c = updLoad();
-    if (!SKILL.check_url || D.pinned_today || (c.at && Date.now() - c.at < 864e5)) return;
-    try {
-      const r = await fetch(SKILL.check_url, { cache: "no-store", referrerPolicy: "no-referrer", signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
-      const v = r.ok ? (await r.text()).trim() : "";
-      updSave(Object.assign(updLoad(), { at: Date.now() }, VER_RULE.test(v) ? { latest: v } : {}));
-      showUpdate();
-    } catch (_) { /* offline or blocked: try again next time the page opens */ }
-  }
   $("update-how").addEventListener("click", openUpdate);
   $("update-hide").addEventListener("click", hideUpdate);
   $("update-close").addEventListener("click", () => udlg.close());
   $("update-done").addEventListener("click", () => udlg.close());
   udlg.addEventListener("close", () => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) ($("update").hidden ? $("theme") : $("update-how")).focus(); }));
   showUpdate();
-  checkUpdate();
 
   /* ---------- go ---------- */
   function renderAll(first) {

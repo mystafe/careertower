@@ -154,7 +154,7 @@ These rules are built into CareerTower and cannot be turned off:
 - **Your data stays on your computer.** Your CV, salary floor, contact details, and workspace files remain in your local folder and are never sent in web searches, URLs, or third-party forms.
 - **No scraping of restricted sites.** CareerTower only reads public job pages and never scrapes sites whose terms forbid automated access (including LinkedIn). For login-gated sites, you can use email job alerts, sign in yourself while Claude only reads listings, or skip the site and use employers' own career pages.
 - **Fonts.** When you open `portal.html`, your browser loads its fonts from Google Fonts. None of your workspace data is sent with that request.
-- **Update check.** Once a day the portal reads the newest CareerTower version number from GitHub and, if there is a newer one, shows how to update. Nothing about you is sent. Ask your assistant to turn it off (`update_check: false` in `settings.json`).
+- **Update check.** At most once a day, when Claude rebuilds your portal, it reads the newest CareerTower version number from GitHub; if there is a newer one, the portal shows how to update. The portal itself never goes online for this, and nothing about you is sent. Ask your assistant to turn it off (`update_check: false` in `settings.json`).
 
 ## Languages and cities
 

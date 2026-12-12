@@ -134,9 +134,9 @@ def portal_version(settings: dict, today: str | None, problems: Problems) -> dic
     return {"version": version, "published": now.strftime("%Y-%m-%d %H:%M"), "published_zone": zone_label}
 
 
-# Where the newest skill version is published. The portal reads this one line once a day (settings.update_check).
+# Where CareerTower lives. The portal itself never goes online for updates: the assistant reads the newest
+# version number (see SKILL.md, "Updating CareerTower") and passes it in with --latest.
 REPO_URL = "https://github.com/mystafe/careertower"
-UPDATE_URL = "https://raw.githubusercontent.com/mystafe/careertower/main/plugins/careertower/skills/careertower/VERSION"
 SKILL_VERSION_RULE = re.compile(r"^\d+(\.\d+){1,3}$")
 # The assistant's name is put into UI sentences, so only plain name characters are allowed.
 ASSISTANT_RULE = re.compile(r"^[\w][\w .\-]{0,29}$")
@@ -161,20 +161,23 @@ def install_kind() -> str:
     return "other"
 
 
-def skill_info(settings: dict, problems: Problems) -> dict:
-    """The installed skill's version and install kind; check_url only when update checks are on."""
+def skill_info(settings: dict, latest: str | None, problems: Problems) -> dict:
+    """The installed skill's version and install kind; latest (the newest published version) only when update checks are on."""
     path = SKILL / "VERSION"
     version = path.read_text(encoding="utf-8").strip() if path.is_file() else ""
     if not SKILL_VERSION_RULE.match(version):
-        problems.warn("the skill's VERSION file is missing or not like 0.26.1205; the portal will not check for updates")
+        problems.warn("the skill's VERSION file is missing or not like 0.26.1205; the portal will not show updates")
         version = ""
     info = {"version": version, "install": install_kind(), "repo_url": REPO_URL}
     check = settings.get("update_check", True)
     if check not in (True, False):
         problems.warn("settings.json: update_check should be true or false, using true")
         check = True
-    if check and version:
-        info["check_url"] = UPDATE_URL
+    if latest and not SKILL_VERSION_RULE.match(latest):
+        problems.warn(f"--latest '{latest}' is not a version like 0.26.1205, ignored")
+        latest = None
+    if check and version and latest:
+        info["latest"] = latest
     return info
 
 
@@ -280,7 +283,7 @@ def embed_json(value) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
-def build(ws: pathlib.Path, out: pathlib.Path, lang: str | None, today: str | None) -> Problems:
+def build(ws: pathlib.Path, out: pathlib.Path, lang: str | None, today: str | None, latest: str | None = None) -> Problems:
     problems = Problems()
     data = load_workspace(ws, problems)
     if problems.errors:
@@ -300,7 +303,7 @@ def build(ws: pathlib.Path, out: pathlib.Path, lang: str | None, today: str | No
     data["workspace_id"] = hashlib.sha1(seed.encode("utf-8")).hexdigest()[:10]
     name = portal_name(data["settings"], problems)
     data["portal_name"] = name
-    data["skill"] = skill_info(data["settings"], problems)
+    data["skill"] = skill_info(data["settings"], latest, problems)
     data["assistant"] = assistant_name(data["settings"], problems)
 
     portal = ASSETS / "portal"
@@ -339,11 +342,12 @@ def main() -> int:
     ap.add_argument("--out", type=pathlib.Path, help="output file (default: <workspace>/portal.html)")
     ap.add_argument("--lang", help="UI language code, overrides settings.json")
     ap.add_argument("--today", help="pretend today is this date (YYYY-MM-DD), for screenshots and tests")
+    ap.add_argument("--latest", help="newest published CareerTower version, read by the assistant; shows the update note")
     args = ap.parse_args()
 
     ws = args.workspace.expanduser().resolve()
     out = (args.out or ws / "portal.html").expanduser().resolve()
-    problems = build(ws, out, args.lang, args.today)
+    problems = build(ws, out, args.lang, args.today, args.latest)
     for w in problems.warnings:
         print(f"warning: {w}", file=sys.stderr)
     if problems.errors:
