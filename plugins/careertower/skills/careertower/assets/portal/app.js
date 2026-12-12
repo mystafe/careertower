@@ -636,14 +636,14 @@
       <textarea id="notes-text" rows="5" placeholder="${esc(t("notes.placeholder"))}"></textarea>
       <div class="notes-bar">
         <span class="pending" id="pending"></span>
-        <div class="actions"><button type="button" class="btn" id="copy-changes">${esc(t("notes.copy"))}</button><button type="button" class="btn primary" id="export">${esc(t("notes.export"))}</button></div>
+        <div class="actions"><button type="button" class="btn" id="copy-changes">${esc(t("notes.copy"))}</button><button type="button" class="btn primary" id="save-changes">${esc(t("notes.export"))}</button></div>
       </div>
       <p class="muted small">${esc(t("notes.hint"))}</p>`;
     const ta = $("notes-text");
     ta.value = state.notes || "";
     let timer = 0;
     ta.addEventListener("input", () => { state.notes = ta.value; clearTimeout(timer); timer = setTimeout(() => { save(); updatePending(); }, 400); });
-    $("export").addEventListener("click", exportChanges);
+    $("save-changes").addEventListener("click", exportChanges);
     $("copy-changes").addEventListener("click", () => {
       const text = changesJson();
       try { navigator.clipboard.writeText(text).then(() => { markExported(); toast(t("detail.copied")); }, () => toast(t("detail.copy_failed"))); } catch (_) { toast(t("detail.copy_failed")); }
