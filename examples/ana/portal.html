@@ -833,14 +833,14 @@ const Sky = (() => {
     while (x < W) {
       const bw = 12 + r() * 30, tall = r() < 0.14, bh = tall ? 38 + r() * 30 : 10 + r() * 26;
       let top = H - bh;
-      d += `M${f(x)} ${H}V${f(top)}H${f(x + bw)}V${H}Z`;
+      d += `M ${f(x)} ${H} V ${f(top)} H ${f(x + bw)} V ${H} Z`;
       if (tall && r() < 0.65) {
         const tw = bw * (0.42 + r() * 0.3), th = 6 + r() * 12, tx = x + (bw - tw) / 2;
-        d += `M${f(tx)} ${f(top)}V${f(top - th)}H${f(tx + tw)}V${f(top)}Z`;
+        d += `M ${f(tx)} ${f(top)} V ${f(top - th)} H ${f(tx + tw)} V ${f(top)} Z`;
         top -= th;
-        if (r() < 0.6) d += `M${f(x + bw / 2 - 0.6)} ${f(top)}v${f(-5 - r() * 9)}h1.2v${f(5 + r() * 9)}Z`;
+        if (r() < 0.6) d += `M ${f(x + bw / 2 - 0.6)} ${f(top)} v ${f(-5 - r() * 9)} h 1.2 v ${f(5 + r() * 9)} Z`;
       }
-      for (let wy = H - bh + 4; wy < H - 5; wy += 6) for (let wx = x + 3; wx < x + bw - 4; wx += 5) if (r() < 0.18) w += `M${f(wx)} ${f(wy)}h2v2.4h-2Z`;
+      for (let wy = H - bh + 4; wy < H - 5; wy += 6) for (let wx = x + 3; wx < x + bw - 4; wx += 5) if (r() < 0.18) w += `M ${f(wx)} ${f(wy)} h 2 v 2.4 h -2 Z`;
       x += bw + (r() < 0.35 ? 2 + r() * 12 : 0.6);
     }
     /* The <svg> already lives in the page, so markup set here is parsed as SVG. */
@@ -1670,7 +1670,7 @@ const Ambience = (() => {
         <div class="rescan-all"><button type="button" class="link" data-all="1">${esc(t("rescan.all"))}</button><button type="button" class="link" data-all="0">${esc(t("rescan.none"))}</button></div>
         <div class="rescan-opts">${opts.map((v) => `<label class="opt"><input type="checkbox" name="${g}" value="${esc(v)}"${on(g, v) ? " checked" : ""}><span>${esc(v)}</span></label>`).join("")}</div>
       </fieldset>`).join("")
-      + (apps.length ? `<label class="opt solo"><input type="checkbox" name="recheck"${!prev || prev.recheck_applied ? " checked" : ""}><span>${esc(t("rescan.recheck"))}</span></label>` : "")
+      + (apps.length ? `<label class="opt solo"><input type="checkbox" name="recheck"${prev && !prev.recheck_applied ? "" : " checked"}><span>${esc(t("rescan.recheck"))}</span></label>` : "")
       + `<div class="rescan-extra"><label for="rescan-extra">${esc(t("rescan.extra"))}</label>
         <textarea id="rescan-extra" name="extra" rows="3" maxlength="500" aria-describedby="rescan-extra-hint">${esc(prev ? prev.extra : "")}</textarea>
         <p class="muted small" id="rescan-extra-hint">${esc(t("rescan.extra_hint"))}</p></div>`;

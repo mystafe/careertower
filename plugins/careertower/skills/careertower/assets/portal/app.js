@@ -564,7 +564,7 @@
         <div class="rescan-all"><button type="button" class="link" data-all="1">${esc(t("rescan.all"))}</button><button type="button" class="link" data-all="0">${esc(t("rescan.none"))}</button></div>
         <div class="rescan-opts">${opts.map((v) => `<label class="opt"><input type="checkbox" name="${g}" value="${esc(v)}"${on(g, v) ? " checked" : ""}><span>${esc(v)}</span></label>`).join("")}</div>
       </fieldset>`).join("")
-      + (apps.length ? `<label class="opt solo"><input type="checkbox" name="recheck"${!prev || prev.recheck_applied ? " checked" : ""}><span>${esc(t("rescan.recheck"))}</span></label>` : "")
+      + (apps.length ? `<label class="opt solo"><input type="checkbox" name="recheck"${prev && !prev.recheck_applied ? "" : " checked"}><span>${esc(t("rescan.recheck"))}</span></label>` : "")
       + `<div class="rescan-extra"><label for="rescan-extra">${esc(t("rescan.extra"))}</label>
         <textarea id="rescan-extra" name="extra" rows="3" maxlength="500" aria-describedby="rescan-extra-hint">${esc(prev ? prev.extra : "")}</textarea>
         <p class="muted small" id="rescan-extra-hint">${esc(t("rescan.extra_hint"))}</p></div>`;

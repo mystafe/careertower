@@ -71,14 +71,14 @@ const Sky = (() => {
     while (x < W) {
       const bw = 12 + r() * 30, tall = r() < 0.14, bh = tall ? 38 + r() * 30 : 10 + r() * 26;
       let top = H - bh;
-      d += `M${f(x)} ${H}V${f(top)}H${f(x + bw)}V${H}Z`;
+      d += `M ${f(x)} ${H} V ${f(top)} H ${f(x + bw)} V ${H} Z`;
       if (tall && r() < 0.65) {
         const tw = bw * (0.42 + r() * 0.3), th = 6 + r() * 12, tx = x + (bw - tw) / 2;
-        d += `M${f(tx)} ${f(top)}V${f(top - th)}H${f(tx + tw)}V${f(top)}Z`;
+        d += `M ${f(tx)} ${f(top)} V ${f(top - th)} H ${f(tx + tw)} V ${f(top)} Z`;
         top -= th;
-        if (r() < 0.6) d += `M${f(x + bw / 2 - 0.6)} ${f(top)}v${f(-5 - r() * 9)}h1.2v${f(5 + r() * 9)}Z`;
+        if (r() < 0.6) d += `M ${f(x + bw / 2 - 0.6)} ${f(top)} v ${f(-5 - r() * 9)} h 1.2 v ${f(5 + r() * 9)} Z`;
       }
-      for (let wy = H - bh + 4; wy < H - 5; wy += 6) for (let wx = x + 3; wx < x + bw - 4; wx += 5) if (r() < 0.18) w += `M${f(wx)} ${f(wy)}h2v2.4h-2Z`;
+      for (let wy = H - bh + 4; wy < H - 5; wy += 6) for (let wx = x + 3; wx < x + bw - 4; wx += 5) if (r() < 0.18) w += `M ${f(wx)} ${f(wy)} h 2 v 2.4 h -2 Z`;
       x += bw + (r() < 0.35 ? 2 + r() * 12 : 0.6);
     }
     /* The <svg> already lives in the page, so markup set here is parsed as SVG. */
