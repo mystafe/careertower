@@ -81,7 +81,7 @@ const Sky = (() => {
       for (let wy = H - bh + 4; wy < H - 5; wy += 6) for (let wx = x + 3; wx < x + bw - 4; wx += 5) if (r() < 0.18) w += `M ${f(wx)} ${f(wy)} h 2 v 2.4 h -2 Z`;
       x += bw + (r() < 0.35 ? 2 + r() * 12 : 0.6);
     }
-    /* The <svg> already lives in the page, so markup set here is parsed as SVG. */
+    /* The <svg> already lives in the page, so markup written here is parsed as SVG. */
     svg.innerHTML = `<path d="${d}"/><path class="sky-windows" d="${w}"/>`;
   }
 
@@ -101,25 +101,25 @@ const Sky = (() => {
     let playing = 0, live = 0;
 
     function draw(date) {
-      const s = sun(date, lat, lon), p = palette(s.elevation), st = root.style, set = (k, v) => st.setProperty(k, v);
-      set("--g1", rgb(p[1])); set("--g2", rgb(p[2])); set("--g3", rgb(p[3]));
-      set("--skyline", rgb(p[4])); set("--ground", rgb(p[5]));
-      set("--cloud", rgb(p[6])); set("--cloud-op", p[7].toFixed(2));
-      set("--night", clamp((-2 - s.elevation) / 8, 0, 1).toFixed(2));
-      set("--windows", clamp((3 - s.elevation) / 7, 0, 1).toFixed(2));
+      const s = sun(date, lat, lon), p = palette(s.elevation), st = root.style, prop = (k, v) => st.setProperty(k, v);
+      prop("--g1", rgb(p[1])); prop("--g2", rgb(p[2])); prop("--g3", rgb(p[3]));
+      prop("--skyline", rgb(p[4])); prop("--ground", rgb(p[5]));
+      prop("--cloud", rgb(p[6])); prop("--cloud-op", p[7].toFixed(2));
+      prop("--night", clamp((-2 - s.elevation) / 8, 0, 1).toFixed(2));
+      prop("--windows", clamp((3 - s.elevation) / 7, 0, 1).toFixed(2));
       const half = s.halfDay < 1 ? 90 : s.halfDay, low = clamp(1 - s.elevation / 10, 0, 1);
-      set("--sun-x", clamp(50 + 38 * s.hourAngle / half, 2, 98).toFixed(2));
-      set("--sun-y", (90 - 74 * Math.pow(Math.max(0, Math.sin(s.elevation * RAD)), 0.75)).toFixed(2));
-      set("--sun-op", s.elevation > -1.5 ? "1" : "0");
-      set("--sun", rgb([255, 246 - 67 * low, 216 - 126 * low]));
-      set("--glow", `rgba(255,${Math.round(244 - 94 * low)},${Math.round(200 - 120 * low)},.58)`);
+      prop("--sun-x", clamp(50 + 38 * s.hourAngle / half, 2, 98).toFixed(2));
+      prop("--sun-y", (90 - 74 * Math.pow(Math.max(0, Math.sin(s.elevation * RAD)), 0.75)).toFixed(2));
+      prop("--sun-op", s.elevation > -1.5 ? "1" : "0");
+      prop("--sun", rgb([255, 246 - 67 * low, 216 - 126 * low]));
+      prop("--glow", `rgba(255,${Math.round(244 - 94 * low)},${Math.round(200 - 120 * low)},.58)`);
       const m = moon(date);
       let mha = s.hourAngle - m.age * 360;
       mha = ((mha + 540) % 360) - 180;
       const mel = Math.asin(Math.cos(lat * RAD) * Math.cos(mha * RAD)) / RAD;
-      set("--moon-x", clamp(50 + 38 * mha / 90, 2, 98).toFixed(2));
-      set("--moon-y", (90 - 74 * Math.pow(Math.max(0, Math.sin(mel * RAD)), 0.75)).toFixed(2));
-      set("--moon-op", mel > 1 && m.light > 0.04 ? (0.28 + 0.72 * clamp((2 - s.elevation) / 8, 0, 1)).toFixed(2) : "0");
+      prop("--moon-x", clamp(50 + 38 * mha / 90, 2, 98).toFixed(2));
+      prop("--moon-y", (90 - 74 * Math.pow(Math.max(0, Math.sin(mel * RAD)), 0.75)).toFixed(2));
+      prop("--moon-op", mel > 1 && m.light > 0.04 ? (0.28 + 0.72 * clamp((2 - s.elevation) / 8, 0, 1)).toFixed(2) : "0");
       const shade = $(".sky-moon-shade");
       if (shade) shade.setAttribute("cx", (m.age < 0.5 ? 10 - 18 * m.light : 10 + 18 * m.light).toFixed(1));
       const clock = $(".sky-clock");

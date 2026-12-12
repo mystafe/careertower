@@ -480,8 +480,8 @@
     const first = appPage * appSize;
     const keep = document.activeElement && pass.contains(document.activeElement) ? document.activeElement.dataset.id || document.activeElement.dataset.page : null;
     let redrawn = false;
-    const set = (n) => { appSize = n; appPage = Math.floor(first / n); renderPassport(); redrawn = true; };
-    if (!beside) { if (appSize !== PAGE) set(PAGE); }
+    const setSize = (n) => { appSize = n; appPage = Math.floor(first / n); renderPassport(); redrawn = true; };
+    if (!beside) { if (appSize !== PAGE) setSize(PAGE); }
     // only the first page is measured: on a later page the list is short or the page is someone else's choice,
     // and a new page size would move the range (or send them back to page one)
     else if (appPage === 0 && pass.querySelector(".apps")) {
@@ -491,8 +491,8 @@
       const rowH = () => pass.querySelector(".app-row")?.offsetHeight || 48;
       const full = () => pass.querySelectorAll(".apps .app-row").length === appSize;
       let guard = 0;
-      while (guard++ < 60 && appSize < appTotal && full() && pass.offsetHeight + rowH() + 4 <= leftH) set(appSize + 1);
-      while (guard++ < 120 && appSize > PAGE && pass.offsetHeight > leftH + 2) set(appSize - 1);
+      while (guard++ < 60 && appSize < appTotal && full() && pass.offsetHeight + rowH() + 4 <= leftH) setSize(appSize + 1);
+      while (guard++ < 120 && appSize > PAGE && pass.offsetHeight > leftH + 2) setSize(appSize - 1);
     }
     if (redrawn && keep) (pass.querySelector(`[data-id="${CSS.escape(keep)}"], [data-page="${CSS.escape(keep)}"]`) || pass.querySelector(".app-row"))?.focus();
   }
@@ -626,7 +626,7 @@
   });
   const rescanBtn = `<button type="button" class="btn small" data-rescan><span aria-hidden="true">↻</span> ${esc(t("rescan.button"))}</button>`;
 
-  /* ---------- notes and export ---------- */
+  /* ---------- notes and the changes file ---------- */
   const snapshot = () => JSON.stringify({ marks: state.marks, notes: state.notes, rescan: state.rescan });
   const pendingCount = () => Object.keys(state.marks).length + (state.notes.trim() ? 1 : 0) + (state.rescan ? 1 : 0);
   function renderNotes() {
