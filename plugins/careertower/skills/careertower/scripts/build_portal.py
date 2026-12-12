@@ -104,7 +104,7 @@ def portal_version(settings: dict, today: str | None, problems: Problems) -> dic
     """The portal's own version and publish time, made on every build.
 
     settings.version_format holds the pattern (default 0.<YY>.<MMDD>, so 8 Dec 2026 gives 0.26.1208).
-    Tokens: <YYYY> <YY> <MM> <DD> <MMDD> <HH> <MIN>; anything else is kept as written.
+    Placeholders: <YYYY> <YY> <MM> <DD> <MMDD> <HH> <MIN>; anything else is kept as written.
     The time is the target city's local time (settings.target.timezone). A pinned build (--today)
     uses that date at 12:00, so screenshots and tests stay the same.
     """
@@ -126,11 +126,11 @@ def portal_version(settings: dict, today: str | None, problems: Problems) -> dic
         problems.warn(f"settings.json: timezone '{target.get('timezone')}' not found, publish time uses this computer's clock")
     if today:
         now = dt.datetime.combine(dt.date.fromisoformat(today), dt.time(12, 0), tzinfo=now.tzinfo)
-    tokens = {"<YYYY>": f"{now.year:04d}", "<YY>": f"{now.year % 100:02d}", "<MMDD>": f"{now.month:02d}{now.day:02d}",
-              "<MM>": f"{now.month:02d}", "<DD>": f"{now.day:02d}", "<HH>": f"{now.hour:02d}", "<MIN>": f"{now.minute:02d}"}
+    parts = {"<YYYY>": f"{now.year:04d}", "<YY>": f"{now.year % 100:02d}", "<MMDD>": f"{now.month:02d}{now.day:02d}",
+             "<MM>": f"{now.month:02d}", "<DD>": f"{now.day:02d}", "<HH>": f"{now.hour:02d}", "<MIN>": f"{now.minute:02d}"}
     version = fmt
-    for token, value in tokens.items():
-        version = version.replace(token, value)
+    for part, value in parts.items():
+        version = version.replace(part, value)
     return {"version": version, "published": now.strftime("%Y-%m-%d %H:%M"), "published_zone": zone_label}
 
 

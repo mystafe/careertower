@@ -54,7 +54,7 @@ tag beside the name (hidden on phones) and in the footer: `Version 0.26.1208 · 
 "version_format": "0.<YY>.<MMDD>"
 ```
 
-The default is `0.<YY>.<MMDD>` (8 December 2026 → `0.26.1208`). Tokens: `<YYYY>`, `<YY>`, `<MM>`, `<DD>`, `<MMDD>`,
+The default is `0.<YY>.<MMDD>` (8 December 2026 → `0.26.1208`). Placeholders: `<YYYY>`, `<YY>`, `<MM>`, `<DD>`, `<MMDD>`,
 `<HH>`, `<MIN>`; other text stays as written (40 characters at most). The date and time are the target city's local
 time from `target.timezone`. This is the portal's own build version, not the version of the CareerTower skill.
 

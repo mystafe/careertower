@@ -845,7 +845,7 @@
     const c = updLoad();
     if (!SKILL.check_url || D.pinned_today || (c.at && Date.now() - c.at < 864e5)) return;
     try {
-      const r = await fetch(SKILL.check_url, { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
+      const r = await fetch(SKILL.check_url, { cache: "no-store", referrerPolicy: "no-referrer", signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
       const v = r.ok ? (await r.text()).trim() : "";
       updSave(Object.assign(updLoad(), { at: Date.now() }, VER_RULE.test(v) ? { latest: v } : {}));
       showUpdate();
