@@ -32,6 +32,8 @@ Start with a five-to-ten-minute setup interview using your CV, or answer five sh
 
 ### Claude Code
 
+CareerTower is not in the Claude plugin directory yet, so searching for it there will not find it. Install it straight from this repository; it is the same plugin. To share it, send a friend the two commands below.
+
 Add the marketplace and install the plugin:
 
 ```text

@@ -32,6 +32,8 @@ CV'nle 5-10 dakikalık bir kurulum görüşmesiyle başla. Henüz bir CV'n yoksa
 
 ### Claude Code
 
+CareerTower henüz Claude eklenti dizininde yok, bu yüzden orada arayınca çıkmaz. Doğrudan bu depodan kur; eklenti aynısı. Bir arkadaşınla paylaşmak için aşağıdaki iki komutu göndermen yeter.
+
 Pazar yerini ekle ve eklentiyi kur:
 
 ```text
